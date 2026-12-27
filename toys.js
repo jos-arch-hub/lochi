@@ -175,10 +175,10 @@
   // Level: Teppichradius a, Startgröße r, Wachstum g, Einzelstücke, Aufbauten, Ziele, Zeiten für 3 und 2 Sterne
   root.Levels = [
     { a: 11.5, seed: 3, items: { murmel: 14, wuerfel: 8, stein: 5, keks: 6, apfel: 4 }, sets: ['pyramide'], goal: { murmel: 10, wuerfel: 8 } },
-    { a: 14, seed: 11, items: { murmel: 16, wuerfel: 6, keks: 6, apfel: 9, ente: 6, stift: 6, radierer: 3, mikro: 2 }, sets: ['kegel', 'kekse'], goal: { kegel: 10, apfel: 6 } },
+    { a: 14, seed: 11, items: { murmel: 16, wuerfel: 6, keks: 6, apfel: 9, ente: 6, stift: 6, hihat: 2, mikro: 2 }, sets: ['kegel', 'kekse'], goal: { kegel: 10, apfel: 6 } },
     { a: 15, seed: 7, items: { murmel: 16, wuerfel: 8, stift: 8, radierer: 3, mikro: 2, globus: 1, spray: 3, vogel: 2, ente: 4, ball: 6, buch: 4, dino: 4, hihat: 2, triangel: 3, floete: 2, kuhglocke: 2 }, sets: ['mauer', 'pyramide'], goal: { stein: 10, ball: 5, dino: 2 } },
     { a: 17, seed: 21, items: { murmel: 20, wuerfel: 10, stift: 8, radierer: 3, mikro: 2, globus: 1, spray: 3, vogel: 2, apfel: 6, ente: 7, ball: 5, auto: 5, hihat: 3, becken: 2, bass: 2, triangel: 3, floete: 2, kuhglocke: 2, ukulele: 1, trompete: 1, piano: 1 }, sets: ['kegel', 'turm', 'zug'], goal: { lok: 1, waggon: 2, ente: 6 } },
-    { a: 18, seed: 5, items: { murmel: 18, wuerfel: 8, keks: 8, ente: 5, ball: 6, burger: 6, auto: 5, teddy: 5 }, sets: ['mauer', 'donuts', 'pyramide'], goal: { teddy: 4, burger: 5, donut: 4 } },
+    { a: 18, seed: 5, items: { murmel: 18, wuerfel: 8, keks: 8, ente: 5, ball: 6, burger: 6, auto: 5, teddy: 5, trommel: 3, floete: 2, triangel: 2 }, sets: ['mauer', 'donuts', 'pyramide'], goal: { teddy: 4, burger: 5, donut: 4 } },
     { a: 19, seed: 14, items: { murmel: 22, wuerfel: 8, stift: 8, radierer: 3, mikro: 2, globus: 1, spray: 3, vogel: 2, apfel: 6, ente: 6, ball: 5, auto: 5, teddy: 3, rakete: 4, trommel: 3, hihat: 3, becken: 2, bass: 2, triangel: 3, floete: 3, kuhglocke: 2, ukulele: 1, trompete: 2, piano: 1, trex: 3 }, sets: ['kegel', 'turm', 'buecher'], goal: { rakete: 3, trex: 2, kegel: 10 } },
     { a: 21, seed: 9, items: { murmel: 24, wuerfel: 10, stift: 8, radierer: 3, mikro: 2, globus: 1, spray: 3, vogel: 2, ente: 6, ball: 6, auto: 7, teddy: 5, rakete: 3, trommel: 3, hihat: 3, becken: 2, bass: 2, triangel: 3, floete: 3, kuhglocke: 3, ukulele: 1, trompete: 2, piano: 1, haus: 2, burger: 5 }, sets: ['mauer', 'kegel', 'buecher'], goal: { haus: 1, teddy: 5, auto: 6 } },
     { a: 22, seed: 33, items: { murmel: 22, wuerfel: 10, stift: 8, radierer: 3, mikro: 2, globus: 1, spray: 3, vogel: 2, ente: 8, ball: 7, auto: 6, teddy: 4, rakete: 4, trommel: 4, hihat: 4, becken: 2, bass: 3, triangel: 3, floete: 3, kuhglocke: 3, ukulele: 1, trompete: 3, piano: 2, haus: 4 }, sets: ['mauer', 'turm', 'kegel', 'buecher'], goal: { haus: 4, rakete: 4, trommel: 4 } },
@@ -192,6 +192,10 @@
     { a: 24, seed: 74, items: { murmel: 22, keks: 12, apfel: 10, stift: 8, radierer: 3, mikro: 2, globus: 1, spray: 3, vogel: 2, ente: 6, donut: 5, burger: 6, ball: 5, auto: 5, teddy: 4, dino: 5, trex: 4, torte: 4, rakete: 3, haus: 3 }, sets: ['zug', 'zug', 'kegel', 'turm'], goal: { trex: 4, lok: 2, torte: 4, haus: 2 } }
   ];
   const TIMES = [[25, 45], [30, 55], [35, 65], [40, 75], [40, 75], [55, 100], [70, 130], [90, 160], [50, 90], [65, 120], [70, 130], [80, 150]]; // Sekunden für 3 und 2 Sterne
+
+  // Im Zimmer kommt nach und nach Neues dazu: ab welchem Level es ein Ding gibt (alles andere von Anfang an)
+  const AB = { radierer: 3, triangel: 3, floete: 4, kuhglocke: 4, trompete: 6, vogel: 6, ukulele: 7, bass: 7, spray: 7, piano: 8, becken: 8, globus: 8 };
+  root.Levels.forEach((l, i) => { for (const k in l.items) if (AB[k] > i + 1) delete l.items[k]; else if (l.items[k] > 4) l.items[k] = Math.max(l.goal[k] || 0, Math.round(l.items[k] * .8)); });
 
   const W = root.Worlds = {
     zimmer: { name: 'Zimmer', icon: 'teddy', levels: root.Levels },
@@ -240,6 +244,8 @@
     const L = root.levelAt(i, w), g = Object.entries(L.goal).sort((a, b) => root.Toys[a[0]].need - root.Toys[b[0]].need).slice(0, 2);
     return { ...L, r: 1.15, g: .1, goal: Object.fromEntries(g.map(([k, n], j) => [k, Math.min(n, j ? 3 : 5)])) };
   };
+  // Wettessen: in den ersten drei Leveln dieselben Sachen wie sonst, aber mehr davon auf einem größeren Feld
+  root.duelLevel = (L, i, w) => i > 2 ? L : { ...L, a: root.levelAt(3, w).a, items: Object.fromEntries(Object.entries(L.items).map(([k, n]) => [k, n < 3 ? n : Math.round(n * 1.4)])) };
   root.levelAt = (i, w) => {
     const L = W[w || 'zimmer'].levels; if (i < L.length) return L[i];
     const m = L.length - 4 > 4 ? 8 : 4, b = L[L.length - m + i % m], k = Math.floor((i - L.length + m) / m); // danach endlos: neue Anordnung, mehr verlangt

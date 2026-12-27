@@ -450,8 +450,8 @@ const cp = new T.Vector3();
 const clock = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
 
 function start(i, from) {
-  lv = i; L = (save.kid ? kidLevel : levelAt)(duel() ? Math.max(i, 3) : i, save.world); fresh = []; setTheme(save.world);
-  if (duel()) L = { ...L, goal: {}, limit: save.kid ? 60 : 75 }; for (const m of meshes.values()) scene.remove(m); meshes.clear();
+  lv = i; L = (save.kid ? kidLevel : levelAt)(i, save.world); fresh = []; setTheme(save.world);
+  if (duel()) L = { ...duelLevel(L, i, save.world), goal: {}, limit: save.kid ? 60 : 75 }; for (const m of meshes.values()) scene.remove(m); meshes.clear();
   world = new Phys.World(L.a); world.hole.r = L.r; got = {}; time = 0; begun = false; for (const p of P) { p.joy = null; p.vx = p.vz = p.count = 0; p.wake(); }
   if (two()) { world.hole.x = -L.r - .4; world.addHole(L.r + .4, 0, L.r); }
   for (const k in L.goal) got[k] = 0;
@@ -465,7 +465,7 @@ function start(i, from) {
   world.onSwallow = (b, h) => swallow(b, h); world.onHop = b => b.d.key in beasts ? stomp(b.d.key === 'trex') : tone(b.d.need > 1.5 ? 150 : 320, 90, .07, .08, 'triangle');
   world.onHit = (b, v) => { const n = performance.now(); if (n - lastKnock > 170 && v > 5.5) { lastKnock = n; const f = 330 / Math.sqrt(b.d.br); tone(f, f * .6, .07, Math.min(.12, v * .01), 'triangle'); } };
   makeBumper(L.a); makeRails(L.track, save.world === 'bau'); for (const t of tracks) if (from && (from.rl || []).includes(t.i)) { t.gone = true; t.m.visible = false; } P[1].show(two()); hole.value[1].set(0, 0, 0); P.forEach((p, j) => { if (world.holes[j]) p.shown = world.holes[j].r; }); document.body.classList.toggle('kid', !!save.kid); document.body.classList.toggle('duel', duel()); state = 'play'; $('veil').hidden = true;
-  $('lvl').textContent = Worlds[save.world].name + (duel() ? '' : ' ' + (i + 1)); $('goals').innerHTML = duel() ? P.map((p, j) => `<li class="score s${j}"><b id="s${j}">0</b><span></span></li>`).join('') : Object.keys(L.goal).map(k => `<li><button id="g-${k}" data-k="${k}"><img alt="${Toys[k].many}" src="${icons[k]}"><b></b><small></small></button></li>`).join('');
+  $('lvl').textContent = Worlds[save.world].name + ' ' + (i + 1); $('goals').innerHTML = duel() ? P.map((p, j) => `<li class="score s${j}"><b id="s${j}">0</b><span></span></li>`).join('') : Object.keys(L.goal).map(k => `<li><button id="g-${k}" data-k="${k}"><img alt="${Toys[k].many}" src="${icons[k]}"><b></b><small></small></button></li>`).join('');
   if (duel()) document.querySelectorAll('#goals .score span').forEach((e, j) => { e.textContent = P[j].name; });
   hud(); aim(true);
   $('hint').textContent = duel() ? `Links spielt ${P[0].name}, rechts ${P[1].name}. Wer schluckt mehr?` : two() ? `Links spielt ${P[0].name}, rechts ${P[1].name}` : i ? 'Schluck alles, was oben steht' : 'Ziehen oder Pfeiltasten: Loch bewegen. Kleines zuerst!'; $('hint').classList.toggle('off', begun || !!save.kid && !two()); $('hand').hidden = begun || !save.kid || two();
@@ -505,9 +505,9 @@ function win() {
 }
 // Wettessen vorbei: Anzahl entscheidet
 function finish() {
-  if (save.kid) save.fed++; store(); [523, 659, 784, 1047].forEach((f, i) => tone(f, f, .3, .16, 'triangle', i * .11));
+  const o = save.kid ? 'kidOpen' : 'open'; prof()[o] = Math.max(prof()[o], lv + 2); if (save.kid) save.fed++; store(); // auch hier geht es ein Level weiter, mit neuen Sachen [523, 659, 784, 1047].forEach((f, i) => tone(f, f, .3, .16, 'triangle', i * .11));
   const [a, b] = P.map(p => p.count), w = a > b ? P[0] : b > a ? P[1] : null; clearTimeout(wait);
-  wait = setTimeout(() => { if (state !== 'won') return; show(3); $('stars').innerHTML = ''; $('head').textContent = w ? w.name + ' gewinnt!' : 'Unentschieden!'; $('text').textContent = `${P[0].name} ${a}, ${P[1].name} ${b}`; $('go').textContent = 'Nochmal';
+  wait = setTimeout(() => { if (state !== 'won') return; show(3); $('stars').innerHTML = ''; $('head').textContent = w ? w.name + ' gewinnt!' : 'Unentschieden!'; $('text').textContent = `${P[0].name} ${a}, ${P[1].name} ${b}`; $('go').textContent = 'Nächste Runde';
     }, 900 + (baer ? baer.ende() : 0));
 }
 function show(s) {
@@ -586,7 +586,7 @@ addEventListener('keydown', e => { if (dirs[e.code] && state === 'play') { audio
 addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => { keys.clear(); P.forEach(p => { p.joy = null; }); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { penUp(); for (const id of [...rings.keys()]) ringOff(id); stopLoop(); stopMic(); stopSong(); } if (document.hidden && begun) pause(); });
 $('menu').onclick = () => { audio(); pause(); };
-$('go').onclick = () => { audio(); if (state !== 'won') return resume(); const next = duel() ? lv : lv + 1; if (save.kid && save.fed >= 3) { start(next); $('hand').hidden = true; nap(); } else start(next); };
+$('go').onclick = () => { audio(); if (state !== 'won') return resume(); const next = lv + 1; if (save.kid && save.fed >= 3) { start(next); $('hand').hidden = true; nap(); } else start(next); };
 function chooseTeam() { for (const b of document.querySelectorAll('#v-team [data-p]')) b.classList.toggle('main', b.dataset.p === save.play); view('team'); }
 $('team').onclick = chooseTeam;
 $('v-team').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.p) { save.play = b.dataset.p; store(); start(Math.min(lv, isOpen() - 1)); } };
@@ -841,7 +841,7 @@ const nameLater = k => { clearTimeout(nameIn); nameIn = setTimeout(() => { if (!
 function tapSticker(k, when, id) { if (baer && baer.on && k !== 'teddy') baer.react(k, $('stickers').querySelector(`[data-k=${k}]`)); blink(k); hush(); if (k === 'stimme') roar(k, .9, 1); else if (id !== undefined && roars[k + '_lang'] && ringOn(id, k)); else if (HOW[k] === 'hit' || stir(k)) sounds[k](); else tone(500, 900, .09, .12); clearTimeout(nameIn); if (loop) { if (loop.rec) attach(k, when, id); return; } if (k !== 'stimme' && !rings.has(id)) nameLater(k); }
 
 /* ---------- Eigene Stimme: sechste Taste, bleibt nur auf diesem Gerät (localStorage) ---------- */
-const FASSUNG = 1; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
+const FASSUNG = 2; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
 const VKEY = 'schluckloch-stimme', RATE = 16000; let mic = null, noMic = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 function loadVoice() { // 16-Bit-Töne als Text gespeichert
   try { const t = atob(localStorage.getItem(VKEY) || ''), n = t.length >> 1; if (!n) return; const b = ac.createBuffer(1, n, RATE), d = b.getChannelData(0); for (let i = 0; i < n; i++) { const v = t.charCodeAt(2 * i) | t.charCodeAt(2 * i + 1) << 8; d[i] = (v > 32767 ? v - 65536 : v) / 32768; } roars.stimme = b; } catch (e) {}
