@@ -4,7 +4,42 @@ Ein Browserspiel für ein oder zwei Kinder: Man steuert ein Loch, das Dinge schl
 
 Spielen: https://jos-arch-hub.github.io/schluckloch/
 
-- Kein Build nötig: `index.html`, `physics.js`, `toys.js`, `game.js` und die Geräusche (`.mp3`)
-- 3D mit three.js r128, Schrift Fredoka
-- Geräusche: CC0-Aufnahmen aus ESC-50/freesound.org und der Versilian Community Sample Library, einige selbst berechnet (Quellen in `game.js`)
-- Spielstand und Stimmaufnahme bleiben auf dem eigenen Gerät
+## Was man machen kann
+
+- **Lochspiel:** allein oder zu zweit gegeneinander, in verschiedenen Welten
+- **Album:** alle Spielsachen antippen, hören und ausprobieren. Auf den Instrumenten kann man spielen und sich aufnehmen
+- **ABC-Buch:** Buchstaben anhören, suchen und nachmalen
+- **Puppenhaus:** Kinder passend anziehen
+- **Globus:** Länder entdecken und suchen
+- **Sprachen:** Wörter auf Englisch, Französisch, Spanisch und Italienisch
+- **Krater-Hopser:** kleines Hüpfspiel mit dem Mondauto
+- **Teddy:** liest vor, macht Musik und schaut beim Lochspiel zu
+
+## Technik
+
+Das Spiel braucht keinen Build. `index.html` lädt diese Dateien:
+
+| Datei | Inhalt |
+| --- | --- |
+| `physics.js` | Bewegung und Zusammenstöße |
+| `toys.js` | Spielsachen |
+| `hopser.js` | Krater-Hopser |
+| `lernen.js` | ABC-Buch und Sprachen |
+| `stimmen.js` | Verzeichnis der Sätze in `stimme_*.mp3` |
+| `puppen.js` | Puppenhaus |
+| `globus.js` | Globus |
+| `teddy.js` | Teddy |
+| `game.js` | Lochspiel, Album und Töne |
+
+Zum Ausprobieren auf dem eigenen Rechner: `python3 -m http.server` starten und http://localhost:8000 öffnen.
+
+Spielstand und Aufnahmen bleiben auf dem eigenen Gerät.
+
+## Quellen
+
+- 3D: three.js r128
+- Schrift: Fredoka (Google Fonts)
+- Geräusche und Instrumente: CC0-Aufnahmen aus ESC-50/freesound.org, der Versilian Community Sample Library, VSCO 2 Community Edition und Kenney Casino Audio, einige selbst berechnet (einzeln aufgeführt in `game.js`)
+- Ukulele: Mateusz Dąbrowski, FreePats (CC0)
+- Stimmen: erzeugt mit Supertonic 3 (Supertone Inc.), Tonlage leicht verändert
+- Kartendaten: Natural Earth (gemeinfrei) über world-atlas; Änderungen an den Grenzen stehen in `globus.js`
