@@ -254,7 +254,7 @@ const P = [new Figure('Paul', '#8a55cc', '#fff8ea'), new Figure('Levi', '#ff7f27
 const icons = {}, spot = {}; // spot: Bildpunkte auf der Karte für Stellen am Kipper und Bagger
 { const s = new T.Scene(), c = new T.PerspectiveCamera(28, 1, .1, 60); s.add(new T.HemisphereLight(0xffffff, 0xc9a98a, .85)); const l = new T.DirectionalLight(0xffffff, .8); l.position.set(-2, 4, 3); s.add(l);
   gl.setPixelRatio(1); gl.setSize(160, 160, false); gl.setClearColor(0, 0);
-  for (const k in Toys) { const d = Toys[k], m = new T.Mesh(geo(d, d.colors[0]), mat); s.add(m); m.geometry.computeBoundingSphere(); const b = m.geometry.boundingSphere, q = b.radius * (k === 'trompete' ? 4.8 : k === 'floete' ? 4.4 : k === 'gitarre' ? 3.75 : 4.1);
+  for (const k in Toys) { const d = Toys[k], m = new T.Mesh(geo(d, d.colors[0]), mat); s.add(m); if (k === 'gitarre') m.geometry = m.geometry.clone().rotateX(Math.PI / 2 - .12).rotateZ(1.05).rotateY(.3); /* steht schräg, Saiten nach vorn */ m.geometry.computeBoundingSphere(); const b = m.geometry.boundingSphere, q = b.radius * (k === 'trompete' ? 4.8 : k === 'floete' ? 4.4 : k === 'gitarre' ? 3.75 : 4.1);
     c.position.set(b.center.x + q * .42, b.center.y + q * .45, b.center.z + q * .8); c.lookAt(b.center); gl.render(s, c); icons[k] = canvas.toDataURL();
     const extra = (key, arg) => { const g = merge(d.look(d.colors[0], arg).map(part)); g.translate(-d.com[0], -d.com[1], -d.com[2]); m.geometry = g; gl.render(s, c); icons[key] = canvas.toDataURL(); };
     if (k === 'astronaut') { // 16 Bilder: er schwebt
@@ -332,7 +332,7 @@ function roar(k, vol, rate, when, exact) {
   const o = ac.createBufferSource(), g = ac.createGain(); o.buffer = roars[k]; const f = (rate || 1) * (exact ? 1 : .96 + Math.random() * .08), t = when || ac.currentTime; o.playbackRate.setValueAtTime(f, t); if (!rate) { o.playbackRate.linearRampToValueAtTime(f * 1.12, t + .3); o.playbackRate.linearRampToValueAtTime(f * .82, t + 1.1); } g.gain.value = vol; o.connect(g).connect(ac.destination); o.start(when || 0); o.vol = g.gain; return o;
 }
 // Flöte und Trompete: sechs Töne C D E F G A aus je zwei Aufnahmen (c, g = deren echte Tonhöhe in Hz)
-const winds = { floete: { c: 660.88, g: 830.69, base: 523.25, vol: .32 }, trompete: { c: 311.06, g: 392.69, base: 261.63, vol: .34 }, piano: { c: 261.63, g: 392, base: 261.63, vol: .5 }, gitarre: { c: 247.8, g: 393.8, base: 261.63, vol: .5 } }, NOTE = [0, 2, 4, 5, 7, 9], isWind = k => /^(floete|trompete|piano|gitarre)\d$/.test(k), tileOf = k => k.replace(/\d$/, '');
+const winds = { floete: { c: 660.88, g: 830.69, base: 523.25, vol: .32 }, trompete: { c: 311.06, g: 392.69, base: 261.63, vol: .34 }, piano: { c: 261.63, g: 392, base: 261.63, vol: .5 }, gitarre: { c: 147.5, g: 196, base: 130.81, vol: .55 } }, NOTE = [0, 2, 4, 5, 7, 9], isWind = k => /^(floete|trompete|piano|gitarre)\d$/.test(k), tileOf = k => k.replace(/\d$/, '');
 function blow(k, when) { const w = winds[tileOf(k)], n = +k.slice(-1), s = n > 3 ? 'g' : 'c'; return roar(tileOf(k) + '_' + s, w.vol, w.base * 2 ** (NOTE[n] / 12) / w[s], when, true); }
 // Trompete: gedrückte Ventile je Ton, wie beim echten Griff (C und G gehen ohne Ventil)
 const GRIP = ['', '13', '12', '1', '', '12']; let gripEnd = 0;
