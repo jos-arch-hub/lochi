@@ -275,6 +275,13 @@ const icons = {}, spot = {}; // spot: Bildpunkte auf der Karte für Stellen am K
     s.remove(m); }
   $('i-kid').src = icons.teddy; $('i-big').src = icons.rakete; }
 
+// Seitenansicht für das Minispiel: Teile, Ausschnitt [x0, y0, x1, y1], Punkte je Meter, Blickrichtung
+function shot(parts, [x0, y0, x1, y1], px, dir) {
+  const s = new T.Scene(), w = x1 - x0, h = y1 - y0, c = new T.OrthographicCamera(-w / 2, w / 2, h / 2, -h / 2, .1, 60), m = new T.Mesh(merge(parts.map(part)), mat), l = new T.DirectionalLight(0xffffff, .55), at = new T.Vector3((x0 + x1) / 2, (y0 + y1) / 2, 0); l.position.set(-2, 4, 3); s.add(new T.HemisphereLight(0xffffff, 0xa892b8, .8), l, m);
+  c.position.copy(at).add(new T.Vector3(...dir).normalize().multiplyScalar(20)); c.lookAt(at); gl.setPixelRatio(1); gl.setSize(Math.round(w * px), Math.round(h * px), false); gl.setClearColor(0, 0); gl.render(s, c);
+  const e = document.createElement('canvas'); e.width = canvas.width; e.height = canvas.height; e.getContext('2d').drawImage(canvas, 0, 0); m.geometry.dispose(); return { c: e, x0, y0, x1, y1 };
+}
+
 /* ---------- Ton ---------- */
 let ac = null, mute = false, lastKnock = 0;
 const audio = () => { if (!ac) try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} if (ac && ac.state !== 'running' && ac.state !== 'closed') ac.resume().catch(() => {}); if (ac) loadRoars(); };
@@ -389,7 +396,7 @@ const sounds = {
   alien: () => roar('alien', .35, 1),
   astronaut: () => { noise(2200, 1800, .4, .15, 'bandpass', 0, 3); tone(1200, 1200, .12, .1, 'sine', .4); },
   satellit: () => [0, .14, .28].forEach((t, i) => tone(i === 1 ? 1400 : 1050, i === 1 ? 1400 : 1050, .09, .1, 'square', t)),
-  mondauto: () => roar('mondauto', .45, 1),
+  mondauto: () => { roar('mondauto', .4, .62); tone(55, 125, .8, .2, 'triangle'); [.3, .62, 1.05].forEach(t => noise(190, 90, .09, .4, 'lowpass', t)); }, // Brummen und Hoppeln statt Surren
   ufo: () => roar('ufo', .45, 1),
   planet: () => roar('planet', .55, 1),
   dino: () => roar('dino', .6),
@@ -565,10 +572,11 @@ const MOVE = { rub: [['none', 'translate(-20px,6px) rotate(-12deg)', 'translate(
   fly: [['none', { transform: 'translate(-2px,3px)', offset: .06 }, { transform: 'translate(2px,3px)', offset: .12 }, { transform: 'translate(-2px,2px)', offset: .18 }, { transform: 'translate(1px,0)', offset: .24 }, { transform: 'translateY(-150px)', offset: .62 }, { transform: 'translateY(120px)', offset: .62 }, 'none'], 1900], drive: [['none', 'translateX(-7px)', { transform: 'translateX(125px)', offset: .5 }, { transform: 'translateX(125px)', offset: .75 }, { transform: 'translateX(-125px)', offset: .75 }, 'none'], 1500],
   hover: [['none', 'translate(-9px,-9px) rotate(-10deg)', 'translate(9px,-12px) rotate(10deg)', 'translate(-5px,-5px) rotate(-5deg)', 'none'], 900], hop: [['none', 'scale(1.12,.84)', 'translateY(-20px) scale(.94,1.08)', 'scale(1.12,.86)', 'translateY(-8px)', 'none'], 620],
   squash: [['none', 'scale(1.18,.68)', 'scale(.93,1.12)', 'scale(1.12,.8)', 'none'], 520], shake: [['none', 'translateX(-5px) rotate(-5deg)', 'translateX(5px) rotate(5deg)', 'translateX(-4px) rotate(-4deg)', 'translateX(4px) rotate(4deg)', 'none'], 560],
+  rover: [['none', { transform: 'translateX(-5px) rotate(-5deg)', offset: .07 }, { transform: 'translate(22px,-6px) rotate(-9deg)', offset: .17 }, { transform: 'translate(48px,1px) rotate(5deg)', offset: .26 }, { transform: 'translate(82px,-5px) rotate(-6deg)', offset: .35 }, { transform: 'translateX(130px)', offset: .45 }, { transform: 'translateX(130px)', offset: .55 }, { transform: 'translateX(-130px)', offset: .55 }, { transform: 'translate(-60px,-6px) rotate(-7deg)', offset: .7 }, { transform: 'translate(-26px,1px) rotate(4deg)', offset: .82 }, 'none'], 1900],
   spin: [['none', 'rotate(360deg)'], 800], rock: [['none', 'rotate(-14deg)', 'rotate(12deg)', 'rotate(-8deg)', 'none'], 1100], stomp: [['none', 'translateY(-12px) rotate(-8deg)', 'translateY(2px) scale(1.12)', 'translateY(-7px) rotate(7deg) scale(1.12)', 'none'], 800],
   fall: [['none', 'rotate(24deg)', 'rotate(82deg)', 'rotate(74deg)', 'rotate(82deg)', 'none'], 850], hit: [['none', 'scale(.9) rotate(-4deg)', 'scale(1.06) rotate(3deg)', 'none'], 190]
 };
-const HOW = {}; for (const [m, ks] of Object.entries({ fly: 'rakete', drive: 'auto mondauto waggon', puff: 'lok', hover: 'ufo satellit astronaut', hop: 'ball kokos alien teddy huetchen helm vogel', shake: 'krebs haus eimer spray', rub: 'radierer', haul: 'bagger kipper', spin: 'murmel planet seestern mondstein fass', rock: 'boot', stomp: 'dino trex', fall: 'kegel stift rohr buch', hit: 'hihat trommel bass becken triangel stimme kuhglocke floete trompete piano' })) for (const k of ks.split(' ')) HOW[k] = m;
+const HOW = {}; for (const [m, ks] of Object.entries({ fly: 'rakete', drive: 'auto waggon', rover: 'mondauto', puff: 'lok', hover: 'ufo satellit astronaut', hop: 'ball kokos alien teddy huetchen helm vogel', shake: 'krebs haus eimer spray', rub: 'radierer', haul: 'bagger kipper', spin: 'murmel planet seestern mondstein fass', rock: 'boot', stomp: 'dino trex', fall: 'kegel stift rohr buch', hit: 'hihat trommel bass becken triangel stimme kuhglocke floete trompete piano' })) for (const k of ks.split(' ')) HOW[k] = m;
 const FOOD = ['apfel', 'keks', 'donut', 'burger', 'torte'];
 function puff(b, x, y, dx, dy, size, delay, dur, col) {
   const c = document.createElement('i'); c.className = 'puff'; c.style.cssText = `left:calc(50% + ${x}px);top:calc(50% + ${y}px);width:${size}px;height:${size}px;margin:-${size / 2}px${col ? ';background:' + col : ''}`; b.querySelector('.pic').append(c);
@@ -690,7 +698,7 @@ function penUp(drop) {
   if (!pen) return; clearTimeout(pen.timer); const p = pen; if (p.out && p.k === 'vogel') { if (p.solo) p.solo.off(); p.b.classList.remove('dance'); drewAt = performance.now(); pen = null; return; }
   if (p.out && DROP[p.k]) { const voc = p.k === 'stimme'; if (voc) $('stickers').querySelectorAll('.cand').forEach(b => b.classList.remove('cand')); // loslassen: er fällt ins Mondauto oder hüpft zurück auf seine Karte
     clearInterval(p.mist); drewAt = performance.now(); pen = null; if (p.car) p.car.classList.remove('held'); const inn = p.car && drop === true, to = (inn ? p.car : p.b).getBoundingClientRect(), dx = to.x + to.width / 2 - p.x, dy = to.y + 36 - p.y - 50; p.img.id = ''; p.img.classList.add('fall'); if (inn && !voc) save.seat = 1;
-    p.img.animate([{ transform: p.img.style.transform }, { transform: `translate(${dx}px,${dy}px) scale(${inn ? .45 : .6})` }], { duration: calm || drop !== true ? 1 : inn ? 420 : 380, easing: inn ? 'ease-in' : 'ease-out', fill: 'forwards' }).onfinish = () => { p.img.remove(); if (pen && pen.k === p.k && pen.out) return; if (voc) { p.b.classList.remove('away'); if (inn && !$('v-album').hidden) startSong(p.car.dataset.k); return; } seat(inn ? 1 : 0); if (inn && !$('v-album').hidden) tapSticker('mondauto'); }; return;
+    p.img.animate([{ transform: p.img.style.transform }, { transform: `translate(${dx}px,${dy}px) scale(${inn ? .45 : .6})` }], { duration: calm || drop !== true ? 1 : inn ? 420 : 380, easing: inn ? 'ease-in' : 'ease-out', fill: 'forwards' }).onfinish = () => { p.img.remove(); if (pen && pen.k === p.k && pen.out) return; if (voc) { p.b.classList.remove('away'); if (inn && !$('v-album').hidden) startSong(p.car.dataset.k); return; } seat(inn ? 1 : 0); if (inn && !$('v-album').hidden) { tapSticker('mondauto'); clearTimeout(nameIn); say('Halte das Mondauto gedrückt, dann fährt es los!'); } }; return;
   }
   if (pen.out) { clearInterval(pen.mist); if (pen.air) pen.air.off(); pen.img.remove(); pen.b.querySelector('.pic').style.opacity = ''; pen.b.querySelector('.pic img').style.filter = inkCss(pen.k).slice(7); drewAt = performance.now(); } pen = null; }
 addEventListener('pointermove', e => { if (!pen || e.pointerId !== pen.id) return; if (pen.out) { for (const q of (e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e])) penTo(q.clientX, q.clientY); } else if (Math.hypot(e.clientX - pen.x, e.clientY - pen.y) > 12) { if (DROP[pen.k] && pen.mouse) { penOut(); penTo(e.clientX, e.clientY); } else penUp(); } });
@@ -699,6 +707,17 @@ document.addEventListener('touchmove', e => { if (pen && pen.out && e.cancelable
 $('back2').onclick = () => $('back').click();
 $('stickers').addEventListener('pointerdown', penDown); $('stickers').addEventListener('contextmenu', e => e.preventDefault()); $('stickers').addEventListener('dragstart', e => e.preventDefault());
 $('stickers').addEventListener('click', e => { if (performance.now() - drewAt < 350) { drewAt = -1e9; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+// Mondauto mit Astronaut gedrückt halten: das Minispiel Krater-Hopser (hopser.js)
+let hop = null, hopIn = 0, hopAt = null;
+function hopStart(b) {
+  hopAt = null; if (!window.Hopser || $('v-album').hidden || mic) return; stopLoop(); stopSong(); clearTimeout(nameIn); if (window.speechSynthesis) speechSynthesis.cancel(); audio();
+  if (!hop) hop = Hopser({ toys: Toys, icon: icons.voll, tone, noise, roar, say, shot, calm, now: () => ac && !mute && ac.state === 'running' ? ac.currentTime : null, get: () => save.hop || 0, set: v => { save.hop = v; store(); }, ende: () => { size(); b.focus({ preventScroll: true }); } });
+  hop.start(b); size(); gl.render(scene, cam);
+}
+const hopOff = () => { clearTimeout(hopIn); hopAt = null; };
+$('stickers').addEventListener('pointerdown', e => { const b = e.target.closest('[data-k=mondauto]:not(:disabled)'); hopOff(); if (!b || !save.seat || !e.isPrimary || e.button > 0) return; hopAt = [e.clientX, e.clientY]; hopIn = setTimeout(hopStart, 450, b); });
+addEventListener('pointermove', e => { if (hopAt && Math.hypot(e.clientX - hopAt[0], e.clientY - hopAt[1]) > 14) hopOff(); }); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, hopOff);
+$('stickers').addEventListener('click', e => { if (hop && hop.on) { e.stopImmediatePropagation(); e.preventDefault(); } }, true); // Loslassen nach dem Start zählt nicht als Tippen
 // Der Buntstift malt jedes Mal ein anderes Bild auf seine Karte (Fläche 84 x 66)
 const ART = [
   ['M22 58V30L42 10L62 30V58Z', 'M36 58V42H48V58', 'M27 34H34V40H27Z'], // Haus
@@ -907,7 +926,7 @@ function drawSticks() {
   });
 }
 function frame(now) {
-  requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
+  requestAnimationFrame(frame); if (hop && hop.on) { last = now; return; } const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
   if (state === 'play' || state === 'won') { acc += dt; let n = 0; while (acc >= DT && n++ < 6) { tick(DT); acc -= DT; } if (n >= 6) acc = 0; }
   world.holes.forEach((h, i) => P[i].draw(h, hole.value[i], dt, now));
   const live = new Set(world.bodies);
