@@ -252,7 +252,13 @@ const icons = {};
   gl.setPixelRatio(1); gl.setSize(160, 160, false); gl.setClearColor(0, 0);
   for (const k in Toys) { const d = Toys[k], m = new T.Mesh(geo(d, d.colors[0]), mat); s.add(m); m.geometry.computeBoundingSphere(); const b = m.geometry.boundingSphere, q = b.radius * (k === 'trompete' ? 4.8 : k === 'floete' ? 4.4 : 4.1);
     c.position.set(b.center.x + q * .42, b.center.y + q * .45, b.center.z + q * .8); c.lookAt(b.center); gl.render(s, c); icons[k] = canvas.toDataURL();
-    if (k === 'mondauto') { const g = merge(d.look(d.colors[0], true).map(part)); g.translate(-d.com[0], -d.com[1], -d.com[2]); m.geometry = g; gl.render(s, c); icons.leer = canvas.toDataURL(); } // ohne Astronaut, fürs Album
+    const extra = (key, arg) => { const g = merge(d.look(d.colors[0], arg).map(part)); g.translate(-d.com[0], -d.com[1], -d.com[2]); m.geometry = g; gl.render(s, c); icons[key] = canvas.toDataURL(); };
+    if (k === 'astronaut') { // 16 Bilder: er schwebt
+      const strip = document.createElement('canvas'), x = strip.getContext('2d'); strip.width = 16 * 160; strip.height = 160; c.position.sub(b.center).multiplyScalar(1.22).add(b.center);
+      for (let i = 0; i < 16; i++) { extra('float', i / 16 * Math.PI * 2); x.drawImage(canvas, i * 160, 0, 160, 160); } icons.float = strip.toDataURL();
+    }
+    if (k === 'mondauto') extra('voll', true); // mit Astronaut, fürs Album
+    if (k === 'trompete') for (const v of ['1', '12', '13']) extra('ventil' + v, v);
     if (k === 'bagger') { // einmal rundherum: 24 Bilder nebeneinander
       const strip = document.createElement('canvas'), x = strip.getContext('2d'); strip.width = 24 * 160; strip.height = 160;
       for (let i = 0; i < 24; i++) { m.rotation.y = i / 24 * Math.PI * 2; m.position.copy(b.center).sub(b.center.clone().applyAxisAngle(new T.Vector3(0, 1, 0), m.rotation.y)); gl.render(s, c); x.drawImage(canvas, i * 160, 0, 160, 160); } icons.turn = strip.toDataURL();
@@ -308,17 +314,20 @@ function roar(k, vol, rate, when, exact) {
 // Flöte und Trompete: sechs Töne C D E F G A aus je zwei Aufnahmen (c, g = deren echte Tonhöhe in Hz)
 const winds = { floete: { c: 660.88, g: 830.69, base: 523.25, vol: .32 }, trompete: { c: 311.06, g: 392.69, base: 261.63, vol: .34 } }, NOTE = [0, 2, 4, 5, 7, 9], isWind = k => /^(floete|trompete)\d$/.test(k), tileOf = k => k.replace(/\d$/, '');
 function blow(k, when) { const w = winds[tileOf(k)], n = +k.slice(-1), s = n > 3 ? 'g' : 'c'; return roar(tileOf(k) + '_' + s, w.vol, w.base * 2 ** (NOTE[n] / 12) / w[s], when, true); }
+// Trompete: gedrückte Ventile je Ton, wie beim echten Griff (C und G gehen ohne Ventil)
+const GRIP = ['', '13', '12', '1', '', '12']; let gripEnd = 0;
+function valves(k, sec) { const im = $('stickers').querySelector('[data-k=trompete] img'); if (!im) return; clearTimeout(gripEnd); const v = k ? GRIP[+k.slice(-1)] : ''; im.src = v ? icons['ventil' + v] : icons.trompete; if (sec) gripEnd = setTimeout(valves, sec * 1000); }
 const cut = (o, v, at, c) => { o.vol.setValueAtTime(v, at); o.vol.setTargetAtTime(0, at, c); o.stop(at + c * 7); };
 function tune(w) { if (!ac) return; [0, 2, 4].forEach((n, i) => { const t = ac.currentTime + .02 + i * .13, o = blow(w + n, t); if (o) cut(o, winds[w].vol, t + (i < 2 ? .11 : .3), .03); }); } // beim Schlucken: kleiner Tusch
 // Triangel, Becken und Hi-Hat klingen im Album, solange man drückt, und klingen von allein aus. Loslassen dämpft wie eine Hand;
 // der Hi-Hat ist gedrückt offen und klappt beim Loslassen hörbar zu
 const rings = new Map();
-function ringOn(id, k) { ringOff(id); const w = isWind(k), d = k === 'trommel', o = w ? blow(k) : d ? wirbel(ac && ac.currentTime) : roar(k + '_lang', .4, 1); if (!o) return false; rings.set(id, { o, k, t: ac.currentTime, v: w ? winds[tileOf(k)].vol : d ? .7 : .4, dance: d && !calm ? setTimeout(dance, 260, 1) : 0 }); return true; }
+function ringOn(id, k) { ringOff(id); const w = isWind(k), d = k === 'trommel', o = w ? blow(k) : d ? wirbel(ac && ac.currentTime) : roar(k + '_lang', .4, 1); if (!o) return false; if (w && k[0] === 't') valves(k); rings.set(id, { o, k, t: ac.currentTime, v: w ? winds[tileOf(k)].vol : d ? .7 : .4, dance: d && !calm ? setTimeout(dance, WIRBEL * 1000, 1) : 0 }); return true; }
 function wirbel(t) { const o = roar('trommel', .7, 1, t); return o && roar('trommel_lang', .7, 1, t + WIRBEL, true); } // erst der Schlag, dann der Wirbel
-const WIRBEL = .26, dance = on => { const b = $('stickers').querySelector('[data-k=trommel]'); if (b) b.classList.toggle('dance', !!on); };
+const WIRBEL = .45, dance = on => { const b = $('stickers').querySelector('[data-k=trommel]'); if (b) b.classList.toggle('dance', !!on); };
 function ringOff(id) {
-  const x = rings.get(id); if (!x) return; rings.delete(id); if (x.k === 'trommel') { clearTimeout(x.dance); dance(0); } const n = ac.currentTime, tap = n - x.t < .3, hat = x.k === 'hihat', w = isWind(x.k), at = tap && x.k === 'trommel' ? n : tap ? Math.max(hat || w ? n : 0, x.t + (hat ? .05 : w ? .24 : .55)) : n, c = hat ? .035 : w ? .045 : tap ? .16 : .06; if (hat && !tap) roar('hihat_zu', .35, 1);
-  if (x.h && loop === x.loop) { loop.fresh[x.h] = Math.max(x.next, n); if (!tap && hits().some(h => baseOf(h) === x.h)) putHit(x.h, Math.max(1, Math.min(14, steps(), Math.round((n - x.t) / HALF)))); }
+  const x = rings.get(id); if (!x) return; rings.delete(id); if (isWind(x.k) && x.k[0] === 't') valves(x.k, .2); if (x.k === 'trommel') { clearTimeout(x.dance); dance(0); } const n = ac.currentTime, drum = x.k === 'trommel', tap = n - x.t < (drum ? WIRBEL + .05 : .3), hat = x.k === 'hihat', w = isWind(x.k), at = tap && drum ? n : tap ? Math.max(hat || w ? n : 0, x.t + (hat ? .05 : w ? .24 : .55)) : n, c = hat ? .035 : w ? .045 : drum ? .03 : tap ? .16 : .06; if (hat && !tap) roar('hihat_zu', .35, 1);
+  if (x.h && loop === x.loop) { loop.fresh[x.h] = Math.max(x.next, n); if (!tap && hits().some(h => baseOf(h) === x.h)) putHit(x.h, Math.max(drum ? 2 : 1, Math.min(14, steps(), Math.round((n - x.t) / HALF)))); }
   cut(x.o, x.v, at, c); if (!loop && !$('v-album').hidden && (!w || x.name)) nameLater(tileOf(x.k));
 }
 const stomp = big => { tone(big ? 95 : 120, 38, .16, .3); noise(big ? 260 : 340, 90, .12, .5, 'lowpass'); };
@@ -480,7 +489,7 @@ const view = v => { penUp(); for (const id of [...rings.keys()]) ringOff(id); if
 function album() {
   view('album'); const ks = Object.keys(Toys).sort((a, b) => kit.includes(b) - kit.includes(a) || Toys[a].need - Toys[b].need), n = ks.filter(k => save.album[k]).length; ks.splice(0, kit.length, ...kit); for (const [k, at] of [['vogel', () => kit.length], ['mondauto', () => ks.indexOf('astronaut') + 1]]) { ks.splice(ks.indexOf(k), 1); ks.splice(at(), 0, k); }
   $('count').textContent = n === ks.length ? 'Alle Sticker gesammelt!' : `${n} von ${ks.length} Stickern. Schluck Neues, um es zu sammeln.`;
-  const tile = k => { const c = save.album[k]; return `<button data-k="${k}" ${c ? '' : 'disabled'}${k === 'astronaut' && save.seat ? ' class="away"' : ''}><span class="pic">${c && k === 'wuerfel' ? DIE : `<img alt="" src="${k === 'mondauto' && !save.seat ? icons.leer : icons[k]}">`}</span><span class="name">${c ? Toys[k].one : '?'}</span><small>${c ? c + '×' : ''}</small></button>`; };
+  const tile = k => { const c = save.album[k]; return `<button data-k="${k}" ${c ? '' : 'disabled'}${k === 'astronaut' && save.seat ? ' class="away"' : ''}><span class="pic">${c && k === 'wuerfel' ? DIE : `<img alt="" src="${k === 'mondauto' && save.seat ? icons.voll : icons[k]}"${c && inkCss(k) ? ` style="${inkCss(k)}"` : ''}>`}</span><span class="name">${c ? Toys[k].one : '?'}</span><small>${c ? c + '×' : ''}</small></button>`; };
   $('stickers').innerHTML = `<div id="kit">${kit.slice(0, 5).map(tile).join('')}${voiceTile()}${kit.slice(5).map(tile).join('')}${keyRow()}${kit.some(k => save.album[k]) || roars.stimme ? studio : ''}</div>` + ks.slice(kit.length).map(tile).join(''); pickWind(wind); showLoop();
 }
 function who() { state = 'who'; view('who'); $('veil').hidden = false; }
@@ -560,16 +569,17 @@ function turn(b) {
   t.animate([{ backgroundPosition: '0 0' }, { backgroundPosition: -24 * 66 + 'px 0' }], { duration: 1200, easing: 'steps(24)' }).onfinish = () => { t.remove(); if (!pic.querySelector('.turn')) img.style.visibility = ''; };
 }
 // Gag: Buntstift gedrückt halten, dann kommt er aus seiner Karte und malt frei auf dem Album
-let pen = null, drewAt = -1e9, ink = 0; const INK = [0, 215, 115, 35, 285]; // Farbdrehung je Strich, 0 = rot
+let pen = null, drewAt = -1e9, ink = { stift: 0, spray: 0 }; const INK = [0, 215, 115, 35, 285]; // Farbdrehung je Strich, 0 = rot
 const tint = deg => { const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), [r, g, b] = [229, 56, 47], q = (x, y, z) => Math.max(0, Math.min(255, Math.round(x * r + y * g + z * b))); return `rgb(${q(.213 + .787 * c - .213 * s, .715 - .715 * c - .715 * s, .072 - .072 * c + .928 * s)},${q(.213 - .213 * c + .143 * s, .715 + .285 * c + .14 * s, .072 - .072 * c - .283 * s)},${q(.213 - .213 * c - .787 * s, .715 - .715 * c + .715 * s, .072 + .928 * c + .072 * s)})`; };
+const nextInk = k => INK[ink[k] % INK.length], inkCss = k => ink[k] !== undefined && nextInk(k) ? `filter:hue-rotate(${nextInk(k)}deg)` : '';
 function penDown(e) {
   if (pen || !e.isPrimary || e.button > 0) return; drewAt = -1e9; const b = e.target.closest(':is([data-k=stift],[data-k=spray],[data-k=astronaut],[data-k=vogel]):not(:disabled)'); if (!b) return;
-  pen = { id: e.pointerId, x: e.clientX, y: e.clientY, b, k: b.dataset.k, spray: b.dataset.k === 'spray', mouse: e.pointerType === 'mouse', up: e.pointerType === 'mouse' ? 0 : 16, timer: setTimeout(penOut, 320) };
+  pen = { id: e.pointerId, x: e.clientX, y: e.clientY, b, k: b.dataset.k, spray: b.dataset.k === 'spray', mouse: e.pointerType === 'mouse', up: e.pointerType === 'mouse' ? 0 : 16, timer: setTimeout(penOut, b.dataset.k === 'astronaut' ? 200 : 320) };
 }
 function penOut() {
   if (pen.k === 'vogel') { pen.out = true; clearTimeout(nameIn); pen.solo = solo(); if (!calm) pen.b.classList.add('dance'); return; }
   if (pen.k === 'astronaut') return carry();
-  const p = pen, deg = INK[ink++ % INK.length], pic = p.b.querySelector('.pic'); p.out = true; clearTimeout(nameIn); pic.style.opacity = .15;
+  const p = pen, deg = INK[ink[p.k]++ % INK.length], pic = p.b.querySelector('.pic'); p.out = true; clearTimeout(nameIn); pic.style.opacity = .15;
   let s = $('scribble'); if (!s) { $('card').insertAdjacentHTML('beforeend', '<svg id="scribble" class="scribble" aria-hidden="true"></svg>'); s = $('scribble'); }
   p.path = stroke(s, p.col = tint(deg), p.spray ? 'cloud' : ''); p.d = '';
   p.img = new Image(); p.img.id = 'pen'; p.img.alt = ''; p.img.src = p.spray ? icons.spray : icons.stift; p.img.className = p.spray ? 'can' : ''; p.img.style.filter = deg ? `hue-rotate(${deg}deg)` : ''; document.body.append(p.img); penTo(p.x, p.y); if (p.spray) { p.sx = p.X; p.sy = p.Y; p.air = hissOn(); p.mist = setInterval(mist, 30); mist(); }
@@ -582,11 +592,16 @@ function mist() { // feine Tröpfchen zwischen letzter und jetziger Stelle, in d
 }
 // Astronaut gedrückt halten und auf das Mondauto ziehen: er steigt ein
 function carry() {
-  const p = pen; p.out = true; clearTimeout(nameIn); clearTimeout(p.timer); if (save.seat) seat(0); p.b.classList.add('away'); p.img = new Image(); p.img.id = 'pen'; p.img.alt = ''; p.img.className = 'guy'; p.img.src = icons.astronaut; document.body.append(p.img); penTo(p.x, p.y);
-  p.mist = setInterval(() => { const v = $('veil'), y = p.y; v.scrollTop += y < 90 ? -9 : y > innerHeight - 90 ? 9 : 0; over(p); }, 16);
+  const p = pen; p.out = true; clearTimeout(nameIn); clearTimeout(p.timer); if (save.seat) seat(0); p.b.classList.add('away'); p.img = document.createElement('div'); p.img.id = 'pen'; p.img.className = 'guy'; p.img.style.backgroundImage = `url(${icons.float})`; document.body.append(p.img); penTo(p.x, p.y);
+  p.lx = p.x; p.ly = p.y; p.a = p.w = p.t = p.ph = p.ox = p.oy = 0;
+  p.mist = setInterval(() => { const v = $('veil'), y = p.y; v.scrollTop += y < 80 ? -9 : y > innerHeight - 110 ? 9 : 0; over(p);
+    // schwerelos: treibt dem Finger weich hinterher, dreht sich langsam, strampelt bei Schwung schneller
+    const vx = p.x - p.lx, vy = p.y - p.ly; p.lx = p.x; p.ly = p.y; if (calm) return; p.t += .016; p.ox = Math.max(-46, Math.min(46, p.ox - vx * .5)) * .95; p.oy = Math.max(-30, Math.min(46, p.oy - vy * .5)) * .95;
+    p.w = (p.w + Math.max(-20, Math.min(20, vx)) * .07 - p.a * .006) * .97; p.a = Math.max(-100, Math.min(100, p.a + p.w)); p.ph += .055 + Math.min(.3, Math.abs(p.w) * .05 + Math.hypot(vx, vy) * .01);
+    p.img.style.backgroundPosition = -110 * (Math.floor(p.ph / 6.283 * 16) % 16) + 'px 0'; p.img.style.transform = `translate(${(p.ox + Math.sin(p.t * 1.3) * 5).toFixed(1)}px,${(p.oy + Math.sin(p.t * 1.9) * 6).toFixed(1)}px) rotate(${(p.a + Math.sin(p.t * 1.1) * 12).toFixed(1)}deg)`; }, 16);
 }
-function over(p) { const e = document.elementFromPoint(p.x, p.y - p.up * 2), b = e && e.closest('[data-k=mondauto]:not(:disabled)'); if (b !== p.car) { if (p.car) p.car.classList.remove('held'); if (b) b.classList.add('held'); p.car = b; } }
-function seat(on) { save.seat = on; store(); const q = k => $('stickers').querySelector(`[data-k=${k}]`), a = q('astronaut'), m = q('mondauto'); if (a) a.classList.toggle('away', !!on); if (m && !m.disabled) m.querySelector('img').src = on ? icons.mondauto : icons.leer; }
+function over(p) { const at = y => { const e = document.elementFromPoint(p.x, Math.min(innerHeight - 2, y)); return e && e.closest('[data-k=mondauto]:not(:disabled)'); }, b = at(p.y) || at(p.y + 45); if (b !== p.car) { if (p.car) p.car.classList.remove('held'); if (b) b.classList.add('held'); p.car = b; } }
+function seat(on) { save.seat = on; store(); const q = k => $('stickers').querySelector(`[data-k=${k}]`), a = q('astronaut'), m = q('mondauto'); if (a) a.classList.toggle('away', !!on); if (m && !m.disabled) m.querySelector('img').src = on ? icons.voll : icons.mondauto; }
 // Supervogel gedrückt halten: eigenes, jedes Mal neu gewürfeltes Jazz-Solo auf unseren Instrumenten
 function solo() {
   if (!ac) return null; stopLoop(); const E = 60 / 172 / 3, any = a => a[Math.floor(Math.random() * a.length)], live = [], lit = []; let n = 0, t = ac.currentTime + .05, fill = null; // E = Achteltriole
@@ -608,14 +623,17 @@ function solo() {
   return { off() { clearInterval(timer); lit.forEach(clearTimeout); const e = ac.currentTime; for (const [o, at] of live) if (at > e) o.stop(0); roar('bass', .85, 1, e + .02, true); roar('becken', .36, 1, e + .02, true); } }; // Schlussschlag beim Loslassen
 }
 function penTo(x, y) {
-  if (pen.k === 'vogel') return; if (pen.k === 'astronaut') { pen.x = x; pen.y = y; pen.img.style.left = x + 'px'; pen.img.style.top = y - pen.up * 2 + 'px'; return over(pen); }
+  if (pen.k === 'vogel') return; if (pen.k === 'astronaut') { pen.x = x; pen.y = y; pen.img.style.left = x + 'px'; pen.img.style.top = y + 'px'; return over(pen); }
   const p = pen, o = $('scribble').getBoundingClientRect(); y -= p.up; p.img.style.left = x + 'px'; p.img.style.top = y + 'px';
   if (p.spray) { x -= 34; y -= 14; } p.X = x - o.left; p.Y = y - o.top; const X = p.X.toFixed(1), Y = p.Y.toFixed(1); p.d += p.d ? `L${X} ${Y}` : `M${X} ${Y}l.1 0`; p.path.setAttribute('d', p.d);
 }
 function penUp(drop) {
   if (!pen) return; clearTimeout(pen.timer); const p = pen; if (p.out && p.k === 'vogel') { if (p.solo) p.solo.off(); p.b.classList.remove('dance'); drewAt = performance.now(); pen = null; return; }
-  if (p.out && p.k === 'astronaut') { clearInterval(p.mist); p.img.remove(); drewAt = performance.now(); pen = null; if (p.car) p.car.classList.remove('held'); seat(p.car && drop === true ? 1 : 0); if (save.seat) tapSticker('mondauto'); return; }
-  if (pen.out) { clearInterval(pen.mist); if (pen.air) pen.air.off(); pen.img.remove(); pen.b.querySelector('.pic').style.opacity = ''; drewAt = performance.now(); } pen = null; }
+  if (p.out && p.k === 'astronaut') { // loslassen: er fällt ins Mondauto oder hüpft zurück auf seine Karte
+    clearInterval(p.mist); drewAt = performance.now(); pen = null; if (p.car) p.car.classList.remove('held'); const inn = p.car && drop === true, to = (inn ? p.car : p.b).getBoundingClientRect(), dx = to.x + to.width / 2 - p.x, dy = to.y + 36 - p.y - 50; p.img.id = ''; p.img.classList.add('fall'); if (inn) save.seat = 1;
+    p.img.animate([{ transform: p.img.style.transform }, { transform: `translate(${dx}px,${dy}px) scale(${inn ? .45 : .6})` }], { duration: calm || drop !== true ? 1 : inn ? 420 : 380, easing: inn ? 'ease-in' : 'ease-out', fill: 'forwards' }).onfinish = () => { p.img.remove(); if (pen && pen.k === 'astronaut' && pen.out) return; seat(inn ? 1 : 0); if (inn && !$('v-album').hidden) tapSticker('mondauto'); }; return;
+  }
+  if (pen.out) { clearInterval(pen.mist); if (pen.air) pen.air.off(); pen.img.remove(); pen.b.querySelector('.pic').style.opacity = ''; pen.b.querySelector('.pic img').style.filter = inkCss(pen.k).slice(7); drewAt = performance.now(); } pen = null; }
 addEventListener('pointermove', e => { if (!pen || e.pointerId !== pen.id) return; if (pen.out) { for (const q of (e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e])) penTo(q.clientX, q.clientY); } else if (Math.hypot(e.clientX - pen.x, e.clientY - pen.y) > 12) { if (pen.k === 'astronaut' && pen.mouse) { penOut(); penTo(e.clientX, e.clientY); } else penUp(); } });
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (pen && e.pointerId === pen.id) penUp(n === 'pointerup'); });
 document.addEventListener('touchmove', e => { if (pen && pen.out && e.cancelable) e.preventDefault(); }, { passive: false });
@@ -641,7 +659,7 @@ function wipe() {
 }
 function draw(b) {
   const pic = b.querySelector('.pic'), img = pic.querySelector('img'), old = pic.querySelector('svg'); if (old) old.remove(); art = (art + 1 + Math.floor(Math.random() * (ART.length - 1))) % ART.length;
-  pic.insertAdjacentHTML('afterbegin', `<svg class="art" viewBox="0 0 84 66" aria-hidden="true">${ART[art].map(d => `<path d="${d}"/>`).join('')}</svg>`);
+  pic.insertAdjacentHTML('afterbegin', `<svg class="art" style="stroke:${tint(nextInk('stift'))}" viewBox="0 0 84 66" aria-hidden="true">${ART[art].map(d => `<path d="${d}"/>`).join('')}</svg>`);
   const rest = 'translate(24px,20px) scale(.5)'; img.getAnimations().forEach(a => a.cancel()); img.style.transform = rest; if (calm) return;
   const ps = [...pic.querySelectorAll('path')], len = ps.map(p => p.getTotalLength()), sum = len.reduce((a, c) => a + c, 0), T = 1300, keys = []; let at = 0;
   ps.forEach((p, i) => {
@@ -663,7 +681,7 @@ function stir(k) {
     for (let i = 0; i < 8; i++) puff(b, i % 2 ? 6 : -4, 28, (i % 2 ? 1 : -1) * (16 + i * 3), -3, 11, 60 + i * 60, 1000);
   }
   if (k === 'radierer') wipe();
-  if (k === 'spray') { const c = tint(INK[ink % INK.length]); for (let i = 0; i < 7; i++) puff(b, 12, -22, 14 + i * 5, (i % 3 - 1) * 12, 10, 380 + i * 55, 600, c); }
+  if (k === 'spray') { const c = tint(INK[ink.spray % INK.length]); for (let i = 0; i < 7; i++) puff(b, 12, -22, 14 + i * 5, (i % 3 - 1) * 12, 10, 380 + i * 55, 600, c); }
   if (k === 'lok') for (let i = 0; i < 4; i++) puff(b, 14, -20, -12 - i * 9, -15 - i * 2, 12, i * 130, 900); // Rauch aus dem Schornstein
   if (['auto', 'kipper', 'mondauto'].includes(k)) for (let i = 0; i < 6; i++) puff(b, -30 + i * 14, 20, -9, -7, 9, 230 + i * 65, 900); // Abgaswolken bleiben stehen
   return true;
@@ -677,7 +695,7 @@ function toot(n, when, id, name) {
 }
 function attach(k, when, id) { const h = record(k, when ? Math.min(.3, Math.max(0, (performance.now() - when) / 1000)) : 0), x = rings.get(id); if (x && x.k === k) { x.h = h; x.loop = loop; x.next = loop.fresh[h]; loop.fresh[h] = Infinity; } }
 function flash(b) { if (!b) return; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); }
-const blink = k => { if (isWind(k)) { if (tileOf(k) === wind) flash($('stickers').querySelector(`[data-n="${k.slice(-1)}"]`)); k = tileOf(k); } const b = $('stickers').querySelector(`[data-k=${k}]`); if (!b) return; b.classList.remove('tap'); void b.offsetWidth; b.classList.add('tap'); if (HOW[k] === 'hit') stir(k); };
+const blink = k => { if (isWind(k)) { if (k[0] === 't') valves(k, .28); if (tileOf(k) === wind) flash($('stickers').querySelector(`[data-n="${k.slice(-1)}"]`)); k = tileOf(k); } const b = $('stickers').querySelector(`[data-k=${k}]`); if (!b) return; b.classList.remove('tap'); void b.offsetWidth; b.classList.add('tap'); if (HOW[k] === 'hit') stir(k); };
 const nameLater = k => { clearTimeout(nameIn); nameIn = setTimeout(() => { if (!$('v-album').hidden) say(k === 'wuerfel' ? WORDS[rolled - 1] : Toys[k].one); }, 1000); };
 function tapSticker(k, when, id) { blink(k); if (window.speechSynthesis) speechSynthesis.cancel(); if (k === 'stimme') roar(k, .9, 1); else if (id !== undefined && roars[k + '_lang'] && ringOn(id, k)); else if (HOW[k] === 'hit' || stir(k)) sounds[k](); else tone(500, 900, .09, .12); clearTimeout(nameIn); if (loop) { if (loop.rec) attach(k, when, id); return; } if (k !== 'stimme' && !rings.has(id)) nameLater(k); }
 
@@ -747,7 +765,7 @@ function playHit(k, l, t) { if (isWind(k)) { const o = blow(k, t), v = winds[til
   const long = l && roars[k + '_lang'], o = long && k === 'trommel' ? wirbel(t) : roar(long ? k + '_lang' : k, loud[k], 1, t); if (!o || !roars[k + '_lang']) return;
   if (loop.ring[k]) mute1(loop.ring[k], t); loop.ring[k] = o; if (long) { const e = t + l * HALF; o.vol.setValueAtTime(loud[k], e); o.vol.setTargetAtTime(0, e, k === 'hihat' ? .035 : .06); o.stop(e + .45); if (k === 'hihat') o.zu = roar('hihat_zu', .35, 1, e); }
 }
-function glow(k, sec) { const b = $('stickers').querySelector(`[data-k=${tileOf(k)}]`), me = loop; if (!b) return; b.classList.add('held'); const n = b.glow = (b.glow || 0) + 1; setTimeout(() => { if (loop === me && b.glow === n) b.classList.remove('held'); }, sec * 1000 - 40); }
+function glow(k, sec) { if (isWind(k) && k[0] === 't') valves(k, sec - .04); const b = $('stickers').querySelector(`[data-k=${tileOf(k)}]`), me = loop; if (!b) return; b.classList.add('held'); const n = b.glow = (b.glow || 0) + 1; setTimeout(() => { if (loop === me && b.glow === n) b.classList.remove('held'); }, sec * 1000 - 40); }
 function runLoop() {
   if (ac.state !== 'running') { loop.t0 = ac.currentTime + .1 - loop.next * HALF; return; }
   while (loop.t0 + loop.next * HALF < ac.currentTime + .12) {
