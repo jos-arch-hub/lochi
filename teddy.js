@@ -39,7 +39,7 @@ window.Teddy = function (X) {
   // Glied von a nach b in 16 Richtungen, damit das Licht immer von oben kommt
   const LIMB = { ua: [.5, .21, .2], fa: [.55, .2, .25], th: [.3, .3, .27], sh: [.32, .27, .24] }, NA = 16; for (const k of ['ua', 'fa']) [.62, .3].forEach((f, i) => LIMB[k + (i + 1)] = [LIMB[k][0] * f, LIMB[k][1], LIMB[k][2]]); // Arme auch verkürzt: so knicken sie nie scharf ab
   const jobs = [
-    ...[0, 1, 2].map(y => () => { heads[y] = strip(FACES.map(kopf), YAW[y]); }),
+    ...[0, 1, 2].map(y => () => { heads[y] = strip(FACES.map(kopf), YAW[y]); }), () => { heads[4] = strip(FACES.map(kopf), 14); },
     () => { const s = strip([kopf('b'), rumpf], 180); heads[3] = FACES.map(() => s[0]); bodies[3] = s[1]; },
     ...[0, 1, 2].map(y => () => { bodies[y] = strip([rumpf], YAW[y])[0]; }),
     ...[['ua', 'fa'], ['ua1', 'fa1', 'ua2', 'fa2'], ['th', 'sh']].map(ks => () => { const q = 1.2, ps = []; ks.forEach((k, j) => { const [L, r0, r1] = LIMB[k]; for (let i = 0; i < NA; i++) { const a = i / NA * TAU, x = i * q, y = j * q, X0 = x - sin(a) * L / 2, Y0 = y + Math.cos(a) * L / 2, X1 = x + sin(a) * L / 2, Y1 = y - Math.cos(a) * L / 2; ps.push(['kipp', FELL, a, x, y, ['cyl', FELL, r0 * .98, r1 * (k[0] === 'f' ? .84 : .98), L, x, y, 0]], ['sph', FELL, r0, X0, Y0, 0], ['sph', FELL, r1, X1, Y1, 0]); if (k[0] === 'f') ps.push(['sph', HELL, .14, X1, Y1, .2, [1, 1, .55]]); } });
@@ -76,12 +76,25 @@ window.Teddy = function (X) {
   // Füße vom Boden aus, Pfoten von der Hüfte aus; L ist im Bild links, y zeigt nach oben
   const BASE = { h: .78, x: 0, tilt: 0, ht: 0, hd: 0, plx: -.8, ply: .2, prx: .8, pry: .2, flx: -.34, fly: 0, frx: .34, fry: 0, sq: 1, rot: 0, lift: 0 }, NUM = Object.keys(BASE);
   const both = (x, y) => ({ plx: -x, ply: y, prx: x, pry: y }), ft = (x, y) => ({ flx: -x, fly: y, frx: x, fry: y });
-  let grab = null, schwung = 0, schlag = 'trommel', seated = false, pulse = 0, side = 1, beat = 0, per = .5, talkEnd = 0;
+  let grab = null, schwung = 0, dreh = 0, sinn = 0, blickX = 0, blickT = -1e9, spiel = 0; const V = {}, ZAEH = { ht: .42, tilt: .5, hd: .5, sq: .42, plx: .6, ply: .6, prx: .6, pry: .6 }; let schlag = 'trommel', seated = false, pulse = 0, side = 1, beat = 0, per = .5, talkEnd = 0;
   const look = q => [0, 0, 1, 0, -1, 0, 0, -1, 1][Math.floor(q / 1.3) % 9], blink = (q, f = 'a') => q % 3.1 > 2.95 ? 'b' : f;
-  const sitz = q => ({ h: .14, fly: -.62 + .07 * sin(q * 2.6), fry: -.62 - .07 * sin(q * 2.6), flx: -.4 - .07 * sin(q * 2.6), frx: .4 + .07 * sin(q * 2.6 + 1), ...both(.74, .1), front: 1, hyaw: look(q), face: blink(q), ht: 3 * sin(q * .9), sq: 1 + .012 * sin(q * 2.4) });
+  // Sitzen: Atem, baumelnde Beine und alle paar Sekunden ein anderer Einfall
+  const sitz = q => { const n = (Math.floor(q / 2.7) + sinn) % 6, w = q % 2.7, a = sin(q * 2.6), p = { h: .14, fly: -.62 + .1 * a, fry: -.62 - .1 * a, flx: -.4 - .06 * a, frx: .4 + .06 * sin(q * 2.6 + 1), ...both(.74, .1), front: 1, hyaw: 0, face: blink(q), ht: 3 * sin(q * .9), tilt: 1.5 * sin(q * .7), sq: 1 + .016 * sin(q * 2.4), k: 13 };
+    if (n === 1) return { ...p, tilt: 6, ht: 13, hyaw: 1, prx: .92, pry: -.02, plx: -.34, ply: .42 }; // stützt sich auf und staunt
+    if (n === 2) { const s = sin(q * 11); return { ...p, plx: -.42, ply: .16 + .13 * s, prx: .42, pry: .16 - .13 * s, face: w > .5 && w < 2 ? 'j' : 'a', ht: 5 * sin(q * 5.5), k: 24 }; } // patscht auf die Knie
+    if (n === 3) return { ...p, ...both(.98, -.02), tilt: -4, ht: -9, hd: .05, hyaw: w < 1.3 ? -1 : 1, fly: -.5 + .16 * sin(q * 6), fry: -.5 - .16 * sin(q * 6) }; // lehnt sich zurück, strampelt
+    if (n === 4) return { ...p, ...both(.26, .24), hd: -.1, ht: 7 * sin(q * 1.8), flx: -.3 + .1 * abs(sin(q * 5)), frx: .3 - .1 * abs(sin(q * 5)), fly: -.58, fry: -.58 }; // schaut auf seine Füße
+    if (n === 5) return { ...p, hyaw: w < .9 ? -2 : w < 1.8 ? 2 : 0, ht: w < 1.8 ? 5 : 0, ...(w > 1.8 ? { plx: -.2, ply: .5 + .1 * sin(q * 14), face: 'j' } : {}) }; // guckt weit herum, reibt sich den Bauch
+    return { ...p, hyaw: look(q) }; };
+  // Reglos wie ein echtes Kuscheltier; K = Beine nach vorn in der Kachel, sonst baumeln sie
+  const schlaff = K => ({ h: .12, ...(K ? { leg: 'o', ...ft(.52, .1) } : ft(.36, -.62)), front: 1, plx: -.7, ply: -.02, prx: .62, pry: -.04, face: 'a', hyaw: 0, tilt: 6, ht: 19, hd: -.12, sq: .97, k: 12 });
   const steh = q => ({ hyaw: look(q), face: blink(q), sq: 1 + .014 * sin(q * 2.6), ht: 3 * sin(q * .8) }), da = q => seated ? sitz(q) : steh(q);
   const A = {
     steh, sitz,
+    puppe: q => { const w = q % 3.6; return { ...schlaff(cur && cur.box), ...(w > 2.9 && w < 3.3 ? { hyaw: 1, k: 30 } : {}) }; }, // ganz still, nur ein heimlicher Blick
+    erwach: q => { if (cur && cur.box) q *= 1.75; const p = schlaff(cur && cur.box), z = { ...p, h: .14, tilt: 0, hd: 0, sq: 1 }; // blinzeln, links und rechts gucken, aufrichten, schütteln, strecken
+      return q < .35 ? p : q < .47 || q > .6 && q < .72 ? { ...p, face: 'b' } : q < .85 ? p : q < 1.25 ? { ...p, hyaw: -2, ht: 10, k: 26 } : q < 1.7 ? { ...p, hyaw: 2, ht: 4, k: 26 } : q < 2 ? { ...z, face: 'o', ht: 0, ...both(.72, .12), sq: 1.06, k: 24 } : q < 2.5 ? { ...z, face: 'b', ht: 15 * sin(q * 34), tilt: 3 * sin(q * 34 + 1), ...both(.8, .2 + .12 * sin(q * 34)), k: 40 } : { ...z, face: 'j', hd: .06, ht: -5, sq: 1.08, ...both(1.02, 1.6 + .05 * sin(q * 20)), k: 16 }; },
+    duck: () => ({ h: .46, sq: .88, face: 'a', hyaw: 1, ...both(.86, -.02), hd: -.08, tilt: 7, k: 30 }), // Schwung holen
     wink: q => ({ ...da(q), hyaw: 0, face: 'j', prx: 1.12 + .26 * sin(q * 12), pry: 1.72, ht: 7 + 3 * sin(q * 6), af: 1 }),
     geh: q => { const w = q * 10; return { yaw: 2, hyaw: 2, leg: 'd', face: blink(q), flx: -.02 + .36 * sin(w), fly: .2 * Math.max(0, Math.cos(w)), frx: .02 - .36 * sin(w), fry: .2 * Math.max(0, -Math.cos(w)), plx: -.2 - .42 * sin(w), ply: .16, prx: .25 + .42 * sin(w), pry: .16, h: .75 + .04 * abs(Math.cos(w)), tilt: 5, ht: 3 * sin(w) }; },
     renn: q => { const w = q * 17; return { ...A.geh(q * 1.7), face: 'j', flx: .5 * sin(w), frx: -.5 * sin(w), plx: .35 - .5 * sin(w), ply: .55, prx: .45 + .5 * sin(w), pry: .55, tilt: 14, lift: .12 * abs(sin(w)) }; },
@@ -134,7 +147,7 @@ window.Teddy = function (X) {
     // Vorlesen hinter dem Buch: Pfoten an der Kante, mal zeigt eine auf die Seite, mal winkt sie mit
     vorles: q => { const w = q % 5.2, l = { lift: -1.66, ...both(.95, .92), face: 'a', hyaw: 0, ht: 5 * sin(q * 2.1), hd: .03 * sin(q * 4.2), grip: 1, k: 11 }; return w > 1.4 && w < 2.8 ? { ...l, prx: .8, pry: .74 + .05 * sin(q * 9), hyaw: w < 2.1 ? 1 : 0, ht: 8 } : w > 3.7 && w < 4.6 ? { ...l, prx: 1.24 + .12 * sin(q * 8), pry: 1.6, grip: 2, af: 1, ht: -5 } : l; },
     seite: q => ({ lift: -1.72, ...both(.86, 1), face: blink(q), hyaw: 0, ht: 62 + 5 * sin(q * 2.1), hd: -.12, grip: 1, k: 10 }),
-    trag: q => ({ face: q < .25 ? 'o' : 'j', tilt: -(schwung *= .9), ...both(1.02, 1.62 + .06 * sin(q * 9)), h: .84, flx: -.32 + .16 * sin(q * 9), frx: .32 + .16 * sin(q * 9), fly: .02 + .1 * sin(q * 9 + 1), fry: .02 - .1 * sin(q * 9 + 1), k: 22 }), // am Finger, strampelt
+    trag: q => q < .75 ? { face: q > .5 && q < .62 ? 'b' : 'a', tilt: -(schwung *= .9), ht: q < .6 ? 17 : 0, hd: -.1, ...both(.74, .16), h: .84, ...ft(.24, .02), k: 15 } : ({ face: q < 1.05 ? 'o' : 'j', tilt: -(schwung *= .9), ...both(1.02, 1.62 + .06 * sin(q * 9)), h: .84, flx: -.32 + .16 * sin(q * 9), frx: .32 + .16 * sin(q * 9), fly: .02 + .1 * sin(q * 9 + 1), fry: .02 - .1 * sin(q * 9 + 1), k: 22 }), // am Finger, strampelt
     weg: () => ({ lift: -4.6, ...both(.6, 1.3), face: 'a', k: 13 })
   };
   let food = 'apfel', fs = .5; const EAT = { apfel: .62, keks: .72, donut: .68, burger: .62, torte: .48 };
@@ -150,7 +163,7 @@ window.Teddy = function (X) {
   const armteil = (k, x0, y0, x1, y1) => { const d = Math.hypot(x1 - x0, y1 - y0) / LIMB[k][0]; limb(k + (d > .81 ? '' : d > .46 ? 1 : 2), x0, y0, x1, y1); };
   const limb = (k, x0, y0, x1, y1) => { const a = Math.atan2(x1 - x0, y0 - y1), i = Math.round(a / TAU * NA); put(limbs[k][(i % NA + NA) % NA], (x0 + x1) / 2, (y0 + y1) / 2, a - i / NA * TAU); };
   function draw(now) {
-    const P = pose, yaw = P.yaw || 0, hy = P.hyaw || 0, co = Math.cos(YAW[yaw] * RAD) * (yaw === 3 ? -1 : 1), t = -S.tilt * RAD, ct = Math.cos(t), st = sin(t), R = (x, y) => [S.x + x * ct - y * st, S.h + x * st + y * ct]; list.length = 0;
+    const P = pose, yaw = P.yaw || 0, hr = abs(dreh), hy = P.hyaw === 3 ? 3 : (hr < 7 ? 0 : hr < 21 ? 4 : hr < 39 ? 1 : 2) * (dreh < 0 ? -1 : 1), co = Math.cos(YAW[yaw] * RAD) * (yaw === 3 ? -1 : 1), t = -S.tilt * RAD, ct = Math.cos(t), st = sin(t), R = (x, y) => [S.x + x * ct - y * st, S.h + x * st + y * ct]; list.length = 0;
     const leg = s => { const a = R(s * .33 * co, 0), k = ik(a[0], a[1], s < 0 ? S.flx : S.frx, (s < 0 ? S.fly : S.fry) + .2, .3, .32, yaw === 2 ? 1 : s); if (P.leg === 'o' && P.front) limb('th', a[0], a[1] + .1, k[2], k[3]); else { limb('th', a[0], a[1], k[0], k[1]); limb('sh', k[0], k[1], k[2], k[3]); } put(feet[P.leg || 's'], k[2] + (P.leg === 'd' ? .12 : 0), k[3] - .03); };
     const hand = {}; for (const s of [-1, 1]) { const a = R(s * .6 * co, 1), b = R(s < 0 ? S.plx : S.prx, s < 0 ? S.ply : S.pry); hand[s] = [a, weich(a[0], a[1], b[0], b[1], yaw === 2 ? -.8 : s * .8, -.6)]; }
     const arm = s => { const [a, k] = hand[s]; armteil('ua', a[0], a[1], k[0], k[1]); armteil('fa', k[0], k[1], k[2], k[3]); }, arms = () => { arm(-1); arm(1); }, legs = () => { leg(-1); leg(1); }, pr = P.pr || [];
@@ -193,17 +206,22 @@ window.Teddy = function (X) {
   function next(now) {
     cur = steps.shift() || null; if (!cur) { think(now); cur = steps.shift() || null; } if (!cur) return; cur.t0 = now;
     if (cur.k === 'f') { const me = cur; me.f(); if (cur === me) cur = null; return; }
-    if (cur.k === 'go') { cur.x0 = px; cur.y0 = py; const p = pos(cur.to); if (abs(p[0] - px) > 6) flip = p[0] > px ? 1 : -1; cur.D = X.calm ? .01 : cur.D || quickly(cur.to); cur.up = cur.arc === undefined ? U * 1.2 + far(cur.to) * .16 : cur.arc; seated = false; }
+    if (cur.k === 'go') { cur.x0 = px; cur.y0 = py; const p = pos(cur.to); if (abs(p[0] - px) > 6) flip = p[0] > px ? 1 : -1; cur.D = X.calm ? .01 : cur.D || quickly(cur.to); cur.A = X.calm || cur.n || cur.soft || cur.arc !== undefined || hide ? 0 : .17; cur.up = cur.arc === undefined ? U * 1.2 + far(cur.to) * .16 : cur.arc; seated = false; }
     if (cur.k === 'geh') { flip = cur.fx > at.fx ? 1 : -1; seated = false; }
-    if (cur.k === 'do') { if (cur.n === 'sitz' || cur.n === 'schlaf' || cur.n === 'lies') seated = true; if (cur.s === 0) seated = false; if (cur.on) cur.on(); }
+    if (cur.k === 'do') { if (cur.n === 'sitz') sinn = Math.floor(Math.random() * 6); if (/^(sitz|schlaf|lies|puppe|erwach)$/.test(cur.n)) seated = true; if (cur.s === 0) seated = false; if (cur.on) cur.on(); }
   }
+  function glied(P, name, dt, now, tk) { const k = X.calm ? 1 : 1 - Math.exp(-(P.k || 17) * dt); for (const n of NUM) { const T = P[n] === undefined ? BASE[n] : P[n], z = ZAEH[n]; if (!z || X.calm) { S[n] += (T - S[n]) * k; continue; } const w = (P.k || 17) * 1.15, m = Math.ceil(dt * w / .3), h = dt / m; let v = V[n] || 0; for (let i = 0; i < m; i++) { v += ((T - S[n]) * w * w - 2 * z * w * v) * h; S[n] += v * h; } V[n] = v; } // federt nach, wie Stoff und Watte
+    if ((name === 'sitz' || name === 'steh') && now - blickT < 1500 && !tk) { const d = (blickX - px) * flip; P.hyaw = abs(d) < U * 1.3 ? 0 : (abs(d) > U * 4 ? 2 : 1) * Math.sign(d); } // schaut dorthin, wo ein Finger tippt
+    { const T = P.hyaw === 3 ? dreh : YAW[abs(P.hyaw || 0)] * Math.sign(P.hyaw || 0), d = T - dreh; dreh += d * (X.calm ? 1 : 1 - Math.exp(-13 * dt)); if (abs(d) > 24 && P.face === 'a' && !tk && name !== 'puppe') P.face = 'b'; } // blinzelt beim Umschauen
+    land = Math.max(0, land - dt * 7); }
   function frame(now) {
-    raf = requestAnimationFrame(frame); const dt = cl((now - then) / 1000, .001, .05), c0 = performance.now(); then = now; if (!ready) return;
+    if (!on) return; raf = requestAnimationFrame(frame); const dt = cl((now - then) / 1000, .001, .05), c0 = performance.now(); then = now; if (!ready) return;
     if (now - tick > 120 && !(grab && grab.hoch)) { tick = now; check(now); if (!on) return; }
     rhythm(now); if (inBook() && ov.spot && !hide && flying() && !(cur && cur.n === 'weg')) { const p = [px, py]; if (at) at = { ...at, f: () => p }; run(act('weg', .26, { end: gone })); } // Buch geht zu: erst abtauchen
     for (let n = 0; on && !cur && n < 6; n++) next(now); if (!cur || !on) return;
-    let q = (now - cur.t0) / 1000, name = 'steh';
-    if (cur.k === 'go') { const me = cur, u = Math.min(1, q / cur.D), p = pos(cur.to), e = cur.lin ? u : u * u * (3 - 2 * u) * .4 + u * .6; px = cur.x0 + (p[0] - cur.x0) * e; py = cur.y0 + (p[1] - cur.y0) * e - cur.up * 4 * u * (1 - u); name = cur.n || (u > .55 && p[1] - cur.y0 > 160 ? 'fall' : 'sprung'); if (u >= 1) { at = cur.to; if (!cur.soft) { land = 1; plop(); } if (cur.end) cur.end(); if (cur === me) cur = null; } }
+    let q = (now - cur.t0) / 1000, name = 'steh'; if (cur.A) q -= cur.A;
+    if (cur.k === 'go' && q < 0) { name = 'duck'; q = 0; }
+    else if (cur.k === 'go') { const me = cur, u = Math.min(1, q / cur.D), p = pos(cur.to), e = cur.lin ? u : u * u * (3 - 2 * u) * .4 + u * .6; px = cur.x0 + (p[0] - cur.x0) * e; py = cur.y0 + (p[1] - cur.y0) * e - cur.up * 4 * u * (1 - u); name = cur.n || (u > .55 && p[1] - cur.y0 > 160 ? 'fall' : 'sprung'); if (u >= 1) { at = cur.to; if (!cur.soft) { land = 1; plop(); } if (cur.end) cur.end(); if (cur === me) cur = null; } }
     else { const me = cur; if (cur.k === 'geh') { const w = pos(at) && at.el.getBoundingClientRect().width || 1, d = cur.fx - at.fx, v = (cur.v || 46) * dt / w; name = cur.v ? 'renn' : 'geh'; if (abs(d) <= v || X.calm) { at.fx = cur.fx; cur = null; } else at.fx += Math.sign(d) * v; }
       else { name = cur.n; if (q > cur.d) { if (cur.end) cur.end(); if (cur === me) cur = null; } }
       if (!on) return; if (at) { const p = pos(at); if (abs(p[1] - py) > 3 && !at.f && !ov) scrollT = now; px = p[0]; py = p[1]; } }
@@ -211,7 +229,7 @@ window.Teddy = function (X) {
     if (now - scrollT < 260 && !leaving && idle && at && !at.f) name = 'klammer'; // beim Scrollen hält er sich fest
     if (X.calm) q = q > 1.4 && name === 'schreck' ? 2.4 : .3; let P = name === 'klammer' ? { ...sitz(q), hyaw: 0, face: 'o', ...both(.62, -.05), k: 24, sq: .94 } : A[name](q);
     if (tk && !P.pr) { const m = Math.floor(now / 105), z = (m * 7919 + (m >> 2) * 31) % 7; P = { ...P, hyaw: 0, face: 'autuatu'[z] }; } if (abs(base) === 62 && P.lift > -3) P = { ...P, lift: P.lift + .7, ht: (P.ht || 0) - 16, grip: 0 }; pose = P; // Mund auf und zu, etwa neunmal je Sekunde
-    const k = X.calm ? 1 : 1 - Math.exp(-(P.k || 17) * dt); for (const n of NUM) S[n] += ((P[n] === undefined ? BASE[n] : P[n]) - S[n]) * k; land = Math.max(0, land - dt * 7);
+    glied(P, name, dt, now, tk);
     emit(name, q, dt); if (bits.length) bits = bits.filter(b => { b.t += dt; b.vy += b.g * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.r += b.w * dt; return b.t < b.e; }); if (hat && hat.t < now) { hat = null; burst('stern', 2, 3, YEL); }
     body.style.transform = `translate3d(${px.toFixed(1)}px,${py.toFixed(1)}px,0)`; const off = hide || py < -H || py > innerHeight + H; body.style.visibility = off ? 'hidden' : ''; if (!off) draw(now);
     // Antippbar sind nur Bauch und Kopf und nur, wenn er in Ruhe ist
@@ -226,7 +244,7 @@ window.Teddy = function (X) {
   function rhythm(now) { let i = -1; if (dance) { const d = $('dots') && $('dots').querySelector('.now'); i = ov && ov.id === 'sing' ? ov.el.querySelectorAll('i.on').length : d ? [...d.parentNode.children].indexOf(d) : -1; } if (i >= 0 && i !== beatI) { if (beatI >= 0 && now - beatT > 180 && now - beatT < 1100) per += ((now - beatT) / 1000 - per) * .4; beatT = now; beatI = i; } beat += Math.min(.05, (now - (rhythm.l || now)) / 1000) / per; rhythm.l = now; }
 
   /* ---------- Wohin? ---------- */
-  const IDLE = new Set(['steh', 'sitz', 'schlaf', 'wink', 'kratz', 'gaehn', 'tanz', 'zuhalt', 'klatsch', 'lach']);
+  const IDLE = new Set(['steh', 'sitz', 'schlaf', 'wink', 'kratz', 'gaehn', 'tanz', 'zuhalt', 'klatsch', 'lach', 'puppe', 'erwach']);
   const cross = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1], rc = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }, boxAt = (x, y) => [x - U * .95, y - U * 3.3, x + U * .95, y - 4];
   function perch(near, not) { // freie Kachelkanten im Bild; nie vor Tontasten, Studio, Instrumenten und Schließen-Knöpfen
     const no = [...document.querySelectorAll('#keys,#loop,#back2,#back,#kit [data-k]')].map(rc), panel = ov && vis(ov.el) ? rc(ov.el) : null, out = []; if (panel) no.push(panel);
@@ -240,7 +258,7 @@ window.Teddy = function (X) {
     const y = pos(at)[1]; if (y < U * 2.4 || y > innerHeight) return comeIn();
     if (ov) return run(act('sitz', rnd(3, 6)), ...pick([[act('wink', 1.6)], [act('klatsch', 1.6)], [act('kratz', 1.4)], [act('zuhalt', 3.6)], [setHat('party'), act('lach', 1.5)], [setHat('party'), act('tada', 1.8, S0)]]));
     if (X.calm) return run(act(pick(['sitz', 'steh', 'wink', 'zuhalt']), rnd(4, 7), S0));
-    const z = Math.random(), P = perch(true, true), sit = act('sitz', rnd(3, 6.5));
+    const z = Math.random(), P = perch(true, true), sit = act('sitz', rnd(3, 6.5)); if (++spiel % 5 === 1) return run(act('puppe', rnd(2.6, 5)), act('erwach', 3), act('huepf', .84, S0), sit); // spielt Kuscheltier
     if (inKit(at.el) && P) return run(...ground(P), sit);
     if (z < .34 && P) return run(act('steh', .3, S0), ...ground(P), sit);
     if (z < .56) return run(act('steh', .3, S0), { k: 'geh', fx: at.fx < .5 ? .86 : .14 }, act('steh', rnd(.6, 1.4), S0), sit);
@@ -336,22 +354,58 @@ window.Teddy = function (X) {
   hit.onpointerdown = e => { if (grab) return; const g = grab = { x: e.clientX, y: e.clientY, yy: e.clientY, id: e.pointerId, top: $('veil') ? $('veil').scrollTop : 0, m: false }; g.t = setTimeout(() => heb(g), 240); try { hit.setPointerCapture(e.pointerId); } catch (x) {} };
   hit.onpointermove = e => { const g = grab; if (!g || g.id !== e.pointerId) return; g.x = e.clientX; g.yy = e.clientY; if (g.hoch) return hebAn(g); const d = e.clientY - g.y; if (Math.hypot(d, e.clientX - (g.x0 === undefined ? g.x0 = e.clientX : g.x0)) > 12) g.m = true; if (g.m) veilBy(g.top - d); };
   hit.onpointerup = hit.onpointercancel = hit.onlostpointercapture = lass; hit.oncontextmenu = e => e.preventDefault(); hit.onclick = e => e.stopPropagation(); hit.onwheel = e => veilBy($('veil').scrollTop + e.deltaY);
-  function tapped() { const woke = asleep; lastTouch = performance.now(); asleep = false; giggle(); burst('stern', 4, 2.6, [YEL, RED, '#ff7da8']); if (ov && !ov.free) return run(act('lach', .8), act('sitz', 3)); const P = !ov && !dance && perch(true, true); // danach hüpft er weiter, damit das Bild darunter frei wird
+  function tapped() { const woke = asleep || cur && cur.n === 'puppe'; lastTouch = performance.now(); asleep = false; giggle(); burst('stern', 4, 2.6, [YEL, RED, '#ff7da8']); if (ov && !ov.free) return run(act('lach', .8), act('sitz', 3)); const P = !ov && !dance && perch(true, true); // danach hüpft er weiter, damit das Bild darunter frei wird
     run(...(woke ? [act('fall', .3, S0)] : []), act('lach', .75), act('huepf', .84, S0), ...(P ? ground(P) : []), act(dance ? 'tanz' : 'sitz', 3)); }
   const inBox = () => { const p = (home.querySelector('.pic') || home).getBoundingClientRect(); return [p.left + p.width / 2, p.bottom - 6]; };
-  function start(tile) { if (on) { if (leaving) { leaving = false; run(act('huepf', .8, S0)); } return; } const t = tile && tile.closest && tile.closest('[data-k]') || kachel('teddy'); if (!t) return;
-    on = true; home = t; fit(1); if (!el.isConnected) document.body.append(el); el.hidden = false; body.style.visibility = 'hidden'; Object.assign(S, BASE); steps = []; cur = at = ov = hat = blot = null; bits = []; taps = []; soot = land = base = talkEnd = 0; hide = helmet = dance = asleep = leaving = false; flip = 1; lastTouch = then = tick = performance.now(); lastReact = -1e9; raf = requestAnimationFrame(frame); for (const i of ['v-album', 'veil']) if ($(i)) zu.observe($(i), { attributes: true, attributeFilter: ['hidden'] }); if (ready) begin(); if (on) build(); }
+  function start(tile, gleich) { F = null; body.style.transform = ''; mit = true; if (on) { if (leaving) { leaving = false; run(act('huepf', .8, S0)); } return; } const t = tile && tile.closest && tile.closest('[data-k]') || kachel('teddy'); if (!t) return;
+    on = true; home = t; fit(1); if (!el.isConnected) document.body.append(el); el.hidden = false; body.style.visibility = 'hidden'; Object.assign(S, BASE); steps = []; cur = at = ov = hat = blot = null; bits = []; taps = []; spiel = dreh = 0; for (const n in V) V[n] = 0; soot = land = base = talkEnd = 0; hide = helmet = dance = asleep = leaving = false; flip = 1; lastTouch = then = tick = performance.now(); lastReact = -1e9; raf = requestAnimationFrame(frame); for (const i of ['v-album', 'veil']) if ($(i)) zu.observe($(i), { attributes: true, attributeFilter: ['hidden'] }); schnell = !!gleich; if (ready) begin(); if (on) build(); }
   const zu = new MutationObserver(() => { if (on && (!vis($('v-album')) || $('veil') && $('veil').hidden)) off(); }); // Album zu: sofort weg, ohne auf das nächste Bild zu warten
-  function begin() { if (!home.isConnected && !(home = kachel('teddy'))) return off(); home.classList.add('teddy-weg'); [px, py] = inBox(); at = { f: inBox }; const r = home.getBoundingClientRect(), hang = Math.min(r.height - 4, U * 2.75);
+  let schnell = false; function begin() { if (!home.isConnected && !(home = kachel('teddy'))) return off(); home.classList.add('teddy-weg'); if (schnell) { drin = -1; spiel = 1; hide = true; return comeIn(); } [px, py] = inBox(); at = { f: inBox }; const r = home.getBoundingClientRect(), hang = Math.min(r.height - 4, U * 2.75);
     if (X.calm) { at = { el: home, fx: .5 }; return run(act('wink', 3, S0), act('sitz', 4)); }
-    Object.assign(S, BASE, { h: .12, flx: -.52, frx: .52, fly: .1, fry: .1 }); run(act('boden', .45), act('huepf', .42, S0), go({ el: home, fx: .5, dy: hang }, .22, { n: 'haeng', arc: 0, soft: 1 }), act('haeng', .45), go({ el: home, fx: .5 }, .6, { n: 'zieh', arc: 0, soft: 1 }), act('wink', 1.5, { s: 0, on: () => { land = .6; if (quiet()) X.tone(520, 880, .1, .04, 'sine'); } }), call(() => { const P = perch(true, true); if (P && !ov) steps.unshift(go(P)); }), act('lach', .7, S0), act('sitz', 3)); }
+    Object.assign(S, BASE, { h: .12, flx: -.52, frx: .52, fly: .1, fry: .1 }); run(act('puppe', .5, { box: 1 }), act('erwach', 1.75, { box: 1 }), act('huepf', .42, S0), go({ el: home, fx: .5, dy: hang }, .22, { n: 'haeng', arc: 0, soft: 1 }), act('haeng', .45), go({ el: home, fx: .5 }, .6, { n: 'zieh', arc: 0, soft: 1 }), act('wink', 1.5, { s: 0, on: () => { land = .6; if (quiet()) X.tone(520, 880, .1, .04, 'sine'); } }), call(() => { const P = perch(true, true); if (P && !ov) steps.unshift(go(P)); }), act('lach', .7, S0), act('sitz', 3)); }
+  /* ---------- Mit im Lochspiel: sitzt auf dem Rand, schaut zu und hüpft am Ende manchmal hinein ---------- */
+  let mit = false, F = null, drin = -1;
+  const platz = G => { // sichtbarer Platz auf dem gepolsterten Rand, möglichst hinten und nah am Loch
+    const h = G.w.holes[0], top = G.kopf(); let best = null; for (let i = 0; i < 48; i++) { const a = i / 48 * TAU, x = Math.cos(a) * G.a, z = sin(a) * G.a, [sx, sy, p] = G.bild(x, 1.35, z), m = p * 1.1; if (sx < m || sx > innerWidth - m || sy < top + p * 2.6 || sy > innerHeight - p * .8) continue; const w = Math.hypot(x - h.x, z - h.z) + (z > G.a * .3 ? 14 : 0) + (F && F.p && Math.hypot(F.p[0] - x, F.p[1] - z) < 1 ? -3 : 0); if (!best || w < best.w) best = { w, x, z }; } return best && [best.x, best.z]; };
+  const unten = G => { const w = innerWidth, f = [...G.finger(), ...G.w.holes.filter(h => G.bild(h.x, 0, h.z)[1] > innerHeight * .72).map(h => G.bild(h.x, 0, h.z)[0])]; let b = null; for (const x of G.w.holes[1] ? [.5, .13, .87] : [.84, .16, .5]) { const d = Math.min(w * .3, ...f.map(v => abs(v - x * w))) + (F.p && F.p.x === x ? 20 : 0); if (!b || d > b.d + 1) b = { x, d }; } return { x: b.x }; }; // schaut über die untere Bildschirmkante, weg vom Finger
+  const ort = (G, p) => p.x === undefined ? G.bild(p[0], 1.35, p[1]) : [p.x * innerWidth, innerHeight + 2, U1 * 1.25];
+  const imBild = (G, p) => { if (p.x !== undefined) return !G.finger().some(v => abs(v - p.x * innerWidth) < 90); const [x, y, u] = ort(G, p); return x > -u && x < innerWidth + u && y > G.kopf() + u * 1.5 && y < innerHeight + u; };
+  function feld(G, now, dt) {
+    if (!mit || on || !G) { if (F && !on) { el.remove(); F = null; } return; } if (!ready) { if (jobs.length) jobs.shift()(); if (!jobs.length) ready = true; return; }
+    if (!F || F.w !== G.w) { F = { w: G.w, p: null, n: 'warte', t: now, froh: 0, da: now }; seated = true; sinn = Math.floor(Math.random() * 6); base = 0; flip = 1; bits = []; hat = blot = null; soot = land = 0; cur = at = ov = null; hide = helmet = dance = false; fit(1); if (!el.isConnected) document.body.append(el); el.hidden = false; hit.classList.remove('an'); body.style.visibility = 'hidden'; Object.assign(S, BASE, { h: .14 }); }
+    const T = () => (now - F.t) / 1000, neu = n => { F.n = n; F.t = now; }; let q = T(), P, s = 1, spot = null;
+    if (F.n === 'warte') { if (q < .35) return; F.p = platz(G) || unten(G); neu(drin >= 0 ? 'raus' : 'kletter'); F.von = drin; drin = -1; q = 0; }
+    if (F.n === 'weg') return;
+    const tief = F.p.x !== undefined, [rx, ry, ru] = ort(G, F.p), hs = G.w.holes, L = tief ? hs.reduce((a, b) => abs(G.bild(b.x, 0, b.z)[0] - rx) < abs(G.bild(a.x, 0, a.z)[0] - rx) ? b : a) : hs.reduce((a, b) => Math.hypot(b.x - F.p[0], b.z - F.p[1]) < Math.hypot(a.x - F.p[0], a.z - F.p[1]) ? b : a), back = F.back = !tief && F.p[1] > G.a * .45, hin = (o, u, arc) => { const [x, y, k] = G.bild(o.x, 0, o.z); return [rx + (x - rx) * u, ry + (y - ry) * u - arc * ru * 4 * u * (1 - u), ru + (k - ru) * u]; };
+    let x = rx, y = ry, u = ru, name = 'sitz';
+    if (F.n === 'raus') { const e = Math.min(1, q / .95), v = 1 - e; [x, y, u] = hin(hs[F.von] || hs[0], v, 3); s = cl(e * 4, .1, 1); P = A.purzel(e * 1.14); if (e >= 1) { land = 1; neu('sitz'); } } // das Loch spuckt ihn wieder aus
+    else if (F.n === 'kletter') { P = { ...A.guck(q), lift: -3.6 + (tief ? 2.27 : 3.6) * cl(q / .7, 0, 1), clip: 1, grip: tief || q < .75 ? 1 : 0, k: 30 }; if (q < .1) S.lift = -3.6; if (q > .8) neu('sitz'); }
+    else if (F.n === 'duck') { P = A.duck(); if (q > .28) neu('flug'); }
+    else if (F.n === 'flug') { const e = Math.min(1, q / .8); [x, y, u] = hin(L, e, 3.2); P = e < .3 ? A.sprung() : A.purzel((e - .3) * 1.6); if (e >= 1) { neu('sink'); drin = hs.indexOf(L); G.weg(drin); } }
+    else if (F.n === 'sink') { const e = q / .3; [x, y, u] = hin(L, 1, 0); s = Math.max(.02, 1 - e * e); P = A.purzel(.8 + q); if (e >= 1) { neu('weg'); body.style.visibility = 'hidden'; return; } }
+    else if (F.n === 'tauch') { P = { ...A.weg(), clip: 1, hyaw: back ? 3 : 0, yaw: back ? 3 : 0, k: 18 }; if (q > .3) { F.p = platz(G) || unten(G); neu('kletter'); } }
+    else {
+      if (!imBild(G, F.p)) { if (!F.aus) F.aus = now; if (now - F.aus > (tief ? 60 : 500)) { F.aus = 0; neu('tauch'); } } else F.aus = 0; if (tief && now - F.t > 4000 && F.n === 'sitz') { if (platz(G)) neu('tauch'); else F.t = now; } // Loch ist weitergezogen: er taucht woanders auf
+      const [lx, ly] = G.bild(L.x, 0, L.z), dx = lx - rx, nah = Math.hypot(L.x - F.p[0], L.z - F.p[1]) < L.r + 3.2; q = (now - F.da) / 1000;
+      if (G.won) P = q % 1.6 < .8 ? A.jubel(q) : A.klatsch(q);
+      else if (F.froh > now) P = { ...A.klatsch(q), ...(F.gross ? { lift: .35 * abs(sin(q * 9)) } : {}) };
+      else if (nah && !back) P = { ...sitz(q), face: 'o', hyaw: 0, ...both(1, 1.5 + .06 * sin(q * 30)), fly: -.2, fry: -.2, h: .2, tilt: -4, k: 24 }; // huch, Füße hoch!
+      else P = { ...sitz(q), hyaw: abs(dx) < u * 1.6 ? 0 : (abs(dx) > u * 5 ? 2 : 1) * Math.sign(dx), hd: -.05 };
+      if (tief) { const hy = P.hyaw; P = G.won ? A.guckklatsch(q) : F.froh > now ? A.guckklatsch(q) : Math.hypot(lx - rx, ly - ry) < ru * 4 ? { ...A.guck(q), face: 'o', lift: -2.1, hyaw: hy } : { ...A.guck(q), hyaw: hy, hd: .03, ...(q % 9 > 7.4 ? A.guckwink(q) : {}) }; P = { ...P, lift: P.lift + .45, clip: 1 }; }
+      if (back) P = { ...P, yaw: 3, hyaw: 3, grip: 0 }; }
+    if (X.calm) P = { ...sitz(.3), hyaw: 0 }; pose = P; glied(P, name, dt, now, false); emit(name, q, dt); if (bits.length) bits = [];
+    px = x; py = y; body.style.visibility = ''; body.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${(u / U * s).toFixed(4)})`; draw(now);
+  }
+  const sieht = need => { if (!F || F.n !== 'sitz') return; const n = performance.now(); if (need >= 1.5 || Math.random() < .12) { F.froh = n + (need >= 1.5 ? 1300 : 700); F.gross = need >= 1.5; } };
+  // Gewonnen: mal springt er ins Loch, mal jubelt er nur; Rückgabe = so viele Millisekunden soll das Menü warten
+  const ende = () => { if (!F || F.n !== 'sitz' || X.calm || F.back || Math.random() < .5) return 0; F.n = 'duck'; F.t = performance.now(); return 900; };
   function off() { zu.disconnect(); clearTimeout(buildT); cancelAnimationFrame(raf); raf = 0; on = leaving = false; steps = []; cur = null; bits = []; talkEnd = 0; hit.an = false; hit.classList.remove('an'); for (const b of document.querySelectorAll('.teddy-weg')) b.classList.remove('teddy-weg'); el.remove(); home = ov = at = grab = null; }
-  function stop(quick) { if (!on) return; if (grab) { clearTimeout(grab.t); if (grab.hoch) at = grab.at; grab = null; } if (quick || X.calm || !ready || ov && !ov.free || !home || !home.isConnected) return off(); if (leaving) return; leaving = true; hat = null; talkEnd = 0; if (hide) { hide = false; px = innerWidth / 2; py = -U; } base = 0;
+  function stop(quick) { if (!on) return; mit = false; if (grab) { clearTimeout(grab.t); if (grab.hoch) at = grab.at; grab = null; } if (quick || X.calm || !ready || ov && !ov.free || !home || !home.isConnected) return off(); if (leaving) return; leaving = true; hat = null; talkEnd = 0; if (hide) { hide = false; px = innerWidth / 2; py = -U; } base = 0;
     const r = home.getBoundingClientRect(), top = { el: home, fx: .5 }; // rennt zurück und plumpst in seine Kachel
     if (r.top < -20 || r.top > innerHeight) return run(act('huepf', .3, S0), go({ f: () => [innerWidth / 2, r.top < 0 ? -U * 5 : innerHeight + U * 5] }, .6), call(off)); const here = at && at.el === home;
-    run(...(here || !at || at.f || !at.el ? [] : [{ k: 'geh', fx: pos(top)[0] > px ? .95 : .05, v: 190 }]), ...(here && !at.f ? [] : [go(top, cl(far(top) / 800, .3, .8))]), act('wink', .7, S0), go({ f: inBox }, .34, { n: 'fall', arc: U * 1.4 }), act('boden', .3), call(off)); }
-  addEventListener('resize', () => { if (on) fit(); });
+    run(...(here || !at || at.f || !at.el ? [] : [{ k: 'geh', fx: pos(top)[0] > px ? .95 : .05, v: 190 }]), ...(here && !at.f ? [] : [go(top, cl(far(top) / 800, .3, .8))]), act('wink', .7, S0), go({ f: inBox }, .34, { n: 'fall', arc: U * 1.4 }), act('boden', .25), act('puppe', .8, { box: 1 }), call(off)); }
+  addEventListener('resize', () => { if (on) fit(); }); addEventListener('pointerdown', e => { blickX = e.clientX; blickT = performance.now(); }, { capture: true, passive: true });
   // Nur zum Prüfen: eine Haltung als Bild
-  const bild = (n, q, o = {}) => { while (jobs.length) jobs.shift()(); ready = true; fit(1); flip = o.flip || 1; base = 0; hat = null; soot = o.soot ? 1e12 : 0; blot = o.blot ? { c: RED, t: 1e12 } : null; seated = !!o.sit; beat = o.beat || 0; schlag = o.schlag || 'trommel'; pulse = performance.now() - (o.p || 0); if (o.hat) wear(o.hat); if (o.food) { food = o.food; fs = EAT[food]; } pose = { ...A[n](q), ...o.P }; for (const k of NUM) S[k] = pose[k] === undefined ? BASE[k] : pose[k]; if (o.clip) pose.clip = 1; land = 0; draw(0); hat = blot = null; soot = 0; return cv; };
-  return { start, stop, react, talk, get on() { return on; }, bild, get info() { return { ov: ov && ov.id, spot: ov && ov.spot && ov.spot.kind, tut: cur && (cur.n || cur.k), x: px, y: py, U, base, hide, leaving, dance, cost, posen: Object.keys(A) }; } };
+  const bild = (n, q, o = {}) => { while (jobs.length) jobs.shift()(); ready = true; fit(1); flip = o.flip || 1; base = 0; hat = null; soot = o.soot ? 1e12 : 0; blot = o.blot ? { c: RED, t: 1e12 } : null; seated = !!o.sit; sinn = o.sinn || 0; cur = o.box ? { box: 1 } : null; beat = o.beat || 0; schlag = o.schlag || 'trommel'; pulse = performance.now() - (o.p || 0); if (o.hat) wear(o.hat); if (o.food) { food = o.food; fs = EAT[food]; } pose = { ...A[n](q), ...o.P }; for (const k of NUM) S[k] = pose[k] === undefined ? BASE[k] : pose[k]; dreh = pose.hyaw === 3 ? 0 : YAW[abs(pose.hyaw || 0)] * Math.sign(pose.hyaw || 0); if (o.clip) pose.clip = 1; land = 0; draw(0); hat = blot = null; soot = 0; return cv; };
+  return { start, stop, react, talk, feld, sieht, ende, get mit() { return mit; }, get feldInfo() { return F && { n: F.n, p: F.p, x: px, y: py }; }, get on() { return on; }, bild, get info() { return { ov: ov && ov.id, spot: ov && ov.spot && ov.spot.kind, tut: cur && (cur.n || cur.k), x: px, y: py, U, base, hide, leaving, dance, cost, posen: Object.keys(A) }; } };
 };
