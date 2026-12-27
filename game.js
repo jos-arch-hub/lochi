@@ -254,13 +254,14 @@ const P = [new Figure('Paul', '#8a55cc', '#fff8ea'), new Figure('Levi', '#ff7f27
 const icons = {}, spot = {}; // spot: Bildpunkte auf der Karte für Stellen am Kipper und Bagger
 { const s = new T.Scene(), c = new T.PerspectiveCamera(28, 1, .1, 60); s.add(new T.HemisphereLight(0xffffff, 0xc9a98a, .85)); const l = new T.DirectionalLight(0xffffff, .8); l.position.set(-2, 4, 3); s.add(l);
   gl.setPixelRatio(1); gl.setSize(160, 160, false); gl.setClearColor(0, 0);
-  for (const k in Toys) { const d = Toys[k], m = new T.Mesh(geo(d, d.colors[0]), mat); s.add(m); if (k === 'gitarre') m.geometry = m.geometry.clone().rotateX(Math.PI / 2 - .12).rotateZ(1.05).rotateY(.3); /* steht schräg, Saiten nach vorn */ m.geometry.computeBoundingSphere(); const b = m.geometry.boundingSphere, q = b.radius * (k === 'trompete' ? 4.8 : k === 'floete' ? 4.4 : k === 'gitarre' ? 3.75 : 4.1);
+  for (const k in Toys) { const d = Toys[k], m = new T.Mesh(geo(d, d.colors[0]), mat); s.add(m); const steh = g => g.rotateX(Math.PI / 2 - .12).rotateZ(1.05).rotateY(.3); /* schräg, Saiten nach vorn */ if (k === 'ukulele') m.geometry = steh(m.geometry.clone()); m.geometry.computeBoundingSphere(); const b = m.geometry.boundingSphere, q = b.radius * (k === 'trompete' ? 4.8 : k === 'floete' ? 4.4 : k === 'ukulele' ? 3.75 : 4.1);
     c.position.set(b.center.x + q * .42, b.center.y + q * .45, b.center.z + q * .8); c.lookAt(b.center); gl.render(s, c); icons[k] = canvas.toDataURL();
     const extra = (key, arg) => { const g = merge(d.look(d.colors[0], arg).map(part)); g.translate(-d.com[0], -d.com[1], -d.com[2]); m.geometry = g; gl.render(s, c); icons[key] = canvas.toDataURL(); };
     if (k === 'astronaut') { // 16 Bilder: er schwebt
       const strip = document.createElement('canvas'), x = strip.getContext('2d'); strip.width = 16 * 160; strip.height = 160; c.position.sub(b.center).multiplyScalar(1.22).add(b.center);
       for (let i = 0; i < 16; i++) { extra('float', i / 16 * Math.PI * 2); x.drawImage(canvas, i * 160, 0, 160, 160); } icons.float = strip.toDataURL();
     }
+    if (k === 'ukulele') { m.geometry = steh(merge(d.look('#e3a652', 'gitarre').map(part))); m.geometry.computeBoundingSphere(); const u = m.geometry.boundingSphere, r = u.radius * 3.75; c.position.set(u.center.x + r * .42, u.center.y + r * .45, u.center.z + r * .8); c.lookAt(u.center); gl.render(s, c); icons.gitarre = canvas.toDataURL(); } // Gitarre fürs Buch
     if (k === 'mondauto') extra('voll', true); // mit Astronaut, fürs Album
     if (k === 'trompete') for (const v of ['1', '12', '13']) extra('ventil' + v, v);
     const px = (x, y, z) => { const v = new T.Vector3(x - d.com[0], y - d.com[1], z - d.com[2]).project(c); return [v.x * 33, -v.y * 33]; };
@@ -321,10 +322,10 @@ function voice(fs, len, vol, form, at, wob) {
 // Hupe (krissyeliot 125520), Laster (genel 178402 + 128160), Bagger (fastson 243773), Mondauto (141240), Haustür (TeamKill3r 180147): freesound.org, CC0
 // ufo, alien, planet, kegel, fass, rohr, kokos, krebs, seestern: Sirenenpfeife, Flexaton, Gong, Holzblöcke, Bremstrommel, Amboss, Schlitztrommel, Claves, Klangspiel aus der VCSL (CC0)
 // stein: Tasten- und Mausklicks (bsumusictech 62594, j1987 95563): freesound.org, CC0
-// vogel: Krähe (nigelcoop 75162, freesound.org, CC0), tiefer gestimmt; piano: Klavier (VCSL, CC0); gitarre: Strumstick (VCSL, CC0); apfel ist berechnet; wuerfel: Kenney Casino Audio (CC0); floete (Sopranblockflöte), kuhglocke: VCSL; trompete: VSCO 2 Community Edition (CC0)
+// vogel: Krähe (nigelcoop 75162, freesound.org, CC0), tiefer gestimmt; piano: Klavier (VCSL, CC0); ukulele: Mateusz Dąbrowski (FreePats, CC0), je Ton eine Aufnahme; apfel ist berechnet; wuerfel: Kenney Casino Audio (CC0); floete (Sopranblockflöte), kuhglocke: VCSL; trompete: VSCO 2 Community Edition (CC0)
 // ente: Mundharmonika-Stimmzunge (VCSL), verbogen; rakete: berechnet + Vorbeiflug (laribum 215447); boot: Welle (vhlam 133863) + Handglocke (VCSL); trommel, hihat, bass, becken, triangel, lok (.mp3): Schnurtrommel, Hi-Hat, Basstrommel, Becken, Triangel und Holz-Lokpfeife aus der Versilian Community Sample Library (CC0)
 // gaehn.mp3 ist selbst berechnet, schnarch.mp3 = Erik Pritzens, 151557 (CC0)
-const beasts = { trex: 'trex.mp3', dino: 'dino.mp3' }, clips = { ...beasts, gaehn: 'gaehn.mp3', schnarch: 'schnarch.mp3', trommel: 'trommel.mp3', hihat: 'hihat.mp3', bass: 'bass.mp3', becken: 'becken.mp3', triangel: 'triangel.mp3', ente: 'ente.mp3', huch: 'huch.mp3', lok: 'lok.mp3', stein: 'stein.mp3', wuerfel: 'wuerfel.mp3', apfel: 'apfel.mp3', triangel_lang: 'triangel_lang.mp3', becken_lang: 'becken_lang.mp3', hihat_lang: 'hihat_lang.mp3', trommel_lang: 'trommel_lang.mp3', vogel: 'vogel.mp3', hihat_zu: 'hihat_zu.mp3', kuhglocke: 'kuhglocke.mp3', floete_c: 'floete_c.mp3', floete_g: 'floete_g.mp3', trompete_c: 'trompete_c.mp3', trompete_g: 'trompete_g.mp3', gitarre_c: 'gitarre_c.mp3', gitarre_g: 'gitarre_g.mp3', piano_c: 'piano_c.mp3', piano_g: 'piano_g.mp3', ...Object.fromEntries('auto kipper bagger mondauto rakete ufo alien planet kegel fass rohr kokos krebs seestern boot haus'.split(' ').map(k => [k, k + '.mp3'])) }, roars = {}, raw = {};
+const beasts = { trex: 'trex.mp3', dino: 'dino.mp3' }, clips = { ...beasts, gaehn: 'gaehn.mp3', schnarch: 'schnarch.mp3', trommel: 'trommel.mp3', hihat: 'hihat.mp3', bass: 'bass.mp3', becken: 'becken.mp3', triangel: 'triangel.mp3', ente: 'ente.mp3', huch: 'huch.mp3', lok: 'lok.mp3', stein: 'stein.mp3', wuerfel: 'wuerfel.mp3', apfel: 'apfel.mp3', triangel_lang: 'triangel_lang.mp3', becken_lang: 'becken_lang.mp3', hihat_lang: 'hihat_lang.mp3', trommel_lang: 'trommel_lang.mp3', vogel: 'vogel.mp3', hihat_zu: 'hihat_zu.mp3', kuhglocke: 'kuhglocke.mp3', floete_c: 'floete_c.mp3', floete_g: 'floete_g.mp3', trompete_c: 'trompete_c.mp3', trompete_g: 'trompete_g.mp3', ...Object.fromEntries([0, 1, 2, 3, 4, 5].map(i => ['ukulele_' + i, `ukulele_${i}.mp3`])), piano_c: 'piano_c.mp3', piano_g: 'piano_g.mp3', ...Object.fromEntries('auto kipper bagger mondauto rakete ufo alien planet kegel fass rohr kokos krebs seestern boot haus'.split(' ').map(k => [k, k + '.mp3'])) }, roars = {}, raw = {};
 for (const k in clips) raw[k] = fetch(clips[k]).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(() => null);
 function loadRoars() { if (!roars.stimme) loadVoice(); for (const k in clips) if (!(k in roars)) { roars[k] = null; raw[k].then(d => d && ac.decodeAudioData(d, b => { roars[k] = b; }, () => {})); } }
 function roar(k, vol, rate, when, exact) {
@@ -332,8 +333,8 @@ function roar(k, vol, rate, when, exact) {
   const o = ac.createBufferSource(), g = ac.createGain(); o.buffer = roars[k]; const f = (rate || 1) * (exact ? 1 : .96 + Math.random() * .08), t = when || ac.currentTime; o.playbackRate.setValueAtTime(f, t); if (!rate) { o.playbackRate.linearRampToValueAtTime(f * 1.12, t + .3); o.playbackRate.linearRampToValueAtTime(f * .82, t + 1.1); } g.gain.value = vol; o.connect(g).connect(ac.destination); o.start(when || 0); o.vol = g.gain; return o;
 }
 // Flöte und Trompete: sechs Töne C D E F G A aus je zwei Aufnahmen (c, g = deren echte Tonhöhe in Hz)
-const winds = { floete: { c: 660.88, g: 830.69, base: 523.25, vol: .32 }, trompete: { c: 311.06, g: 392.69, base: 261.63, vol: .34 }, piano: { c: 261.63, g: 392, base: 261.63, vol: .5 }, gitarre: { c: 147.5, g: 196, base: 130.81, vol: .55 } }, NOTE = [0, 2, 4, 5, 7, 9], isWind = k => /^(floete|trompete|piano|gitarre)\d$/.test(k), tileOf = k => k.replace(/\d$/, '');
-function blow(k, when) { const w = winds[tileOf(k)], n = +k.slice(-1), s = n > 3 ? 'g' : 'c'; return roar(tileOf(k) + '_' + s, w.vol, w.base * 2 ** (NOTE[n] / 12) / w[s], when, true); }
+const winds = { floete: { c: 660.88, g: 830.69, base: 523.25, vol: .32 }, trompete: { c: 311.06, g: 392.69, base: 261.63, vol: .34 }, piano: { c: 261.63, g: 392, base: 261.63, vol: .5 }, ukulele: { vol: .75 } }, NOTE = [0, 2, 4, 5, 7, 9], isWind = k => /^(floete|trompete|piano|ukulele)\d$/.test(k), tileOf = k => k.replace(/\d$/, '');
+function blow(k, when) { const w = winds[tileOf(k)], n = +k.slice(-1), s = n > 3 ? 'g' : 'c'; if (!w.c) return roar(tileOf(k) + '_' + n, w.vol, 1, when, true); return roar(tileOf(k) + '_' + s, w.vol, w.base * 2 ** (NOTE[n] / 12) / w[s], when, true); }
 // Trompete: gedrückte Ventile je Ton, wie beim echten Griff (C und G gehen ohne Ventil)
 const GRIP = ['', '13', '12', '1', '', '12']; let gripEnd = 0;
 function valves(k, sec) { const im = $('stickers').querySelector('[data-k=trompete] img'); if (!im) return; clearTimeout(gripEnd); const v = k ? GRIP[+k.slice(-1)] : ''; im.src = v ? icons['ventil' + v] : icons.trompete; if (sec) gripEnd = setTimeout(valves, sec * 1000); }
@@ -346,7 +347,7 @@ function ringOn(id, k) { ringOff(id); const w = isWind(k), d = k === 'trommel', 
 function wirbel(t) { const o = roar('trommel', .7, 1, t); return o && roar('trommel_lang', .7, 1, t + WIRBEL, true); } // erst der Schlag, dann der Wirbel
 const WIRBEL = .45, dance = on => { const b = $('stickers').querySelector('[data-k=trommel]'); if (b) b.classList.toggle('dance', !!on); };
 function ringOff(id) {
-  const x = rings.get(id); if (!x) return; rings.delete(id); if (isWind(x.k) && x.k[0] === 't') valves(x.k, .2); if (x.k === 'trommel') { clearTimeout(x.dance); dance(0); } const n = ac.currentTime, drum = x.k === 'trommel', tap = n - x.t < (drum ? WIRBEL + .05 : .3), hat = x.k === 'hihat', w = isWind(x.k), at = tap && drum ? n : tap ? Math.max(hat || w ? n : 0, x.t + (hat ? .05 : w ? 'pg'.includes(x.k[0]) ? .55 : .24 : .55)) : n, c = hat ? .035 : w ? 'pg'.includes(x.k[0]) ? .11 : .045 : drum ? .03 : tap ? .16 : .06; if (hat && !tap) roar('hihat_zu', .35, 1);
+  const x = rings.get(id); if (!x) return; rings.delete(id); if (isWind(x.k) && x.k[0] === 't') valves(x.k, .2); if (x.k === 'trommel') { clearTimeout(x.dance); dance(0); } const n = ac.currentTime, drum = x.k === 'trommel', tap = n - x.t < (drum ? WIRBEL + .05 : .3), hat = x.k === 'hihat', w = isWind(x.k), at = tap && drum ? n : tap ? Math.max(hat || w ? n : 0, x.t + (hat ? .05 : w ? x.k[0] === 'u' ? 1.5 : x.k[0] === 'p' ? .55 : .24 : .55)) : n, c = hat ? .035 : w ? x.k[0] === 'u' ? tap ? .35 : .12 : x.k[0] === 'p' ? .11 : .045 : drum ? .03 : tap ? .16 : .06; if (hat && !tap) roar('hihat_zu', .35, 1);
   if (x.h && loop === x.loop) { loop.fresh[x.h] = Math.max(x.next, n); if (!tap && hits().some(h => baseOf(h) === x.h)) putHit(x.h, Math.max(drum ? 2 : 1, Math.min(14, steps(), Math.round((n - x.t) / HALF)))); }
   cut(x.o, x.v, at, c); if (!loop && !$('v-album').hidden && (!w || x.name)) nameLater(tileOf(x.k));
 }
@@ -373,7 +374,8 @@ const sounds = {
   becken: () => roar('becken', .4, 1),
   globus: () => { noise(700, 1500, .42, .1, 'bandpass'); for (const t of [0, .05, .11, .18, .27, .38]) noise(2600, 1800, .02, .16, 'bandpass', t); }, // dreht sich und klickert aus
   triangel: () => roar('triangel', .4, 1), kuhglocke: () => roar('kuhglocke', .45, 1),
-  floete: () => tune('floete'), trompete: () => tune('trompete'), piano: () => tune('piano'), gitarre: () => tune('gitarre'),
+  floete: () => tune('floete'), trompete: () => tune('trompete'), piano: () => tune('piano'), ukulele: () => { if (ac) [4, 0, 2].forEach((n, i) => blow('ukulele' + n, ac.currentTime + .02 + i * .04)); }, // einmal schrammeln: G C E
+ 
   mikro: () => { [0, .14].forEach(t => noise(500, 200, .06, .5, 'lowpass', t)); tone(1500, 1700, .3, .05, 'sine', .3); },
   rakete: () => roar('rakete', .55, 1),
   haus: () => roar('haus', .55, 1),
@@ -433,7 +435,7 @@ addEventListener('pointerdown', woke, true); addEventListener('keydown', woke, t
 /* ---------- Spielstand ---------- */
 let save = { open: 1, stars: {}, mute: false, kidOpen: 1, album: {}, fed: 0, nap: false, world: 'zimmer', kid: true, play: 'duel', more: {}, beat: { m: 4, p: { 2: [], 3: [], 4: [] } } }; // beim ersten Öffnen: Kindermodus, eins gegen eins
 let first = true; // noch nie gespielt: zuerst die Auswahl zeigen
-try { const old = localStorage.getItem('schluckloch'); first = !old; save = { ...save, ...JSON.parse(old || '{}') }; const q = save.beat || {}, ok = m => (q.p && Array.isArray(q.p[m]) ? q.p[m] : []).filter(h => /^\d+:(hihat|trommel|bass|becken|triangel|stimme|(floete|trompete|piano|gitarre)[0-5])(:\d+)?$/.test(h) && parseInt(h) < m * 4); save.beat = { m: [2, 3, 4].includes(q.m) ? q.m : 4, p: { 2: ok(2), 3: ok(3), 4: ok(4) } }; } catch (e) {}
+try { const old = localStorage.getItem('schluckloch'); first = !old; save = { ...save, ...JSON.parse(old || '{}') }; if (save.album && save.album.gitarre) { save.album.ukulele = save.album.gitarre; delete save.album.gitarre; } const q = save.beat || {}, ok = m => (q.p && Array.isArray(q.p[m]) ? q.p[m] : []).filter(h => /^\d+:(hihat|trommel|bass|becken|triangel|stimme|(floete|trompete|piano|ukulele)[0-5])(:\d+)?$/.test(h) && parseInt(h) < m * 4); save.beat = { m: [2, 3, 4].includes(q.m) ? q.m : 4, p: { 2: ok(2), 3: ok(3), 4: ok(4) } }; } catch (e) {}
 mute = !!save.mute; if (!Worlds[save.world]) save.world = 'zimmer';
 // Fortschritt je Welt; das Zimmer liegt aus älteren Spielständen direkt in save
 const prof = w => { w = w || save.world; return w === 'zimmer' ? save : save.more[w] || (save.more[w] = { open: 1, stars: {}, kidOpen: 1 }); };
@@ -586,7 +588,7 @@ $('worlds').onclick = e => { const b = e.target.closest('button'); if (b) { save
 $('mode').onclick = who; $('kid').onclick = () => pickMode(true); $('big').onclick = () => pickMode(false);
 $('alb').onclick = album; $('back').onclick = () => view('main');
 // Instrumente klingen schon beim Aufsetzen des Fingers, auch schnell und mit zwei Fingern; der Name kommt erst, wenn kurz Ruhe ist
-const drums = ['hihat', 'trommel', 'bass', 'becken', 'triangel'], kit = [...drums, 'gitarre', 'floete', 'trompete', 'piano']; let nameIn = 0, wind = 'floete';
+const drums = ['hihat', 'trommel', 'bass', 'becken', 'triangel'], kit = [...drums, 'ukulele', 'floete', 'trompete', 'piano']; let nameIn = 0, wind = 'floete';
 /* ---------- Sticker bewegen sich beim Antippen ---------- */
 // Würfel aus sechs Flächen: 2 liegt in Ruhe oben; UP dreht die gewünschte Zahl nach oben
 const PIPS = [[4], [2, 6], [2, 4, 6], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]], SIDE = ['', 'rotateX(90deg)', 'rotateY(90deg)', 'rotateY(-90deg)', 'rotateX(-90deg)', 'rotateY(180deg)'], UP = [[90, 0], [0, 0], [0, -90], [0, 90], [180, 0], [-90, 0]];
@@ -617,7 +619,7 @@ const MOVE = { still: [['none', 'none'], 60], rub: [['none', 'translate(-20px,6p
   spin: [['none', 'rotate(360deg)'], 800], rock: [['none', 'rotate(-14deg)', 'rotate(12deg)', 'rotate(-8deg)', 'none'], 1100], stomp: [['none', 'translateY(-12px) rotate(-8deg)', 'translateY(2px) scale(1.12)', 'translateY(-7px) rotate(7deg) scale(1.12)', 'none'], 800],
   fall: [['none', 'rotate(24deg)', 'rotate(82deg)', 'rotate(74deg)', 'rotate(82deg)', 'none'], 850], hit: [['none', 'scale(.9) rotate(-4deg)', 'scale(1.06) rotate(3deg)', 'none'], 190]
 };
-const HOW = {}; for (const [m, ks] of Object.entries({ fly: 'rakete', drive: 'auto waggon', rover: 'mondauto', puff: 'lok', hover: 'ufo satellit astronaut', hop: 'ball kokos alien teddy huetchen helm vogel', shake: 'krebs haus eimer spray kuhglocke', rub: 'radierer', haul: 'bagger kipper', spin: 'globus murmel planet seestern mondstein fass', still: 'buch', rock: 'boot', stomp: 'dino trex', fall: 'kegel stift rohr', hit: 'hihat trommel bass becken triangel stimme gitarre floete trompete piano' })) for (const k of ks.split(' ')) HOW[k] = m;
+const HOW = {}; for (const [m, ks] of Object.entries({ fly: 'rakete', drive: 'auto waggon', rover: 'mondauto', puff: 'lok', hover: 'ufo satellit astronaut', hop: 'ball kokos alien teddy huetchen helm vogel', shake: 'krebs haus eimer spray kuhglocke', rub: 'radierer', haul: 'bagger kipper', spin: 'globus murmel planet seestern mondstein fass', still: 'buch', rock: 'boot', stomp: 'dino trex', fall: 'kegel stift rohr', hit: 'hihat trommel bass becken triangel stimme ukulele floete trompete piano' })) for (const k of ks.split(' ')) HOW[k] = m;
 const FOOD = ['apfel', 'keks', 'donut', 'burger', 'torte'];
 function puff(b, x, y, dx, dy, size, delay, dur, col) {
   const c = document.createElement('i'); c.className = 'puff'; c.style.cssText = `left:calc(50% + ${x}px);top:calc(50% + ${y}px);width:${size}px;height:${size}px;margin:-${size / 2}px${col ? ';background:' + col : ''}`; b.querySelector('.pic').append(c);
@@ -892,7 +894,7 @@ function startLoop(rec) {
 function stopLoop() { if (!loop) return; clearInterval(loop.timer); for (const k in loop.ring) mute1(loop.ring[k], ac.currentTime); $('stickers').querySelectorAll('.held').forEach(b => b.classList.remove('held')); loop = null; showLoop(); }
 const baseOf = h => h.split(':', 2).join(':');
 const mute1 = (o, t) => { try { if (o.zu) o.zu.stop(t); o.vol.cancelScheduledValues(t); o.vol.setTargetAtTime(0, t, .05); o.stop(t + .4); } catch (e) {} };
-function playHit(k, l, t) { if (isWind(k)) { const o = blow(k, t), v = winds[tileOf(k)].vol; if (!o) return; if (loop.ring[k]) mute1(loop.ring[k], t); loop.ring[k] = o; cut(o, v, t + (l ? l * HALF - .03 : k[0] === 'p' ? .5 : .25), k[0] === 'p' ? .1 : .045); return; } // gehaltene Töne klingen so lange wie aufgenommen; ein neuer Schlag löst den alten ab
+function playHit(k, l, t) { if (isWind(k)) { const o = blow(k, t), v = winds[tileOf(k)].vol; if (!o) return; if (loop.ring[k]) mute1(loop.ring[k], t); loop.ring[k] = o; cut(o, v, t + (l ? l * HALF - .03 : k[0] === 'u' ? 1.4 : k[0] === 'p' ? .5 : .25), k[0] === 'u' ? .3 : k[0] === 'p' ? .1 : .045); return; } // gehaltene Töne klingen so lange wie aufgenommen; ein neuer Schlag löst den alten ab
   const long = l && roars[k + '_lang'], o = long && k === 'trommel' ? wirbel(t) : roar(long ? k + '_lang' : k, loud[k], 1, t); if (!o || !roars[k + '_lang']) return;
   if (loop.ring[k]) mute1(loop.ring[k], t); loop.ring[k] = o; if (long) { const e = t + l * HALF; o.vol.setValueAtTime(loud[k], e); o.vol.setTargetAtTime(0, e, k === 'hihat' ? .035 : .06); o.stop(e + .45); if (k === 'hihat') o.zu = roar('hihat_zu', .35, 1, e); }
 }
