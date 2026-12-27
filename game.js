@@ -269,6 +269,11 @@ function tone(f, f2, len, vol, type, at) {
 
 // Rauschen durch ein Filter: Knuspern, Brüllen, Zischen
 let hiss = null;
+// Zischen der Sprühdose: mit len von allein zu Ende, sonst bis off()
+function hissOn(at, len) {
+  noise(4000, 4000, .01, .001); if (!ac || mute || ac.state !== 'running') return; const t = ac.currentTime + (at || 0), o = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); o.buffer = hiss; o.loop = true; b.type = 'highpass'; b.frequency.value = 3200;
+  g.gain.setValueAtTime(0, ac.currentTime); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.09, t + .02); const off = e => { g.gain.setTargetAtTime(0, e, .03); o.stop(e + .25); }; o.connect(b).connect(g).connect(ac.destination); o.start(); if (len) off(t + len); return { off: () => off(ac.currentTime) };
+}
 function noise(f, f2, len, vol, type, at, q) {
   if (!ac || mute || ac.state !== 'running') return; const t = ac.currentTime + (at || 0);
   if (!hiss) { hiss = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
@@ -292,7 +297,7 @@ function voice(fs, len, vol, form, at, wob) {
 // apfel ist berechnet; wuerfel: Kenney Casino Audio (CC0); floete (Sopranblockflöte), kuhglocke: VCSL; trompete: VSCO 2 Community Edition (CC0)
 // ente: Mundharmonika-Stimmzunge (VCSL), verbogen; rakete: berechnet + Vorbeiflug (laribum 215447); boot: Welle (vhlam 133863) + Handglocke (VCSL); trommel, hihat, bass, becken, triangel, lok (.mp3): Schnurtrommel, Hi-Hat, Basstrommel, Becken, Triangel und Holz-Lokpfeife aus der Versilian Community Sample Library (CC0)
 // gaehn.mp3 ist selbst berechnet, schnarch.mp3 = Erik Pritzens, 151557 (CC0)
-const beasts = { trex: 'trex.mp3', dino: 'dino.mp3' }, clips = { ...beasts, gaehn: 'gaehn.mp3', schnarch: 'schnarch.mp3', trommel: 'trommel.mp3', hihat: 'hihat.mp3', bass: 'bass.mp3', becken: 'becken.mp3', triangel: 'triangel.mp3', ente: 'ente.mp3', huch: 'huch.mp3', lok: 'lok.mp3', stein: 'stein.mp3', wuerfel: 'wuerfel.mp3', apfel: 'apfel.mp3', triangel_lang: 'triangel_lang.mp3', becken_lang: 'becken_lang.mp3', hihat_lang: 'hihat_lang.mp3', hihat_zu: 'hihat_zu.mp3', kuhglocke: 'kuhglocke.mp3', floete_c: 'floete_c.mp3', floete_g: 'floete_g.mp3', trompete_c: 'trompete_c.mp3', trompete_g: 'trompete_g.mp3', ...Object.fromEntries('auto kipper bagger mondauto rakete ufo alien planet kegel fass rohr kokos krebs seestern boot haus'.split(' ').map(k => [k, k + '.mp3'])) }, roars = {}, raw = {};
+const beasts = { trex: 'trex.mp3', dino: 'dino.mp3' }, clips = { ...beasts, gaehn: 'gaehn.mp3', schnarch: 'schnarch.mp3', trommel: 'trommel.mp3', hihat: 'hihat.mp3', bass: 'bass.mp3', becken: 'becken.mp3', triangel: 'triangel.mp3', ente: 'ente.mp3', huch: 'huch.mp3', lok: 'lok.mp3', stein: 'stein.mp3', wuerfel: 'wuerfel.mp3', apfel: 'apfel.mp3', triangel_lang: 'triangel_lang.mp3', becken_lang: 'becken_lang.mp3', hihat_lang: 'hihat_lang.mp3', trommel_lang: 'trommel_lang.mp3', hihat_zu: 'hihat_zu.mp3', kuhglocke: 'kuhglocke.mp3', floete_c: 'floete_c.mp3', floete_g: 'floete_g.mp3', trompete_c: 'trompete_c.mp3', trompete_g: 'trompete_g.mp3', ...Object.fromEntries('auto kipper bagger mondauto rakete ufo alien planet kegel fass rohr kokos krebs seestern boot haus'.split(' ').map(k => [k, k + '.mp3'])) }, roars = {}, raw = {};
 for (const k in clips) raw[k] = fetch(clips[k]).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(() => null);
 function loadRoars() { if (!roars.stimme) loadVoice(); for (const k in clips) if (!(k in roars)) { roars[k] = null; raw[k].then(d => d && ac.decodeAudioData(d, b => { roars[k] = b; }, () => {})); } }
 function roar(k, vol, rate, when, exact) {
@@ -307,9 +312,11 @@ function tune(w) { if (!ac) return; [0, 2, 4].forEach((n, i) => { const t = ac.c
 // Triangel, Becken und Hi-Hat klingen im Album, solange man drückt, und klingen von allein aus. Loslassen dämpft wie eine Hand;
 // der Hi-Hat ist gedrückt offen und klappt beim Loslassen hörbar zu
 const rings = new Map();
-function ringOn(id, k) { ringOff(id); const w = isWind(k), o = w ? blow(k) : roar(k + '_lang', .4, 1); if (!o) return false; rings.set(id, { o, k, t: ac.currentTime, v: w ? winds[tileOf(k)].vol : .4 }); return true; }
+function ringOn(id, k) { ringOff(id); const w = isWind(k), d = k === 'trommel', o = w ? blow(k) : d ? wirbel(ac && ac.currentTime) : roar(k + '_lang', .4, 1); if (!o) return false; rings.set(id, { o, k, t: ac.currentTime, v: w ? winds[tileOf(k)].vol : d ? .7 : .4, dance: d && !calm ? setTimeout(dance, 260, 1) : 0 }); return true; }
+function wirbel(t) { const o = roar('trommel', .7, 1, t); return o && roar('trommel_lang', .7, 1, t + WIRBEL, true); } // erst der Schlag, dann der Wirbel
+const WIRBEL = .26, dance = on => { const b = $('stickers').querySelector('[data-k=trommel]'); if (b) b.classList.toggle('dance', !!on); };
 function ringOff(id) {
-  const x = rings.get(id); if (!x) return; rings.delete(id); const n = ac.currentTime, tap = n - x.t < .3, hat = x.k === 'hihat', w = isWind(x.k), at = tap ? Math.max(hat || w ? n : 0, x.t + (hat ? .05 : w ? .24 : .55)) : n, c = hat ? .035 : w ? .045 : tap ? .16 : .06; if (hat && !tap) roar('hihat_zu', .35, 1);
+  const x = rings.get(id); if (!x) return; rings.delete(id); if (x.k === 'trommel') { clearTimeout(x.dance); dance(0); } const n = ac.currentTime, tap = n - x.t < .3, hat = x.k === 'hihat', w = isWind(x.k), at = tap && x.k === 'trommel' ? n : tap ? Math.max(hat || w ? n : 0, x.t + (hat ? .05 : w ? .24 : .55)) : n, c = hat ? .035 : w ? .045 : tap ? .16 : .06; if (hat && !tap) roar('hihat_zu', .35, 1);
   if (x.h && loop === x.loop) { loop.fresh[x.h] = Math.max(x.next, n); if (!tap && hits().some(h => baseOf(h) === x.h)) putHit(x.h, Math.max(1, Math.min(14, steps(), Math.round((n - x.t) / HALF)))); }
   cut(x.o, x.v, at, c); if (!loop && !$('v-album').hidden && (!w || x.name)) nameLater(tileOf(x.k));
 }
@@ -320,6 +327,8 @@ const sounds = {
   murmel: () => { tone(2100, 2000, .16, .13); tone(3150, 3050, .1, .06); },
   wuerfel: () => roar('wuerfel', .5, 1),
   stein: () => roar('stein', .6, 1),
+  radierer: () => [0, .13, .26].forEach((t, i) => noise(i % 2 ? 1500 : 1100, i % 2 ? 1000 : 1700, .12, .3, 'bandpass', t, 1.2)),
+  spray: () => { [0, .09, .17, .27].forEach((t, i) => noise(3600 + i % 2 * 700, 3300, .03, .5, 'bandpass', t, 7)); hissOn(.38, .4); },
   stift: () => [0, .08, .16].forEach(t => noise(3800, 5200, .06, .25, 'bandpass', t, 2)),
   kegel: () => roar('kegel', .45, 1),
   ente: () => roar('ente', .5, .95 + Math.random() * .1),
@@ -529,7 +538,7 @@ function bite(b) {
   b.dataset.bites = n + 1; if (!calm) { pic.animate([{ transform: 'none' }, { transform: `translateX(${[-5, 5, 0][n]}px) rotate(${[-9, 9, 0][n]}deg) scale(.92)` }, { transform: 'none' }], 220); crumbs(pic, BITES[n][0]); } return true;
 }
 function crumbs(pic, [x, y]) { for (let i = 0; i < 5; i++) { const c = document.createElement('i'); c.className = 'crumb'; c.style.left = `calc(50% + ${x}px)`; c.style.top = `calc(50% + ${y}px)`; pic.append(c); c.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${(Math.random() - .5) * 46}px,${18 + Math.random() * 26}px)`, opacity: 0 }], 480).onfinish = () => c.remove(); } }
-const MOVE = {
+const MOVE = { rub: [['none', 'translate(-20px,6px) rotate(-12deg)', 'translate(20px,2px) rotate(8deg)', 'translate(-18px,-4px) rotate(-10deg)', 'translate(16px,-8px) rotate(6deg)', 'none'], 620],
   puff: [['none', 'translateY(2px) scale(1.04,.95)', 'translateY(-2px) scale(.98,1.03)', 'none'], 320],
   fly: [['none', { transform: 'translate(-2px,3px)', offset: .06 }, { transform: 'translate(2px,3px)', offset: .12 }, { transform: 'translate(-2px,2px)', offset: .18 }, { transform: 'translate(1px,0)', offset: .24 }, { transform: 'translateY(-150px)', offset: .62 }, { transform: 'translateY(120px)', offset: .62 }, 'none'], 1900], drive: [['none', 'translateX(-7px)', { transform: 'translateX(125px)', offset: .5 }, { transform: 'translateX(125px)', offset: .75 }, { transform: 'translateX(-125px)', offset: .75 }, 'none'], 1500],
   hover: [['none', 'translate(-9px,-9px) rotate(-10deg)', 'translate(9px,-12px) rotate(10deg)', 'translate(-5px,-5px) rotate(-5deg)', 'none'], 900], hop: [['none', 'scale(1.12,.84)', 'translateY(-20px) scale(.94,1.08)', 'scale(1.12,.86)', 'translateY(-8px)', 'none'], 620],
@@ -537,10 +546,10 @@ const MOVE = {
   spin: [['none', 'rotate(360deg)'], 800], rock: [['none', 'rotate(-14deg)', 'rotate(12deg)', 'rotate(-8deg)', 'none'], 1100], stomp: [['none', 'translateY(-12px) rotate(-8deg)', 'translateY(2px) scale(1.12)', 'translateY(-7px) rotate(7deg) scale(1.12)', 'none'], 800],
   fall: [['none', 'rotate(24deg)', 'rotate(82deg)', 'rotate(74deg)', 'rotate(82deg)', 'none'], 850], hit: [['none', 'scale(.9) rotate(-4deg)', 'scale(1.06) rotate(3deg)', 'none'], 190]
 };
-const HOW = {}; for (const [m, ks] of Object.entries({ fly: 'rakete', drive: 'auto kipper mondauto waggon', puff: 'lok', hover: 'ufo satellit astronaut', hop: 'ball kokos alien teddy huetchen helm', shake: 'krebs haus eimer', turn: 'bagger', spin: 'murmel planet seestern mondstein fass', rock: 'boot', stomp: 'dino trex', fall: 'kegel stift rohr buch', hit: 'hihat trommel bass becken triangel stimme kuhglocke floete trompete' })) for (const k of ks.split(' ')) HOW[k] = m;
+const HOW = {}; for (const [m, ks] of Object.entries({ fly: 'rakete', drive: 'auto kipper mondauto waggon', puff: 'lok', hover: 'ufo satellit astronaut', hop: 'ball kokos alien teddy huetchen helm', shake: 'krebs haus eimer spray', rub: 'radierer', turn: 'bagger', spin: 'murmel planet seestern mondstein fass', rock: 'boot', stomp: 'dino trex', fall: 'kegel stift rohr buch', hit: 'hihat trommel bass becken triangel stimme kuhglocke floete trompete' })) for (const k of ks.split(' ')) HOW[k] = m;
 const FOOD = ['apfel', 'keks', 'donut', 'burger', 'torte'];
-function puff(b, x, y, dx, dy, size, delay, dur) {
-  const c = document.createElement('i'); c.className = 'puff'; c.style.cssText = `left:calc(50% + ${x}px);top:calc(50% + ${y}px);width:${size}px;height:${size}px;margin:-${size / 2}px`; b.querySelector('.pic').append(c);
+function puff(b, x, y, dx, dy, size, delay, dur, col) {
+  const c = document.createElement('i'); c.className = 'puff'; c.style.cssText = `left:calc(50% + ${x}px);top:calc(50% + ${y}px);width:${size}px;height:${size}px;margin:-${size / 2}px${col ? ';background:' + col : ''}`; b.querySelector('.pic').append(c);
   c.animate([{ transform: 'scale(.3)', opacity: 0 }, { transform: `translate(${dx * .3}px,${dy * .4}px) scale(1)`, opacity: .95, offset: .25 }, { transform: `translate(${dx}px,${dy}px) scale(1.9)`, opacity: 0 }], { duration: dur, delay, fill: 'backwards', easing: 'ease-out' }).onfinish = () => c.remove();
 }
 function turn(b) {
@@ -552,20 +561,26 @@ function turn(b) {
 let pen = null, drewAt = -1e9, ink = 0; const INK = [0, 215, 115, 35, 285]; // Farbdrehung je Strich, 0 = rot
 const tint = deg => { const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), [r, g, b] = [229, 56, 47], q = (x, y, z) => Math.max(0, Math.min(255, Math.round(x * r + y * g + z * b))); return `rgb(${q(.213 + .787 * c - .213 * s, .715 - .715 * c - .715 * s, .072 - .072 * c + .928 * s)},${q(.213 - .213 * c + .143 * s, .715 + .285 * c + .14 * s, .072 - .072 * c - .283 * s)},${q(.213 - .213 * c - .787 * s, .715 - .715 * c + .715 * s, .072 + .928 * c + .072 * s)})`; };
 function penDown(e) {
-  if (pen || !e.isPrimary || e.button > 0) return; drewAt = -1e9; const b = e.target.closest('[data-k=stift]:not(:disabled)'); if (!b) return;
-  pen = { id: e.pointerId, x: e.clientX, y: e.clientY, b, up: e.pointerType === 'mouse' ? 0 : 16, timer: setTimeout(penOut, 320) };
+  if (pen || !e.isPrimary || e.button > 0) return; drewAt = -1e9; const b = e.target.closest('[data-k=stift]:not(:disabled),[data-k=spray]:not(:disabled)'); if (!b) return;
+  pen = { id: e.pointerId, x: e.clientX, y: e.clientY, b, spray: b.dataset.k === 'spray', up: e.pointerType === 'mouse' ? 0 : 16, timer: setTimeout(penOut, 320) };
 }
 function penOut() {
   const p = pen, deg = INK[ink++ % INK.length], pic = p.b.querySelector('.pic'); p.out = true; clearTimeout(nameIn); pic.style.opacity = .15;
-  let s = $('scribble'); if (!s) { $('card').insertAdjacentHTML('beforeend', '<svg id="scribble" aria-hidden="true"></svg>'); s = $('scribble'); }
-  p.path = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.path.style.stroke = tint(deg); s.append(p.path); p.d = '';
-  p.img = new Image(); p.img.id = 'pen'; p.img.alt = ''; p.img.src = icons.stift; p.img.style.filter = deg ? `hue-rotate(${deg}deg)` : ''; document.body.append(p.img); penTo(p.x, p.y);
+  let s = $('scribble'); if (!s) { $('card').insertAdjacentHTML('beforeend', '<svg id="scribble" class="scribble" aria-hidden="true"></svg>'); s = $('scribble'); }
+  p.path = stroke(s, p.col = tint(deg), p.spray ? 'cloud' : ''); p.d = '';
+  p.img = new Image(); p.img.id = 'pen'; p.img.alt = ''; p.img.src = p.spray ? icons.spray : icons.stift; p.img.className = p.spray ? 'can' : ''; p.img.style.filter = deg ? `hue-rotate(${deg}deg)` : ''; document.body.append(p.img); penTo(p.x, p.y); if (p.spray) { p.sx = p.X; p.sy = p.Y; p.air = hissOn(); p.mist = setInterval(mist, 30); mist(); }
+}
+function stroke(s, col, cls) { const e = document.createElementNS('http://www.w3.org/2000/svg', 'path'); e.style.stroke = col; e.setAttribute('class', cls); s.append(e); return e; }
+function mist() { // feine Tröpfchen zwischen letzter und jetziger Stelle, in der Mitte dichter
+  const p = pen, s = $('scribble'); if (!p || !p.out || !s) return; if (!p.dots || p.n > 200) { p.dots = stroke(s, p.col, 'dots'); p.n = 0; p.e = ''; const old = s.querySelectorAll('.dots'); if (old.length > 80) old[0].remove(); }
+  const far = Math.hypot(p.X - p.sx, p.Y - p.sy), n = Math.min(60, 14 + Math.round(far / 2)); for (let i = 0; i < n; i++) { const f = Math.random(), w = Math.random() * 6.283, r = 21 * Math.sqrt(-Math.log(1 - Math.random() * .98)) * .62; p.e += `M${(p.sx + (p.X - p.sx) * f + Math.cos(w) * r).toFixed(1)} ${(p.sy + (p.Y - p.sy) * f + Math.sin(w) * r).toFixed(1)}h.1`; }
+  p.n += n; p.dots.setAttribute('d', p.e); p.sx = p.X; p.sy = p.Y;
 }
 function penTo(x, y) {
   const p = pen, o = $('scribble').getBoundingClientRect(); y -= p.up; p.img.style.left = x + 'px'; p.img.style.top = y + 'px';
-  const X = (x - o.left).toFixed(1), Y = (y - o.top).toFixed(1); p.d += p.d ? `L${X} ${Y}` : `M${X} ${Y}l.1 0`; p.path.setAttribute('d', p.d);
+  if (p.spray) { x -= 34; y -= 14; } p.X = x - o.left; p.Y = y - o.top; const X = p.X.toFixed(1), Y = p.Y.toFixed(1); p.d += p.d ? `L${X} ${Y}` : `M${X} ${Y}l.1 0`; p.path.setAttribute('d', p.d);
 }
-function penUp() { if (!pen) return; clearTimeout(pen.timer); if (pen.out) { pen.img.remove(); pen.b.querySelector('.pic').style.opacity = ''; drewAt = performance.now(); } pen = null; }
+function penUp() { if (!pen) return; clearTimeout(pen.timer); if (pen.out) { clearInterval(pen.mist); if (pen.air) pen.air.off(); pen.img.remove(); pen.b.querySelector('.pic').style.opacity = ''; drewAt = performance.now(); } pen = null; }
 addEventListener('pointermove', e => { if (!pen || e.pointerId !== pen.id) return; if (pen.out) { for (const q of (e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e])) penTo(q.clientX, q.clientY); } else if (Math.hypot(e.clientX - pen.x, e.clientY - pen.y) > 12) penUp(); });
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (pen && e.pointerId === pen.id) penUp(); });
 document.addEventListener('touchmove', e => { if (pen && pen.out && e.cancelable) e.preventDefault(); }, { passive: false });
@@ -583,6 +598,12 @@ const ART = [
   ['M12 33Q34 8 58 33Q34 58 12 33Z', 'M58 33L74 20V46Z', 'M24 29V32'] // Fisch
 ];
 let art = -1;
+// Radierer: nimmt alles Freihandgemalte, Gesprühte und das Bild auf der Stiftkarte wieder weg
+function wipe() {
+  penUp(); const s = $('scribble'), a = $('stickers').querySelector('.art');
+  if (s) { s.removeAttribute('id'); s.animate([{ opacity: 1 }, { opacity: 0 }], { duration: calm ? 1 : 520, fill: 'forwards' }).onfinish = () => s.remove(); }
+  if (a) { const img = a.parentNode.querySelector('img'); a.remove(); img.getAnimations().forEach(x => x.cancel()); img.style.transform = ''; }
+}
 function draw(b) {
   const pic = b.querySelector('.pic'), img = pic.querySelector('img'), old = pic.querySelector('svg'); if (old) old.remove(); art = (art + 1 + Math.floor(Math.random() * (ART.length - 1))) % ART.length;
   pic.insertAdjacentHTML('afterbegin', `<svg class="art" viewBox="0 0 84 66" aria-hidden="true">${ART[art].map(d => `<path d="${d}"/>`).join('')}</svg>`);
@@ -605,6 +626,8 @@ function stir(k) {
     fire.animate([{ opacity: 0 }, { opacity: 1, offset: .05 }, { opacity: 1, offset: .9 }, { opacity: 0 }], d); for (const [i, x] of [...fire.children].entries()) x.animate([{ transform: 'scale(.7,.25)' }, { transform: 'scale(1,.4)', offset: .22 }, { transform: 'scale(1,1)', offset: .4 }, { transform: 'scale(1,1)', offset: .75 }, { transform: 'scale(.6,.2)' }], { duration: d }), x.animate([{ scale: '1 1' }, { scale: '.82 .88' }, { scale: '1.1 1.04' }], { duration: 90 + i * 25, iterations: Infinity, direction: 'alternate' });
     for (let i = 0; i < 8; i++) puff(b, i % 2 ? 6 : -4, 28, (i % 2 ? 1 : -1) * (16 + i * 3), -3, 11, 60 + i * 60, 1000);
   }
+  if (k === 'radierer') wipe();
+  if (k === 'spray') { const c = tint(INK[ink % INK.length]); for (let i = 0; i < 7; i++) puff(b, 12, -22, 14 + i * 5, (i % 3 - 1) * 12, 10, 380 + i * 55, 600, c); }
   if (k === 'lok') for (let i = 0; i < 4; i++) puff(b, 14, -20, -12 - i * 9, -15 - i * 2, 12, i * 130, 900); // Rauch aus dem Schornstein
   if (['auto', 'kipper', 'mondauto'].includes(k)) for (let i = 0; i < 6; i++) puff(b, -30 + i * 14, 20, -9, -7, 9, 230 + i * 65, 900); // Abgaswolken bleiben stehen
   return true;
@@ -685,7 +708,7 @@ function stopLoop() { if (!loop) return; clearInterval(loop.timer); for (const k
 const baseOf = h => h.split(':', 2).join(':');
 const mute1 = (o, t) => { try { if (o.zu) o.zu.stop(t); o.vol.cancelScheduledValues(t); o.vol.setTargetAtTime(0, t, .05); o.stop(t + .4); } catch (e) {} };
 function playHit(k, l, t) { if (isWind(k)) { const o = blow(k, t), v = winds[tileOf(k)].vol; if (!o) return; if (loop.ring[k]) mute1(loop.ring[k], t); loop.ring[k] = o; cut(o, v, t + (l ? l * HALF - .03 : .25), .045); return; } // gehaltene Töne klingen so lange wie aufgenommen; ein neuer Schlag löst den alten ab
-  const long = l && roars[k + '_lang'], o = roar(long ? k + '_lang' : k, loud[k], 1, t); if (!o || !roars[k + '_lang']) return;
+  const long = l && roars[k + '_lang'], o = long && k === 'trommel' ? wirbel(t) : roar(long ? k + '_lang' : k, loud[k], 1, t); if (!o || !roars[k + '_lang']) return;
   if (loop.ring[k]) mute1(loop.ring[k], t); loop.ring[k] = o; if (long) { const e = t + l * HALF; o.vol.setValueAtTime(loud[k], e); o.vol.setTargetAtTime(0, e, k === 'hihat' ? .035 : .06); o.stop(e + .45); if (k === 'hihat') o.zu = roar('hihat_zu', .35, 1, e); }
 }
 function glow(k, sec) { const b = $('stickers').querySelector(`[data-k=${tileOf(k)}]`), me = loop; if (!b) return; b.classList.add('held'); const n = b.glow = (b.glow || 0) + 1; setTimeout(() => { if (loop === me && b.glow === n) b.classList.remove('held'); }, sec * 1000 - 40); }
