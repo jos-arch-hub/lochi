@@ -292,18 +292,19 @@ function voice(fs, len, vol, form, at, wob) {
 // apfel ist berechnet, wuerfel aus Claves und Holzblock (VCSL)
 // ente: Mundharmonika-Stimmzunge (VCSL), verbogen; rakete: berechnet + Vorbeiflug (laribum 215447); boot: Welle (vhlam 133863) + Handglocke (VCSL); trommel, hihat, bass, becken, triangel, lok (.mp3): Schnurtrommel, Hi-Hat, Basstrommel, Becken, Triangel und Holz-Lokpfeife aus der Versilian Community Sample Library (CC0)
 // gaehn.mp3 ist selbst berechnet, schnarch.mp3 = Erik Pritzens, 151557 (CC0)
-const beasts = { trex: 'trex.mp3', dino: 'dino.mp3' }, clips = { ...beasts, gaehn: 'gaehn.mp3', schnarch: 'schnarch.mp3', trommel: 'trommel.mp3', hihat: 'hihat.mp3', bass: 'bass.mp3', becken: 'becken.mp3', triangel: 'triangel.mp3', ente: 'ente.mp3', huch: 'huch.mp3', lok: 'lok.mp3', stein: 'stein.mp3', wuerfel: 'wuerfel.mp3', apfel: 'apfel.mp3', triangel_lang: 'triangel_lang.mp3', becken_lang: 'becken_lang.mp3', ...Object.fromEntries('auto kipper bagger mondauto rakete ufo alien planet kegel fass rohr kokos krebs seestern boot haus'.split(' ').map(k => [k, k + '.mp3'])) }, roars = {}, raw = {};
+const beasts = { trex: 'trex.mp3', dino: 'dino.mp3' }, clips = { ...beasts, gaehn: 'gaehn.mp3', schnarch: 'schnarch.mp3', trommel: 'trommel.mp3', hihat: 'hihat.mp3', bass: 'bass.mp3', becken: 'becken.mp3', triangel: 'triangel.mp3', ente: 'ente.mp3', huch: 'huch.mp3', lok: 'lok.mp3', stein: 'stein.mp3', wuerfel: 'wuerfel.mp3', apfel: 'apfel.mp3', triangel_lang: 'triangel_lang.mp3', becken_lang: 'becken_lang.mp3', hihat_lang: 'hihat_lang.mp3', hihat_zu: 'hihat_zu.mp3', ...Object.fromEntries('auto kipper bagger mondauto rakete ufo alien planet kegel fass rohr kokos krebs seestern boot haus'.split(' ').map(k => [k, k + '.mp3'])) }, roars = {}, raw = {};
 for (const k in clips) raw[k] = fetch(clips[k]).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(() => null);
 function loadRoars() { if (!roars.stimme) loadVoice(); for (const k in clips) if (!(k in roars)) { roars[k] = null; raw[k].then(d => d && ac.decodeAudioData(d, b => { roars[k] = b; }, () => {})); } }
 function roar(k, vol, rate, when) {
   if (!ac || mute || ac.state !== 'running') return; if (!roars[k]) { if (k in beasts) voice([110, 150, 80], .8, .7, 420, 0, 24); return null; } // noch nicht geladen
   const o = ac.createBufferSource(), g = ac.createGain(); o.buffer = roars[k]; const f = (rate || 1) * (.96 + Math.random() * .08), t = when || ac.currentTime; o.playbackRate.setValueAtTime(f, t); if (!rate) { o.playbackRate.linearRampToValueAtTime(f * 1.12, t + .3); o.playbackRate.linearRampToValueAtTime(f * .82, t + 1.1); } g.gain.value = vol; o.connect(g).connect(ac.destination); o.start(when || 0); o.vol = g.gain; return o;
 }
-// Triangel und Becken klingen im Album, solange man drückt (von allein nach gut 4 Sekunden aus). Loslassen dämpft wie eine Hand
+// Triangel, Becken und Hi-Hat klingen im Album, solange man drückt, und klingen von allein aus. Loslassen dämpft wie eine Hand;
+// der Hi-Hat ist gedrückt offen und klappt beim Loslassen hörbar zu
 const rings = new Map();
 function ringOn(id, k) { ringOff(id); const o = roar(k + '_lang', .4, 1); if (!o) return false; rings.set(id, { o, k, t: ac.currentTime }); return true; }
 function ringOff(id) {
-  const x = rings.get(id); if (!x) return; rings.delete(id); const n = ac.currentTime, tap = n - x.t < .3, at = tap ? x.t + .55 : n, c = tap ? .16 : .06;
+  const x = rings.get(id); if (!x) return; rings.delete(id); const n = ac.currentTime, tap = n - x.t < .3, hat = x.k === 'hihat', at = tap ? Math.max(hat ? n : 0, x.t + (hat ? .05 : .55)) : n, c = hat ? .035 : tap ? .16 : .06; if (hat && !tap) roar('hihat_zu', .35, 1);
   if (x.h && loop === x.loop) { loop.fresh[x.h] = Math.max(x.next, n); if (!tap && hits().some(h => baseOf(h) === x.h)) putHit(x.h, Math.max(1, Math.min(14, steps(), Math.round((n - x.t) / HALF)))); }
   x.o.vol.setValueAtTime(.4, at); x.o.vol.setTargetAtTime(0, at, c); x.o.stop(at + c * 7); if (!loop && !$('v-album').hidden) nameLater(x.k);
 }
@@ -322,7 +323,7 @@ const sounds = {
   auto: () => roar('auto', .45, 1),
   teddy: () => voice([150, 210, 130], .5, .5, 480, 0, 9),
   trommel: () => roar('trommel', .7, 1),
-  hihat: () => roar('hihat', .4, 1),
+  hihat: () => roar('hihat', .5, 1),
   bass: () => roar('bass', .85, 1),
   becken: () => roar('becken', .4, 1),
   triangel: () => roar('triangel', .4, 1),
@@ -604,7 +605,7 @@ function stir(k) {
 }
 const blink = k => { const b = $('stickers').querySelector(`[data-k=${k}]`); if (!b) return; b.classList.remove('tap'); void b.offsetWidth; b.classList.add('tap'); if (HOW[k] === 'hit') stir(k); };
 const nameLater = k => { clearTimeout(nameIn); nameIn = setTimeout(() => { if (!$('v-album').hidden) say(k === 'wuerfel' ? WORDS[rolled - 1] : Toys[k].one); }, 1000); };
-function tapSticker(k, when, id) { blink(k); if (window.speechSynthesis) speechSynthesis.cancel(); if (k === 'stimme') roar(k, .9, 1); else if (id !== undefined && roars[k + '_lang'] && ringOn(id, k)); else if (HOW[k] === 'hit' || stir(k)) sounds[k](); else tone(500, 900, .09, .12); clearTimeout(nameIn); if (loop) { if (loop.rec) { const h = record(k, when ? Math.min(.3, Math.max(0, (performance.now() - when) / 1000)) : 0), x = rings.get(id); if (x) { x.h = h; x.loop = loop; x.next = loop.fresh[h]; loop.fresh[h] = Infinity; } } return; } if (k !== 'stimme' && !rings.has(id)) nameLater(k); }
+function tapSticker(k, when, id) { blink(k); if (window.speechSynthesis) speechSynthesis.cancel(); if (k === 'stimme') roar(k, .9, 1); else if (id !== undefined && roars[k + '_lang'] && ringOn(id, k)); else if (HOW[k] === 'hit' || stir(k)) sounds[k](); else tone(500, 900, .09, .12); clearTimeout(nameIn); if (loop) { if (loop.rec) { const h = record(k, when ? Math.min(.3, Math.max(0, (performance.now() - when) / 1000)) : 0), x = rings.get(id); if (x && x.k === k) { x.h = h; x.loop = loop; x.next = loop.fresh[h]; loop.fresh[h] = Infinity; } } return; } if (k !== 'stimme' && !rings.has(id)) nameLater(k); }
 
 /* ---------- Eigene Stimme: sechste Taste, bleibt nur auf diesem Gerät (localStorage) ---------- */
 const VKEY = 'schluckloch-stimme', RATE = 16000; let mic = null, noMic = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
@@ -648,7 +649,7 @@ try { if (window.claude && claude.use) claude.use('permissions').then(async p =>
 
 /* ---------- Tonstudio im Album: zwei Takte im Kreis, neue Schläge kommen dazu ---------- */
 // save.beat: m = Schläge je Takt, p[m] = Schläge als 'Schritt:Instrument' (Schritt = halber Schlag), gehalten mit Länge: 'Schritt:triangel:5'
-const loud = { hihat: .4, trommel: .7, bass: .85, becken: .4, triangel: .4, stimme: .9 }, HALF = .3; // 100 Schläge je Minute
+const loud = { hihat: .5, trommel: .7, bass: .85, becken: .4, triangel: .4, stimme: .9 }, HALF = .3; // 100 Schläge je Minute
 let loop = null, bin = null;
 const hits = () => save.beat.p[save.beat.m], steps = () => save.beat.m * 4;
 const studio = `<div id="loop"><div id="dots" aria-hidden="true"></div>
@@ -667,10 +668,10 @@ function startLoop(rec) {
 }
 function stopLoop() { if (!loop) return; clearInterval(loop.timer); for (const k in loop.ring) mute1(loop.ring[k], ac.currentTime); $('stickers').querySelectorAll('.held').forEach(b => b.classList.remove('held')); loop = null; showLoop(); }
 const baseOf = h => h.split(':', 2).join(':');
-const mute1 = (o, t) => { try { o.vol.cancelScheduledValues(t); o.vol.setTargetAtTime(0, t, .05); o.stop(t + .4); } catch (e) {} };
+const mute1 = (o, t) => { try { if (o.zu) o.zu.stop(t); o.vol.cancelScheduledValues(t); o.vol.setTargetAtTime(0, t, .05); o.stop(t + .4); } catch (e) {} };
 function playHit(k, l, t) { // gehaltene Töne klingen so lange wie aufgenommen; ein neuer Schlag löst den alten ab
   const long = l && roars[k + '_lang'], o = roar(long ? k + '_lang' : k, loud[k], 1, t); if (!o || !roars[k + '_lang']) return;
-  if (loop.ring[k]) mute1(loop.ring[k], t); loop.ring[k] = o; if (long) { const e = t + l * HALF; o.vol.setValueAtTime(loud[k], e); o.vol.setTargetAtTime(0, e, .06); o.stop(e + .45); }
+  if (loop.ring[k]) mute1(loop.ring[k], t); loop.ring[k] = o; if (long) { const e = t + l * HALF; o.vol.setValueAtTime(loud[k], e); o.vol.setTargetAtTime(0, e, k === 'hihat' ? .035 : .06); o.stop(e + .45); if (k === 'hihat') o.zu = roar('hihat_zu', .35, 1, e); }
 }
 function glow(k, sec) { const b = $('stickers').querySelector(`[data-k=${k}]`), me = loop; if (!b) return; b.classList.add('held'); const n = b.glow = (b.glow || 0) + 1; setTimeout(() => { if (loop === me && b.glow === n) b.classList.remove('held'); }, sec * 1000 - 40); }
 function runLoop() {
