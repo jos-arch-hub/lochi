@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Paul und Levi: Das Schluckloch</title>
+<meta name="claude:search" content="Ein 3D-Geschicklichkeitsspiel für einen oder zwei Spieler im Kinderzimmer, am Strand, auf der Baustelle und im Weltraum, ähnlich wie Hole.io. Man steuert ein Loch, das Dinge mit Schwerkraft schluckt und wächst. Jedes Level verlangt bestimmte Gegenstände, etwa Murmeln, Dinos, Krebse, Bagger oder Ufos. Zu zweit zusammen oder als Wettessen. Mit Kindermodus ohne Uhr und mit Stimme, Sammelalbum, fahrenden Zügen und flüchtenden Dinos. Bunt, deutsch, für Handy, Tablet und Computer.">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#2a2130;--paper:#fff8ea;--red:#e5382f;--yel:#ffc41f;--sky:#7fd0f7}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#c98f52;color:var(--ink);font:500 16px/1.4 Fredoka,"Trebuchet MS",sans-serif}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+#c:active{cursor:grabbing}
+body{user-select:none;-webkit-user-select:none}
+/* Ring 128px, Knopf 68px; Mittelpunkt sitzt genau auf dem Ankerpunkt des Fingers */
+.stick{--c:138,85,204;position:fixed;left:-64px;top:-64px;width:128px;height:128px;border-radius:50%;pointer-events:none;opacity:0;background:rgba(var(--c),.28);border:4px solid rgba(var(--c),.75);box-shadow:0 0 0 3px #fff8ea8c}
+#k1{--c:255,127,39}.stick.on{opacity:1}.stick.wait{opacity:.6}
+.stick i{position:absolute;left:26px;top:26px;width:68px;height:68px;border-radius:50%;background:rgba(var(--c),.72);border:4px solid #fff8eac0}
+header{position:fixed;inset:12px 12px auto;display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:start;pointer-events:none}
+header button{pointer-events:auto}
+#info{justify-self:start;background:var(--ink);color:var(--paper);border-radius:14px;padding:6px 14px;line-height:1.2}
+#info b{display:block;font-weight:600;font-size:18px;font-variant-numeric:tabular-nums}
+#goals{display:flex;gap:8px;margin:0;padding:0;list-style:none}
+#goals button{width:84px;display:block;min-height:0;font-weight:500;line-height:1.4;background:var(--paper);border-radius:16px;padding:4px 4px 7px;text-align:center;box-shadow:0 4px 0 #0003}
+#goals img{display:block;width:58px;height:58px;margin:0 auto -4px}
+#goals b{font-size:21px;font-weight:700;line-height:1.1;display:block;font-variant-numeric:tabular-nums}
+#goals small{display:block;font-size:13px;line-height:1.1}
+#goals .big img{filter:grayscale(1);opacity:.55}
+#goals .big small{color:#b3211a}
+#goals .done{background:var(--yel)}
+#goals .hit{animation:hit .3s}
+@keyframes hit{40%{transform:scale(1.13)}}
+button{font:600 17px/1 Fredoka,"Trebuchet MS",sans-serif;color:var(--ink);background:var(--paper);border:0;border-radius:14px;min-height:46px;padding:0 18px;cursor:pointer;box-shadow:0 4px 0 #0003}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #0003}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#menu{justify-self:end;width:46px;padding:0;display:grid;place-items:center}
+#hint{position:fixed;left:50%;bottom:9%;transform:translateX(-50%);background:var(--ink);color:var(--paper);border-radius:16px;padding:12px 20px;text-align:center;width:max-content;max-width:calc(100% - 32px);pointer-events:none;transition:opacity .3s}
+#hint.off{opacity:0}
+.pop{position:fixed;font:700 30px/1 Fredoka,sans-serif;color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;pointer-events:none;animation:pop .8s ease-out forwards}
+@keyframes pop{0%{transform:translate(-50%,0) scale(.5)}25%{transform:translate(-50%,-26px) scale(1.15)}100%{transform:translate(-50%,-80px);opacity:0}}
+#veil{position:fixed;inset:0;display:grid;place-items:safe center;padding:16px;background:#2a213080;overflow:auto}
+#veil[hidden]{display:none}
+#card{width:min(400px,100%);background:var(--paper);border-radius:28px;padding:26px 24px 24px;text-align:center;box-shadow:0 8px 0 #0004}
+#logo{margin:0 0 12px;font-size:19px;line-height:1.1;font-weight:700;color:var(--ink)}#logo b{font-size:24px}#logo .pa{color:#7a3fd0}#logo .le{color:#c75400}#logo span{display:block;width:max-content;max-width:100%;margin:6px auto 0;padding:5px 16px;border-radius:99px;background:var(--ink);color:var(--paper);font-size:17px}
+@media (max-height:480px){#logo{margin-bottom:8px}#logo span{display:inline-block;margin:0 0 0 8px;font-size:15px;padding:3px 12px}}
+#card h1{font-weight:700;font-size:36px;line-height:1.05;margin:0 0 6px}
+#card p{margin:0 0 16px}
+#stars svg{width:72px;height:72px;margin:0 -2px}
+#stars svg:nth-child(2){width:92px;height:92px}
+#stars path{fill:#dccfb8;stroke:var(--ink);stroke-width:2;stroke-linejoin:round}
+#stars .on{fill:var(--yel)}
+#levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 18px}
+#levels button{padding:6px 0;min-height:56px;font-size:20px;background:#f0e2c6;box-shadow:none}
+#levels small{display:block;font-size:14px;line-height:1.1;color:#8a5a00;min-height:16px}
+#levels .now{background:var(--ink);color:var(--paper)}#levels .now small{color:var(--yel)}
+#levels :disabled{opacity:.4;cursor:default}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.main{background:var(--red);color:#fff;grid-column:1/-1;min-height:54px;font-size:20px}
+.row button:not(.main){background:#f0e2c6}
+.kid #time{display:none}.kid #info{padding-block:12px}
+#goals i{display:inline-block;width:11px;height:11px;margin:2px 1px 0;border-radius:50%;background:#dccfb8}#goals i.on{background:var(--red)}
+.kid #goals button{width:100px}.kid #goals img{width:70px;height:70px}.kid #goals b{font-size:26px}
+#hand{position:fixed;left:50%;top:60%;width:86px;margin:0 0 0 -30px;pointer-events:none;animation:drag 2.6s ease-in-out infinite}
+@keyframes drag{0%,12%{transform:translate(0,0) scale(1.15)}22%{transform:translate(0,0)}60%{transform:translate(90px,-46px)}78%{transform:translate(90px,-46px);opacity:1}90%{opacity:0}100%{opacity:0;transform:translate(0,0)}}
+[hidden]{display:none!important}
+#new{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:0 0 16px}#new img{width:60px;height:60px;background:#fff;border-radius:50%;padding:4px;box-shadow:0 0 0 3px var(--yel)}
+#card.album{width:min(560px,100%)}
+#stickers{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin:0 0 18px}
+#stickers button{padding:6px 2px 8px;background:#fff;box-shadow:0 2px 0 #0002;font-size:14px;line-height:1.2}#stickers img{display:block;width:66px;height:66px;margin:0 auto}#stickers span{display:block}#kit{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;background:var(--yel);border-radius:18px;padding:10px}#stickers #kit img{width:100%;max-width:72px;height:auto}#stickers #kit button{font-size:13px;overflow-wrap:anywhere}#stickers button{overflow:hidden}#stickers .pic{position:relative;height:66px}#stickers :is([data-k=apfel],[data-k=keks],[data-k=donut],[data-k=burger],[data-k=torte]) .pic{background:inherit}#stickers .name,#stickers small{position:relative;z-index:1}#stickers #kit .pic{height:auto}
+.bite{position:absolute;width:20px;height:20px;margin:-10px;border-radius:50%;background:inherit}.crumb{position:absolute;width:5px;height:5px;border-radius:50%;background:#e8b45a}[data-k=apfel] .crumb{background:#fff3c4;border:1px solid #e0b43c}
+.table{position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px;perspective:260px}.die{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(-48deg) rotateY(38deg)}@media(min-width:561px){#kit{column-gap:6px}#stickers #kit button[data-k]{font-size:11.5px;padding-left:0;padding-right:0}}
+.turn{position:absolute;left:50%;top:0;width:66px;height:66px;margin-left:-33px;background-size:1584px 66px}
+.fire{position:absolute;left:calc(50% + 2px);top:56px;width:0;height:0}.fire~img{position:relative}.fire i{position:absolute;left:-9px;top:-4px;width:18px;height:92px;border-radius:40% 40% 50% 50%/8% 8% 92% 92%;background:linear-gradient(#ff7a1a,#e5382f 45%,#e5382f00);transform-origin:50% 0}.fire i:nth-child(2){left:-6px;width:12px;height:64px;background:linear-gradient(#ffd23a,#ff8f1f 60%,#ff8f1f00)}.fire i:nth-child(3){left:-3px;width:6px;height:36px;background:linear-gradient(#fff,#ffe88a 60%,#ffe88a00)}
+#card.album{position:relative}#scribble{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:3;fill:none;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}#pen{position:fixed;width:110px;height:110px;margin:-66px 0 0 -107px;pointer-events:none;z-index:50;transform-origin:107px 66px;transform:rotate(100deg)}
+#top{position:sticky;top:8px;height:0;z-index:4;text-align:left}#card #back2{width:44px;height:44px;min-height:0;margin:-4px 0 0 -10px;padding:0;display:grid;place-items:center;border-radius:50%;background:var(--ink);box-shadow:0 0 0 3px var(--paper)}#back2 svg{width:26px;height:26px;fill:none;stroke:var(--paper);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:560px){#card #v-album h1{font-size:29px;line-height:36px}}@media(max-width:350px){#card #v-album h1{font-size:23px}#stickers #kit button[data-k]{font-size:10.5px;padding-left:0;padding-right:0}#stickers #kit #loop button{font-size:10.5px;gap:3px;padding:0}#stickers #loop [data-l=rec] i{width:11px;height:11px}}
+#stickers .held{background:var(--sky);animation:none}
+.voice{position:relative;display:grid}.micro{display:block;width:100%;max-width:72px;aspect-ratio:1;margin:0 auto}#stickers #kit [data-l=neu]{position:absolute;right:-6px;top:-6px;width:40px;height:40px;min-height:0;padding:0;display:grid;place-items:center;background:none;box-shadow:none;z-index:2}[data-l=neu] i{width:18px;height:18px;border-radius:50%;background:var(--red);border:3px solid #fff;box-shadow:0 0 0 2px var(--red)}#stickers .live{background:var(--red);color:#fff;animation:live .7s ease-in-out infinite alternate}#stickers .live small{color:#fff}@keyframes live{to{background:#ff7a70}}
+.puff{position:absolute;border-radius:50%;background:#aaa3b3;pointer-events:none}.art{position:absolute;left:50%;top:0;width:84px;height:66px;margin-left:-42px;fill:none;stroke:var(--red);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}#stickers .art~img{position:relative}#stickers .face{position:absolute;inset:0;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:4px;border-radius:6px;background:#fffdf6;border:1px solid #d9ccb4;backface-visibility:hidden}.face .dot{margin:1px;border-radius:50%;background:var(--ink)}
+#stickers button{touch-action:manipulation;-webkit-touch-callout:none}#stickers img{pointer-events:none}#stickers button:not(:disabled):active{transform:scale(.94);background:var(--sky)}#stickers button:focus{outline:none}#stickers button:focus-visible{outline:3px solid var(--ink)}#stickers .tap{animation:tap .45s ease-out}#loop{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 52px;gap:8px;align-items:center}
+#dots{grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:9px;height:26px}#dots i{width:14px;height:14px;border-radius:50%;background:#fff8ea;border:3px solid #a87400}#dots .one{width:20px;height:20px}#dots .has{background:var(--red)}#dots .now{border-color:var(--ink);transform:scale(1.3)}
+#loop [data-l=bin]{width:100%}#loop svg{width:26px;height:26px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#loop .b2,#loop .back .b1{display:none}#loop .back .b2{display:inline}
+#stickers #loop button{display:flex;align-items:center;justify-content:center;gap:7px;padding:0 4px;min-height:48px;font-size:14px;background:#fff}#stickers #loop button:disabled{opacity:.5}
+#loop [data-l=rec] i{flex:none;width:16px;height:16px;border-radius:50%;background:var(--red)}#stickers #loop [data-l=rec].on{background:var(--red);color:#fff}#loop [data-l=rec].on i{background:#fff}
+#loop [data-l=play] i{flex:none;border:8px solid transparent;border-left:13px solid var(--ink);border-right:0}#loop [data-l=play].on i{border:0;width:14px;height:14px;background:var(--ink)}
+#meter{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#stickers #meter button{min-height:44px;font-size:17px;box-shadow:none;background:#ffe39a}#stickers #meter .on{background:var(--ink);color:var(--paper)}
+@keyframes tap{0%,35%{background:var(--sky)}100%{background:#fff}}#stickers small{font-size:13px;color:#8a5a00}
+#stickers :disabled{background:#f0e2c6;box-shadow:none;cursor:default}#stickers :disabled img{filter:brightness(0);opacity:.22}
+#v-who .row{grid-template-columns:repeat(2,minmax(0,1fr))}#v-who button{height:auto;padding:14px 8px;font-size:22px;background:#f0e2c6}#v-who button img{display:block;width:96px;height:96px;margin:0 auto 4px}#v-who small{display:block;font-size:14px;font-weight:500;line-height:1.25;margin-top:6px}
+.row #team{grid-column:1/-1}
+#worlds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 10px}#worlds button{padding:4px 0 8px;font-size:13px;background:#f0e2c6;box-shadow:none}#worlds img{display:block;width:44px;height:44px;margin:0 auto}#worlds .now{background:var(--yel)}
+#v-team .row{grid-template-columns:minmax(0,1fr)}#card h2{font-size:22px;font-weight:600;line-height:1.2;margin:0 0 6px}
+#v-team .row .main{grid-column:auto}#v-team button{height:auto;padding:16px 12px;font-size:20px}#v-team small{display:block;font-size:14px;font-weight:500;margin-top:6px}
+#goals .score{width:92px;border-radius:16px;padding:6px 4px 8px;text-align:center;color:#fff;background:#6d3bb0;box-shadow:0 4px 0 #0003}#goals .s1{background:#ff8f3d;color:var(--ink)}#goals .score b{font-size:34px}.kid.duel #time{display:block}
+#v-nap svg{width:210px;max-width:100%}
+#wake{position:relative;overflow:hidden;width:100%;touch-action:none;background:#f0e2c6}#wake::before{content:"";position:absolute;inset:0;background:var(--yel);transform:scaleX(0);transform-origin:left}#wake.on::before{transform:none;transition:transform 3s linear}#wake span{position:relative}
+@media(max-width:560px){#kit{grid-template-columns:repeat(3,minmax(0,1fr))}header{grid-template-columns:1fr auto}#goals{grid-column:1/-1;grid-row:2;justify-self:center}#goals button{width:78px}#goals img{width:50px;height:50px}}
+@media(max-height:480px){#goals img{width:40px;height:40px}}
+/* Handy quer: Spielfeld links, Knöpfe rechts, damit alles ohne Scrollen passt */
+@media(max-height:560px) and (min-width:600px){#veil{padding:8px}#card.pause{width:min(720px,100%);padding:14px 18px 18px}#card.pause #v-main:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;align-items:start}
+.pause #head,.pause #text{grid-column:1/-1}#card.pause #head{font-size:26px;margin:0}#card.pause #text{margin:0 0 8px}.pause #stars,.pause #new{display:none}.pause #levels,.pause #worlds{margin-bottom:8px}.pause #levels{max-height:120px;overflow:auto;margin-bottom:0}}
+@media(prefers-reduced-motion:reduce){#goals .hit{animation:none}#hand{animation:none}#hint{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="Spielfeld: Loch mit Ziehen oder Pfeiltasten bewegen"></canvas>
+<div class="stick" id="k0" aria-hidden="true"><i></i></div><div class="stick" id="k1" aria-hidden="true"><i></i></div>
+<header>
+  <div id="info"><span id="lvl">Level 1</span><b id="time">0:00</b></div>
+  <ul id="goals" aria-label="Zu schlucken"></ul>
+  <button id="menu" aria-label="Pause und Levelauswahl"><svg width="18" height="20" viewBox="0 0 18 20"><path d="M2 1h4v18H2zM12 1h4v18h-4z" fill="currentColor"/></svg></button>
+</header>
+<div id="hint">Spielfeld wird aufgebaut …</div>
+<div id="hand" hidden><svg viewBox="0 0 60 70" aria-hidden="true"><path d="M20 38V10a6 6 0 0 1 12 0v18l14 3c5 1 8 4 7 9l-3 17c-1 6-5 9-11 9H29c-5 0-8-2-11-6L6 44c-2-4 3-8 7-5z" fill="#fff8ea" stroke="#2a2130" stroke-width="3.500" stroke-linejoin="round"/><path d="M32 29v9M40 31v8" stroke="#2a2130" stroke-width="3" stroke-linecap="round"/></svg></div>
+<div id="veil" hidden><section id="card" role="dialog" aria-modal="true" aria-label="Menü">
+  <div id="v-main"><div id="stars"></div><h1 id="head">Pause</h1><p id="text"></p><div id="new" hidden></div><div class="pick"><h2 id="wh">Spielfeld wählen</h2><div id="worlds"></div><div id="levels"></div></div>
+    <div class="row"><button class="main" id="go">Weiter</button><button id="again">Neu starten</button><button id="alb">Album</button><button id="snd">Ton aus</button><button id="mode">Modus</button><button id="team">Spiel</button></div></div>
+  <div id="v-team" hidden><p id="logo"><b class="pa">Paul</b> und <b class="le">Levi</b><span>Das Schluckloch</span></p><h1 id="hey">Hey Paul und Levi!</h1><h2>Wie wollt ihr spielen?</h2><p>Paul spielt links mit dem lila Loch, Levi rechts mit dem orangen.</p><div class="row"><button data-p="duel">Zu zweit: Wettessen<small>Wer schluckt mehr, bis die Zeit um ist?</small></button><button data-p="team">Zu zweit: Zusammen<small>Beide helfen bei derselben Aufgabe</small></button><button data-p="solo">Allein</button></div></div>
+  <div id="v-album" hidden><div id="top"><button id="back2" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></div><h1>Sammelalbum</h1><p id="count"></p><div id="stickers"></div><div class="row"><button class="main" id="back">Zurück</button></div></div>
+  <div id="v-who" hidden><h1>Wer spielt?</h1><p>Das lässt sich in der Pause jederzeit ändern.</p><div class="row"><button id="kid"><img alt="" id="i-kid">Kind<small>Ohne Uhr, mit Stimme, nach drei Leveln Pause</small></button><button id="big"><img alt="" id="i-big">Groß<small>Mit Uhr, Sternen und größeren Aufgaben</small></button></div></div>
+  <div id="v-nap" hidden><svg viewBox="0 0 210 130" aria-hidden="true"><ellipse cx="105" cy="92" rx="88" ry="32" fill="#fff8ea" stroke="#2a2130" stroke-width="4"/><ellipse cx="105" cy="93" rx="78" ry="25" fill="#3b1c63"/><g stroke="#2a2130" stroke-width="4" stroke-linecap="round"><circle cx="80" cy="50" r="23" fill="#8a55cc"/><circle cx="130" cy="50" r="23" fill="#8a55cc"/><path d="M64 54q16 13 32 0M114 54q16 13 32 0" fill="none"/></g><path d="M166 34h14l-14 16h14M186 8h10l-10 12h10" fill="none" stroke="#2a2130" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><h1>Das Loch ist satt und schläft jetzt</h1><p>Zeit für eine Pause. Gute Nacht!</p><button id="wake"><span>Für Eltern: 3 Sekunden halten zum Aufwecken</span></button></div>
+</section></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="physics.js"></script>
+<script src="toys.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
