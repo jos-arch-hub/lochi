@@ -252,6 +252,7 @@ const icons = {};
   gl.setPixelRatio(1); gl.setSize(160, 160, false); gl.setClearColor(0, 0);
   for (const k in Toys) { const d = Toys[k], m = new T.Mesh(geo(d, d.colors[0]), mat); s.add(m); m.geometry.computeBoundingSphere(); const b = m.geometry.boundingSphere, q = b.radius * (k === 'trompete' ? 4.8 : k === 'floete' ? 4.4 : 4.1);
     c.position.set(b.center.x + q * .42, b.center.y + q * .45, b.center.z + q * .8); c.lookAt(b.center); gl.render(s, c); icons[k] = canvas.toDataURL();
+    if (k === 'mondauto') { const g = merge(d.look(d.colors[0], true).map(part)); g.translate(-d.com[0], -d.com[1], -d.com[2]); m.geometry = g; gl.render(s, c); icons.leer = canvas.toDataURL(); } // ohne Astronaut, fürs Album
     if (k === 'bagger') { // einmal rundherum: 24 Bilder nebeneinander
       const strip = document.createElement('canvas'), x = strip.getContext('2d'); strip.width = 24 * 160; strip.height = 160;
       for (let i = 0; i < 24; i++) { m.rotation.y = i / 24 * Math.PI * 2; m.position.copy(b.center).sub(b.center.clone().applyAxisAngle(new T.Vector3(0, 1, 0), m.rotation.y)); gl.render(s, c); x.drawImage(canvas, i * 160, 0, 160, 160); } icons.turn = strip.toDataURL();
@@ -294,10 +295,10 @@ function voice(fs, len, vol, form, at, wob) {
 // Hupe (krissyeliot 125520), Laster (genel 178402 + 128160), Bagger (fastson 243773), Mondauto (141240), Haustür (TeamKill3r 180147): freesound.org, CC0
 // ufo, alien, planet, kegel, fass, rohr, kokos, krebs, seestern: Sirenenpfeife, Flexaton, Gong, Holzblöcke, Bremstrommel, Amboss, Schlitztrommel, Claves, Klangspiel aus der VCSL (CC0)
 // stein: Tasten- und Mausklicks (bsumusictech 62594, j1987 95563): freesound.org, CC0
-// apfel ist berechnet; wuerfel: Kenney Casino Audio (CC0); floete (Sopranblockflöte), kuhglocke: VCSL; trompete: VSCO 2 Community Edition (CC0)
+// vogel: Krähe (nigelcoop 75162, freesound.org, CC0), tiefer gestimmt; apfel ist berechnet; wuerfel: Kenney Casino Audio (CC0); floete (Sopranblockflöte), kuhglocke: VCSL; trompete: VSCO 2 Community Edition (CC0)
 // ente: Mundharmonika-Stimmzunge (VCSL), verbogen; rakete: berechnet + Vorbeiflug (laribum 215447); boot: Welle (vhlam 133863) + Handglocke (VCSL); trommel, hihat, bass, becken, triangel, lok (.mp3): Schnurtrommel, Hi-Hat, Basstrommel, Becken, Triangel und Holz-Lokpfeife aus der Versilian Community Sample Library (CC0)
 // gaehn.mp3 ist selbst berechnet, schnarch.mp3 = Erik Pritzens, 151557 (CC0)
-const beasts = { trex: 'trex.mp3', dino: 'dino.mp3' }, clips = { ...beasts, gaehn: 'gaehn.mp3', schnarch: 'schnarch.mp3', trommel: 'trommel.mp3', hihat: 'hihat.mp3', bass: 'bass.mp3', becken: 'becken.mp3', triangel: 'triangel.mp3', ente: 'ente.mp3', huch: 'huch.mp3', lok: 'lok.mp3', stein: 'stein.mp3', wuerfel: 'wuerfel.mp3', apfel: 'apfel.mp3', triangel_lang: 'triangel_lang.mp3', becken_lang: 'becken_lang.mp3', hihat_lang: 'hihat_lang.mp3', trommel_lang: 'trommel_lang.mp3', hihat_zu: 'hihat_zu.mp3', kuhglocke: 'kuhglocke.mp3', floete_c: 'floete_c.mp3', floete_g: 'floete_g.mp3', trompete_c: 'trompete_c.mp3', trompete_g: 'trompete_g.mp3', ...Object.fromEntries('auto kipper bagger mondauto rakete ufo alien planet kegel fass rohr kokos krebs seestern boot haus'.split(' ').map(k => [k, k + '.mp3'])) }, roars = {}, raw = {};
+const beasts = { trex: 'trex.mp3', dino: 'dino.mp3' }, clips = { ...beasts, gaehn: 'gaehn.mp3', schnarch: 'schnarch.mp3', trommel: 'trommel.mp3', hihat: 'hihat.mp3', bass: 'bass.mp3', becken: 'becken.mp3', triangel: 'triangel.mp3', ente: 'ente.mp3', huch: 'huch.mp3', lok: 'lok.mp3', stein: 'stein.mp3', wuerfel: 'wuerfel.mp3', apfel: 'apfel.mp3', triangel_lang: 'triangel_lang.mp3', becken_lang: 'becken_lang.mp3', hihat_lang: 'hihat_lang.mp3', trommel_lang: 'trommel_lang.mp3', vogel: 'vogel.mp3', hihat_zu: 'hihat_zu.mp3', kuhglocke: 'kuhglocke.mp3', floete_c: 'floete_c.mp3', floete_g: 'floete_g.mp3', trompete_c: 'trompete_c.mp3', trompete_g: 'trompete_g.mp3', ...Object.fromEntries('auto kipper bagger mondauto rakete ufo alien planet kegel fass rohr kokos krebs seestern boot haus'.split(' ').map(k => [k, k + '.mp3'])) }, roars = {}, raw = {};
 for (const k in clips) raw[k] = fetch(clips[k]).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(() => null);
 function loadRoars() { if (!roars.stimme) loadVoice(); for (const k in clips) if (!(k in roars)) { roars[k] = null; raw[k].then(d => d && ac.decodeAudioData(d, b => { roars[k] = b; }, () => {})); } }
 function roar(k, vol, rate, when, exact) {
@@ -329,6 +330,7 @@ const sounds = {
   stein: () => roar('stein', .6, 1),
   radierer: () => [0, .13, .26].forEach((t, i) => noise(i % 2 ? 1500 : 1100, i % 2 ? 1000 : 1700, .12, .3, 'bandpass', t, 1.2)),
   spray: () => { [0, .09, .17, .27].forEach((t, i) => noise(3600 + i % 2 * 700, 3300, .03, .5, 'bandpass', t, 7)); hissOn(.38, .4); },
+  vogel: () => roar('vogel', .55, 1),
   stift: () => [0, .08, .16].forEach(t => noise(3800, 5200, .06, .25, 'bandpass', t, 2)),
   kegel: () => roar('kegel', .45, 1),
   ente: () => roar('ente', .5, .95 + Math.random() * .1),
@@ -476,9 +478,9 @@ function show(s) {
 }
 const view = v => { penUp(); for (const id of [...rings.keys()]) ringOff(id); if ($('scribble')) $('scribble').remove(); if (v !== 'album') { stopLoop(); stopMic(); } for (const s of ['main', 'album', 'who', 'team', 'nap']) $('v-' + s).hidden = s !== v; $('card').classList.toggle('album', v === 'album'); $('card').classList.remove('pause'); $('veil').scrollTop = 0; };
 function album() {
-  view('album'); const ks = Object.keys(Toys).sort((a, b) => kit.includes(b) - kit.includes(a) || Toys[a].need - Toys[b].need), n = ks.filter(k => save.album[k]).length; ks.splice(0, kit.length, ...kit);
+  view('album'); const ks = Object.keys(Toys).sort((a, b) => kit.includes(b) - kit.includes(a) || Toys[a].need - Toys[b].need), n = ks.filter(k => save.album[k]).length; ks.splice(0, kit.length, ...kit); for (const [k, at] of [['vogel', () => kit.length], ['mondauto', () => ks.indexOf('astronaut') + 1]]) { ks.splice(ks.indexOf(k), 1); ks.splice(at(), 0, k); }
   $('count').textContent = n === ks.length ? 'Alle Sticker gesammelt!' : `${n} von ${ks.length} Stickern. Schluck Neues, um es zu sammeln.`;
-  const tile = k => { const c = save.album[k]; return `<button data-k="${k}" ${c ? '' : 'disabled'}><span class="pic">${c && k === 'wuerfel' ? DIE : `<img alt="" src="${icons[k]}">`}</span><span class="name">${c ? Toys[k].one : '?'}</span><small>${c ? c + '×' : ''}</small></button>`; };
+  const tile = k => { const c = save.album[k]; return `<button data-k="${k}" ${c ? '' : 'disabled'}${k === 'astronaut' && save.seat ? ' class="away"' : ''}><span class="pic">${c && k === 'wuerfel' ? DIE : `<img alt="" src="${k === 'mondauto' && !save.seat ? icons.leer : icons[k]}">`}</span><span class="name">${c ? Toys[k].one : '?'}</span><small>${c ? c + '×' : ''}</small></button>`; };
   $('stickers').innerHTML = `<div id="kit">${kit.slice(0, 5).map(tile).join('')}${voiceTile()}${kit.slice(5).map(tile).join('')}${keyRow()}${kit.some(k => save.album[k]) || roars.stimme ? studio : ''}</div>` + ks.slice(kit.length).map(tile).join(''); pickWind(wind); showLoop();
 }
 function who() { state = 'who'; view('who'); $('veil').hidden = false; }
@@ -546,7 +548,7 @@ const MOVE = { rub: [['none', 'translate(-20px,6px) rotate(-12deg)', 'translate(
   spin: [['none', 'rotate(360deg)'], 800], rock: [['none', 'rotate(-14deg)', 'rotate(12deg)', 'rotate(-8deg)', 'none'], 1100], stomp: [['none', 'translateY(-12px) rotate(-8deg)', 'translateY(2px) scale(1.12)', 'translateY(-7px) rotate(7deg) scale(1.12)', 'none'], 800],
   fall: [['none', 'rotate(24deg)', 'rotate(82deg)', 'rotate(74deg)', 'rotate(82deg)', 'none'], 850], hit: [['none', 'scale(.9) rotate(-4deg)', 'scale(1.06) rotate(3deg)', 'none'], 190]
 };
-const HOW = {}; for (const [m, ks] of Object.entries({ fly: 'rakete', drive: 'auto kipper mondauto waggon', puff: 'lok', hover: 'ufo satellit astronaut', hop: 'ball kokos alien teddy huetchen helm', shake: 'krebs haus eimer spray', rub: 'radierer', turn: 'bagger', spin: 'murmel planet seestern mondstein fass', rock: 'boot', stomp: 'dino trex', fall: 'kegel stift rohr buch', hit: 'hihat trommel bass becken triangel stimme kuhglocke floete trompete' })) for (const k of ks.split(' ')) HOW[k] = m;
+const HOW = {}; for (const [m, ks] of Object.entries({ fly: 'rakete', drive: 'auto kipper mondauto waggon', puff: 'lok', hover: 'ufo satellit astronaut', hop: 'ball kokos alien teddy huetchen helm vogel', shake: 'krebs haus eimer spray', rub: 'radierer', turn: 'bagger', spin: 'murmel planet seestern mondstein fass', rock: 'boot', stomp: 'dino trex', fall: 'kegel stift rohr buch', hit: 'hihat trommel bass becken triangel stimme kuhglocke floete trompete' })) for (const k of ks.split(' ')) HOW[k] = m;
 const FOOD = ['apfel', 'keks', 'donut', 'burger', 'torte'];
 function puff(b, x, y, dx, dy, size, delay, dur, col) {
   const c = document.createElement('i'); c.className = 'puff'; c.style.cssText = `left:calc(50% + ${x}px);top:calc(50% + ${y}px);width:${size}px;height:${size}px;margin:-${size / 2}px${col ? ';background:' + col : ''}`; b.querySelector('.pic').append(c);
@@ -561,10 +563,12 @@ function turn(b) {
 let pen = null, drewAt = -1e9, ink = 0; const INK = [0, 215, 115, 35, 285]; // Farbdrehung je Strich, 0 = rot
 const tint = deg => { const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), [r, g, b] = [229, 56, 47], q = (x, y, z) => Math.max(0, Math.min(255, Math.round(x * r + y * g + z * b))); return `rgb(${q(.213 + .787 * c - .213 * s, .715 - .715 * c - .715 * s, .072 - .072 * c + .928 * s)},${q(.213 - .213 * c + .143 * s, .715 + .285 * c + .14 * s, .072 - .072 * c - .283 * s)},${q(.213 - .213 * c - .787 * s, .715 - .715 * c + .715 * s, .072 + .928 * c + .072 * s)})`; };
 function penDown(e) {
-  if (pen || !e.isPrimary || e.button > 0) return; drewAt = -1e9; const b = e.target.closest('[data-k=stift]:not(:disabled),[data-k=spray]:not(:disabled)'); if (!b) return;
-  pen = { id: e.pointerId, x: e.clientX, y: e.clientY, b, spray: b.dataset.k === 'spray', up: e.pointerType === 'mouse' ? 0 : 16, timer: setTimeout(penOut, 320) };
+  if (pen || !e.isPrimary || e.button > 0) return; drewAt = -1e9; const b = e.target.closest(':is([data-k=stift],[data-k=spray],[data-k=astronaut],[data-k=vogel]):not(:disabled)'); if (!b) return;
+  pen = { id: e.pointerId, x: e.clientX, y: e.clientY, b, k: b.dataset.k, spray: b.dataset.k === 'spray', mouse: e.pointerType === 'mouse', up: e.pointerType === 'mouse' ? 0 : 16, timer: setTimeout(penOut, 320) };
 }
 function penOut() {
+  if (pen.k === 'vogel') { pen.out = true; clearTimeout(nameIn); pen.solo = solo(); if (!calm) pen.b.classList.add('dance'); return; }
+  if (pen.k === 'astronaut') return carry();
   const p = pen, deg = INK[ink++ % INK.length], pic = p.b.querySelector('.pic'); p.out = true; clearTimeout(nameIn); pic.style.opacity = .15;
   let s = $('scribble'); if (!s) { $('card').insertAdjacentHTML('beforeend', '<svg id="scribble" class="scribble" aria-hidden="true"></svg>'); s = $('scribble'); }
   p.path = stroke(s, p.col = tint(deg), p.spray ? 'cloud' : ''); p.d = '';
@@ -576,13 +580,44 @@ function mist() { // feine Tröpfchen zwischen letzter und jetziger Stelle, in d
   const far = Math.hypot(p.X - p.sx, p.Y - p.sy), n = Math.min(60, 14 + Math.round(far / 2)); for (let i = 0; i < n; i++) { const f = Math.random(), w = Math.random() * 6.283, r = 21 * Math.sqrt(-Math.log(1 - Math.random() * .98)) * .62; p.e += `M${(p.sx + (p.X - p.sx) * f + Math.cos(w) * r).toFixed(1)} ${(p.sy + (p.Y - p.sy) * f + Math.sin(w) * r).toFixed(1)}h.1`; }
   p.n += n; p.dots.setAttribute('d', p.e); p.sx = p.X; p.sy = p.Y;
 }
+// Astronaut gedrückt halten und auf das Mondauto ziehen: er steigt ein
+function carry() {
+  const p = pen; p.out = true; clearTimeout(nameIn); clearTimeout(p.timer); if (save.seat) seat(0); p.b.classList.add('away'); p.img = new Image(); p.img.id = 'pen'; p.img.alt = ''; p.img.className = 'guy'; p.img.src = icons.astronaut; document.body.append(p.img); penTo(p.x, p.y);
+  p.mist = setInterval(() => { const v = $('veil'), y = p.y; v.scrollTop += y < 90 ? -9 : y > innerHeight - 90 ? 9 : 0; over(p); }, 16);
+}
+function over(p) { const e = document.elementFromPoint(p.x, p.y - p.up * 2), b = e && e.closest('[data-k=mondauto]:not(:disabled)'); if (b !== p.car) { if (p.car) p.car.classList.remove('held'); if (b) b.classList.add('held'); p.car = b; } }
+function seat(on) { save.seat = on; store(); const q = k => $('stickers').querySelector(`[data-k=${k}]`), a = q('astronaut'), m = q('mondauto'); if (a) a.classList.toggle('away', !!on); if (m && !m.disabled) m.querySelector('img').src = on ? icons.mondauto : icons.leer; }
+// Supervogel gedrückt halten: eigenes, jedes Mal neu gewürfeltes Jazz-Solo auf unseren Instrumenten
+function solo() {
+  if (!ac) return null; stopLoop(); const E = 60 / 172 / 3, any = a => a[Math.floor(Math.random() * a.length)], live = [], lit = []; let n = 0, t = ac.currentTime + .05, fill = null; // E = Achteltriole
+  const hit = (k, v, rate, at, show) => { const o = roar(k, v, rate, at, true); if (o) { live.push([o, at]); if (live.length > 40) live.shift(); } if (show) lit.push(setTimeout(blink, Math.max(0, (at - ac.currentTime) * 1000), k)); };
+  const FILLS = ['s.ss.sh.hm.mL..', 'sss...hhh...mmL', 's..h..m..s.hm.L', 'ssshhhmmmLLLb.b', 'b.sb.sb.hb.mb.L'], DRUM = { s: ['trommel', .5, 1], h: ['bass', .5, 2.3], m: ['bass', .6, 1.85], L: ['bass', .7, 1.45], b: ['bass', .85, 1] }; // s kleine Trommel, h m L Toms, b Basstrommel
+  const step = () => {
+    const i = n % 12, bar = Math.floor(n / 12), beat = i % 3 === 0, f = Math.random; if (i === 0) fill = bar % 4 === 3 || bar === 0 ? any(FILLS) : null;
+    const at = t + (f() - .5) * .008;
+    if (fill) { const d = DRUM[fill[i]]; if (d) hit(d[0], d[1] * (beat ? 1 : .75), d[2], at, beat); }
+    else {
+      if (beat || i === 5 || i === 11) hit('hihat', beat ? .24 : .16, 1.12, at, i === 0); if (i === 3 || i === 9) hit('hihat_zu', .3, 1, at);
+      if (i === 0 && bar % 4 === 0) { hit('becken', .34, 1, at, true); hit('bass', .8, 1, at, true); }
+      else if (f() < (i % 3 === 2 ? .22 : .07)) hit('bass', .45 + f() * .3, 1, at, true);
+      if (f() < (i % 3 === 1 ? .3 : .16)) hit('trommel', .07 + f() * .08, 1.05, at); else if (i % 3 === 2 && f() < .2) hit('trommel', .4 + f() * .15, 1, at, true);
+      if (bar % 8 === 6 && i === 6) hit('kuhglocke', .22, 1, at, true);
+    } n++; t += E;
+  };
+  const run = () => { if (t < ac.currentTime) t = ac.currentTime + .02; while (t < ac.currentTime + .4) step(); }; run(); const timer = setInterval(run, 40);
+  return { off() { clearInterval(timer); lit.forEach(clearTimeout); const e = ac.currentTime; for (const [o, at] of live) if (at > e) o.stop(0); roar('bass', .85, 1, e + .02, true); roar('becken', .36, 1, e + .02, true); } }; // Schlussschlag beim Loslassen
+}
 function penTo(x, y) {
+  if (pen.k === 'vogel') return; if (pen.k === 'astronaut') { pen.x = x; pen.y = y; pen.img.style.left = x + 'px'; pen.img.style.top = y - pen.up * 2 + 'px'; return over(pen); }
   const p = pen, o = $('scribble').getBoundingClientRect(); y -= p.up; p.img.style.left = x + 'px'; p.img.style.top = y + 'px';
   if (p.spray) { x -= 34; y -= 14; } p.X = x - o.left; p.Y = y - o.top; const X = p.X.toFixed(1), Y = p.Y.toFixed(1); p.d += p.d ? `L${X} ${Y}` : `M${X} ${Y}l.1 0`; p.path.setAttribute('d', p.d);
 }
-function penUp() { if (!pen) return; clearTimeout(pen.timer); if (pen.out) { clearInterval(pen.mist); if (pen.air) pen.air.off(); pen.img.remove(); pen.b.querySelector('.pic').style.opacity = ''; drewAt = performance.now(); } pen = null; }
-addEventListener('pointermove', e => { if (!pen || e.pointerId !== pen.id) return; if (pen.out) { for (const q of (e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e])) penTo(q.clientX, q.clientY); } else if (Math.hypot(e.clientX - pen.x, e.clientY - pen.y) > 12) penUp(); });
-for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (pen && e.pointerId === pen.id) penUp(); });
+function penUp(drop) {
+  if (!pen) return; clearTimeout(pen.timer); const p = pen; if (p.out && p.k === 'vogel') { if (p.solo) p.solo.off(); p.b.classList.remove('dance'); drewAt = performance.now(); pen = null; return; }
+  if (p.out && p.k === 'astronaut') { clearInterval(p.mist); p.img.remove(); drewAt = performance.now(); pen = null; if (p.car) p.car.classList.remove('held'); seat(p.car && drop === true ? 1 : 0); if (save.seat) tapSticker('mondauto'); return; }
+  if (pen.out) { clearInterval(pen.mist); if (pen.air) pen.air.off(); pen.img.remove(); pen.b.querySelector('.pic').style.opacity = ''; drewAt = performance.now(); } pen = null; }
+addEventListener('pointermove', e => { if (!pen || e.pointerId !== pen.id) return; if (pen.out) { for (const q of (e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e])) penTo(q.clientX, q.clientY); } else if (Math.hypot(e.clientX - pen.x, e.clientY - pen.y) > 12) { if (pen.k === 'astronaut' && pen.mouse) { penOut(); penTo(e.clientX, e.clientY); } else penUp(); } });
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (pen && e.pointerId === pen.id) penUp(n === 'pointerup'); });
 document.addEventListener('touchmove', e => { if (pen && pen.out && e.cancelable) e.preventDefault(); }, { passive: false });
 $('back2').onclick = () => $('back').click();
 $('stickers').addEventListener('pointerdown', penDown); $('stickers').addEventListener('contextmenu', e => e.preventDefault()); $('stickers').addEventListener('dragstart', e => e.preventDefault());
@@ -618,6 +653,7 @@ function draw(b) {
 }
 // false = nichts abgebissen, es kommt nur Nachschub
 function stir(k) {
+  if (k === 'astronaut' && save.seat) seat(0); // Antippen holt ihn wieder heraus
   const b = $('stickers').querySelector(`[data-k=${k}]`); if (!b) return true; if (k === 'wuerfel') { roll(b); return true; } if (k === 'stift') { draw(b); return true; } if (HOW[k] === 'turn') { turn(b); return true; } if (FOOD.includes(k)) return bite(b);
   if (!calm) { const [f, d] = MOVE[HOW[k] || 'squash'], p = b.querySelector('.pic img, .pic svg'); p.getAnimations().forEach(a => a.cancel()); p.animate(f.map(t => t.transform ? t : { transform: t }), { duration: d, easing: 'ease-in-out' }); }
   if (k === 'rakete' && !calm) { // Feuerschweif fliegt mit, Rauch bleibt am Boden
