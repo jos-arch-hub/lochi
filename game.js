@@ -605,22 +605,25 @@ const SONGS = {
 const SEMI = { G: -5, A: -3, H: -1, c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, h: 11, C: 12 }; let song = null;
 function key(n, at, len, vol) { const g = n > 3, o = roar(g ? 'piano_g' : 'piano_c', vol, 2 ** ((g ? n - 7 : n) / 12), at, true); if (o) { cut(o, vol, at + len, .09); song.live.push(o); } }
 function stopSong() { if (!song) return; const me = song; song = null; me.timers.forEach(clearTimeout); clearInterval(me.run); for (const o of me.live) try { o.stop(0); } catch (e) {} me.box.remove(); $('card').style.paddingBottom = ''; }
-function startSong(k) {
+function startSong(k, back) {
   stopSong(); stopLoop(); audio(); clearTimeout(nameIn); if (window.speechSynthesis) speechSynthesis.cancel(); if (!ac) return;
   const S = SONGS[k], box = document.createElement('div'); box.id = 'sing'; box.innerHTML = `<img alt="" src="${icons[k]}"><p><b></b><span></span></p><button aria-label="Noch einmal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.5-5.4M5 4v4h4"/></svg></button><button aria-label="Karaoke beenden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`; document.body.append(box); $('card').style.paddingBottom = '170px';
-  const [again, end] = box.querySelectorAll('button'), now = box.querySelector('b'), next = box.querySelector('p span'), img = box.querySelector('img'); again.onclick = () => startSong(k); end.onclick = stopSong;
+  const [again, end] = box.querySelectorAll('button'), now = box.querySelector('b'), next = box.querySelector('p span'), img = box.querySelector('img'); again.onclick = () => startSong(k, y0); end.onclick = () => { stopSong(); glide(y0); };
   // Noten in Zählzeiten auslegen
   let at = 0; const lines = S.t.map(l => l.split(' ').map(x => { const [w, n, d] = x.split(':'), o = { w, n: SEMI[n], d: +d || 1, at }; at += o.d; return o; })), all = lines.flat(), beats = Math.ceil(at / S.m) * S.m, lead = S.m === 6 ? 12 : 4;
   // zu jedem Takt der Akkord (C, F oder G), der am besten zur Melodie passt
   const chord = b => { const w = [0, 5, 7].map(c => all.filter(o => o.at >= b && o.at < b + S.m).reduce((a, o) => a + ([0, 4, 7].includes((o.n - c + 24) % 12) ? o.d : 0), 0)); return b + S.m >= beats ? 0 : [0, 5, 7][w.indexOf(Math.max(...w))]; };
   const plan = all.map(o => [o.at, (t, me) => key(o.n, t, o.d * S.q * .92, .5)]), half = S.m / 2;
   for (let b = -lead; b < beats; b++) { const in1 = ((b % S.m) + S.m) % S.m; if (b < 0) { if (S.m !== 6 || in1 % 3 === 0) plan.push([b, t => roar('hihat', .4, 1, t, true)]); continue; } if (in1 === 0) { const c = chord(b); plan.push([b, t => { key(c - 12, t, half * S.q, .3); roar('bass', .45, 1, t, true); }]); plan.push([b + half, t => { key(c - 5 > 0 ? c - 17 : c - 5, t, half * S.q, .22); roar('hihat', .16, 1.1, t, true); }]); } }
+  const lit = [...all.map(o => [o.at, NOTE.includes(o.n) ? 'piano' + NOTE.indexOf(o.n) : 'piano'])]; for (let b = -lead; b < beats; b++) { const i = ((b % S.m) + S.m) % S.m; if (b < 0 ? S.m !== 6 || i % 3 === 0 : i === half) lit.push([b, 'hihat']); else if (b >= 0 && i === 0) lit.push([b, 'bass']); }
+  pickWind('piano'); const veil = $('veil'), y0 = back === undefined ? veil.scrollTop : back, glide = y => veil.scrollTo({ top: y, behavior: calm ? 'auto' : 'smooth' }); $('kit').scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); // Instrumente zeigen, sie werden beim Spielen angetippt
   plan.sort((a, b) => a[0] - b[0]); const me = song = { box, live: [], timers: [], run: 0, k }, t0 = ac.currentTime + .15 + lead * S.q; let i = 0;
   const show = n => { const words = l => l ? l.map((o, j) => `<i>${o.w.replace(/-$/, '')}</i>${/-$/.test(o.w) ? '' : ' '}`).join('') : ''; now.innerHTML = words(lines[n]); next.textContent = (lines[n + 1] || []).map(o => o.w.replace(/-$/, '\u0001') + ' ').join('').replace(/\u0001 /g, ''); }; show(0);
   const later = (b, f) => me.timers.push(setTimeout(f, Math.max(0, (t0 + b * S.q - ac.currentTime + (ac.outputLatency || 0)) * 1000)));
   lines.forEach((l, n) => { if (n) later(l[0].at - .35, () => show(n)); l.forEach((o, j) => later(o.at, () => { const e = now.children[j]; if (e) e.className = 'on'; })); });
   if (!calm) for (let b = 0; b < beats; b += S.m === 6 ? 3 : 1) later(b, () => img.animate([{ transform: 'none' }, { transform: 'translateY(-9px) rotate(6deg)' }, { transform: 'none' }], { duration: S.q * (S.m === 6 ? 2600 : 850), easing: 'ease-out' }));
-  later(beats + .5, () => { now.textContent = 'Super gesungen!'; next.textContent = ''; [0, .09, .2, .28, .41, .5, .62, .7, .84].forEach((t, i) => noise(1500 + i % 3 * 400, 1100, .07, .22, 'bandpass', t)); say('Super gesungen!'); }); later(beats + 7 / S.q, stopSong);
+  later(beats + .5, () => { now.textContent = 'Super gesungen!'; next.textContent = ''; [0, .09, .2, .28, .41, .5, .62, .7, .84].forEach((t, i) => noise(1500 + i % 3 * 400, 1100, .07, .22, 'bandpass', t)); say('Super gesungen!'); }); later(beats + 7 / S.q, () => { stopSong(); glide(y0); });
+  for (const [b, k] of lit) later(b, () => { const e = $('stickers').querySelector(`[data-k=${tileOf(k)}]`); if (e && !e.disabled) blink(k); });
   const run = () => { while (i < plan.length && t0 + plan[i][0] * S.q < ac.currentTime + .4) { const [b, f] = plan[i++]; f(Math.max(ac.currentTime + .005, t0 + b * S.q), me); } }; run(); me.run = setInterval(run, 60);
 }
 // Gag: Buntstift gedrückt halten, dann kommt er aus seiner Karte und malt frei auf dem Album
@@ -628,8 +631,8 @@ let pen = null, drewAt = -1e9, ink = { stift: 0, spray: 0 }; const INK = [0, 215
 const tint = deg => { const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), [r, g, b] = [229, 56, 47], q = (x, y, z) => Math.max(0, Math.min(255, Math.round(x * r + y * g + z * b))); return `rgb(${q(.213 + .787 * c - .213 * s, .715 - .715 * c - .715 * s, .072 - .072 * c + .928 * s)},${q(.213 - .213 * c + .143 * s, .715 + .285 * c + .14 * s, .072 - .072 * c - .283 * s)},${q(.213 - .213 * c - .787 * s, .715 - .715 * c + .715 * s, .072 + .928 * c + .072 * s)})`; };
 const nextInk = k => INK[ink[k] % INK.length], inkCss = k => ink[k] !== undefined && nextInk(k) ? `filter:hue-rotate(${nextInk(k)}deg)` : '';
 function penDown(e) {
-  if (pen || !e.isPrimary || e.button > 0) return; drewAt = -1e9; const b = e.target.closest(':is([data-k=stift],[data-k=spray],[data-k=astronaut],[data-k=vogel],[data-k=stimme]):not(:disabled)'); if (!b || b.dataset.k === 'stimme' && (mic || loop)) return;
-  pen = { id: e.pointerId, x: e.clientX, y: e.clientY, b, k: b.dataset.k, spray: b.dataset.k === 'spray', mouse: e.pointerType === 'mouse', up: e.pointerType === 'mouse' ? 0 : 16, timer: setTimeout(penOut, ['astronaut', 'stimme'].includes(b.dataset.k) ? 200 : 320) };
+  if (pen || !e.isPrimary || e.button > 0) return; drewAt = -1e9; const b = e.target.closest(':is([data-k=stift],[data-k=spray],[data-k=astronaut],[data-k=vogel],[data-k=stimme]):not(:disabled)'); if (!b || b.dataset.k === 'stimme' && mic) return; if (b.dataset.k === 'stimme') { stopSong(); if (loop && !loop.rec) stopLoop(); } // Mikrofon unterbricht, was gerade spielt
+  pen = { id: e.pointerId, x: e.clientX, y: e.clientY, b, k: b.dataset.k, was: b.dataset.k === 'stimme' && loop ? [...hits()] : null, spray: b.dataset.k === 'spray', mouse: e.pointerType === 'mouse', up: e.pointerType === 'mouse' ? 0 : 16, timer: setTimeout(penOut, ['astronaut', 'stimme'].includes(b.dataset.k) ? 200 : 320) };
 }
 function penOut() {
   if (pen.k === 'vogel') { pen.out = true; clearTimeout(nameIn); pen.solo = solo(); if (!calm) pen.b.classList.add('dance'); return; }
@@ -648,7 +651,7 @@ function mist() { // feine Tröpfchen zwischen letzter und jetziger Stelle, in d
 // Astronaut gedrückt halten und auf das Mondauto ziehen: er steigt ein
 const DROP = { astronaut: '[data-k=mondauto]', stimme: Object.keys(SONGS).map(k => `[data-k=${k}]`).join() }; // wohin man es ziehen kann
 function carry() {
-  const p = pen, voc = p.k === 'stimme'; p.out = true; clearTimeout(nameIn); clearTimeout(p.timer); if (!voc && save.seat) seat(0); if (voc) { stopSong(); $('stickers').querySelectorAll(DROP.stimme).forEach(b => b.classList.toggle('cand', !b.disabled)); } p.b.classList.add('away'); p.img = document.createElement('div'); p.img.id = 'pen'; p.img.className = voc ? 'guy sing' : 'guy'; p.img.style.backgroundImage = `url(${voc ? icons.mikro : icons.float})`; document.body.append(p.img); penTo(p.x, p.y);
+  const p = pen, voc = p.k === 'stimme'; p.out = true; clearTimeout(nameIn); clearTimeout(p.timer); if (!voc && save.seat) seat(0); if (voc) { if (loop && p.was) { save.beat.p[loop.m || save.beat.m] = p.was; store(); } stopLoop(); $('stickers').querySelectorAll(DROP.stimme).forEach(b => b.classList.toggle('cand', !b.disabled)); } p.b.classList.add('away'); p.img = document.createElement('div'); p.img.id = 'pen'; p.img.className = voc ? 'guy sing' : 'guy'; p.img.style.backgroundImage = `url(${voc ? icons.mikro : icons.float})`; document.body.append(p.img); penTo(p.x, p.y);
   p.lx = p.x; p.ly = p.y; p.a = p.w = p.t = p.ph = p.ox = p.oy = 0;
   p.mist = setInterval(() => { const v = $('veil'), y = p.y; v.scrollTop += y < 80 ? -9 : y > innerHeight - 110 ? 9 : 0; over(p);
     // schwerelos: treibt dem Finger weich hinterher, dreht sich langsam, strampelt bei Schwung schneller
