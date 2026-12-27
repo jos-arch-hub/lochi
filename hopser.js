@@ -8,6 +8,7 @@ window.Hopser = function (X) {
     { len: 200, go: 's15 c25 a36 C48 s60 g72 u84 c108 s117 g129 a141 C153 u165 s190', sky: ['#0d2b45', '#1f6f7f', '#9fe3b4'], hill: ['#1d6070', '#154a5b'], soil: ['#6fcf97', '#2f8a6d', '#216955'], ball: ['#ff9fb0', '#d95f86'], key: 3, pedal: true },
     { len: 246, go: 'c15 s24 a33 g45 C58 u70 c95 g106 s115 a124 a131 C144 u156 g182 c193 s202 u211 C234', sky: ['#1a1030', '#5a1f3d', '#ff7a3d'], hill: ['#5b2440', '#431a34'], soil: ['#ffb347', '#c4622d', '#8f4222'], ball: ['#a8d8ff', '#5f8fd9'], key: -2, pedal: true }
   ];
+  const RUN = -42, FREE = 3.2; // Anlauf ohne Hindernisse, Dauer des Einblendens
   const lerp = (a, b, t) => a + (b - a) * t, cl = (v, a, b) => Math.max(a, Math.min(b, v)), ease = t => { t = cl(t, 0, 1); return t * t * (3 - 2 * t); }, rnd = i => { const v = Math.sin(i * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
   const el = document.createElement('div'); el.id = 'hop'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Krater-Hopser');
   const I = p => `<svg viewBox="0 0 48 48" aria-hidden="true">${p}</svg>`;
@@ -46,13 +47,13 @@ window.Hopser = function (X) {
   const ground = x => pit(x) ? -4 : flat(x);
 
   function build(lv) {
-    const l = LEVELS[lv]; G = { lv, len: l.len, pits: [], things: [], gems: [], shots: [], blobs: [], bits: [], t: 0, x: 0, y: L0 + .02, vx: 0, vy: 0, a: 0, va: 0, spin: 0, on: 1, air: 0, want: 0, fuel: 0, inv: 0, hits: 0, got: 0, cool: 0, aim: 0, kick: 0, save: 0, ph: 'spiel', pt: 0, alpha: 1, zoom: 1, off: .24, camy: 0, note: 0, step: 0, sink: [0, 0] };
+    const l = LEVELS[lv]; G = { lv, len: l.len, pits: [], things: [], gems: [], shots: [], blobs: [], bits: [], t: 0, x: RUN, y: L0 + .02, vx: CRUISE, vy: 0, a: 0, va: 0, spin: 0, on: 1, air: 0, want: 0, fuel: 0, inv: 0, hits: 0, got: 0, cool: 0, aim: 0, kick: 0, save: 0, ph: 'spiel', pt: 0, alpha: 1, zoom: 1, off: .24, camy: 0, note: 0, step: 0, sink: [0, 0] };
     const line = (x, n, h) => { for (let i = 0; i < n; i++) G.gems.push({ x: x + i * .9, h }); }, arc = (x, w, h) => { for (let i = 0; i < 5; i++) G.gems.push({ x: x - w / 2 + i * w / 4, h: 1.5 + Math.sin(i / 4 * Math.PI) * h }); };
-    let prev = 6; for (const w of l.go.split(' ')) { const k = w[0], x = +w.slice(1);
+    line(-9, 3, .9); line(-1, 3, .9); let prev = 1; for (const w of l.go.split(' ')) { const k = w[0], x = +w.slice(1);
       if (k === 'c' || k === 'C') { const r = k === 'c' ? 1.25 : 1.95; G.pits.push({ a: x - r, b: x + r }); arc(x, r * 2 + .8, 1); }
       else if (k === 's') { G.things.push({ k, x, n: G.things.length % 3 }); arc(x, 2.6, .9); }
       else if (k === 'a') G.things.push({ k, x: x + 4, n: G.things.length % 2, hp: 1 }); else if (k === 'u') G.things.push({ k, x, n: G.things.length % 2, hp: 3 }); else G.things.push({ k, x });
-      if (x - prev > 9) line(prev + 4, 3, .9); prev = x; }
+      if (x - prev > 9) line(prev + 5, 3, .9); prev = x; }
     q('.gems b').textContent = 0; q('.way i').style.width = 0; el.classList.toggle('pedal', !!l.pedal); size();
   }
 
@@ -68,17 +69,18 @@ window.Hopser = function (X) {
     m.animate(a, { duration: 1000, easing: out ? 'ease-in' : 'ease-out', fill: 'forwards' }).onfinish = () => { m.remove(); if (!out) im.style.visibility = ''; if (done) done(); };
   }
   function phase(p) { G.ph = p; G.pt = 0; }
-  function home() { if (!G || G.ph === 'heim' || G.ph === 'weg' || G.ph === 'aus') return; ask.hidden = true; bar.classList.add('weg'); pads.classList.add('weg'); for (const k in keys) keys[k] = false; G.from = G.off; G.a0 = G.alpha; phase('heim'); X.noise(140, 360, 1, .25, 'lowpass'); }
+  const home = () => leave(-1);
+  function leave(go) { if (!G || G.ph === 'heim' || G.ph === 'weg' || G.ph === 'aus') return; ask.hidden = true; bar.classList.add('weg'); pads.classList.add('weg'); for (const k in keys) keys[k] = false; G.go = go; G.from = G.off; G.a0 = G.alpha; phase('heim'); X.noise(140, 360, 1, .25, 'lowpass'); }
   function close() { cancelAnimationFrame(raf); el.getAnimations().forEach(a => a.cancel()); el.hidden = true; G = null; X.ende(); }
   const LOS = ['Links springen, rechts schießen! Halte Springen gedrückt, dann schwebst du.', 'Jetzt kannst du auch Gas geben und bremsen!', 'Der letzte Planet. Pass auf die Geysire auf!'];
-  function next() { const lv = (G.lv + 1) % 3; ask.hidden = true; build(lv); Object.assign(G, { ph: 'auf', alpha: 0, zoom: 1.3, off: .5 }); X.say(LOS[lv]); }
+  function next() { leave((G.lv + 1) % 3); }
 
   function hit(up) { if (G.inv > 0) return false; G.inv = 1.6; G.hits++; G.vy = up || 4.2; G.on = 0; G.air = 1; G.vx *= .45; X.noise(300, 90, .3, .5, 'lowpass'); X.tone(260, 120, .25, .16, 'triangle'); const n = Math.min(3, G.got); G.got -= n; q('.gems b').textContent = G.got; for (let i = 0; i < n; i++) G.bits.push({ x: G.x, y: G.y + 1, vx: -2 + i * 2 + G.vx, vy: 5, t: 0, d: .9, r: .17, k: '#7be0ff', g: 9 }); return true; }
   const burst = (x, y, ks, n, v) => { for (let i = 0; i < n; i++) { const a = i / n * 6.28 + rnd(i + G.t) * .6; G.bits.push({ x, y, vx: Math.cos(a) * v * (.5 + rnd(i + x)), vy: Math.sin(a) * v * (.5 + rnd(i + y)) + 1.5, t: 0, d: .55 + rnd(i) * .4, r: .06 + rnd(i * 3) * .13, k: ks[i % ks.length], g: 7 }); } };
   const jump = () => { if (G.ph === 'spiel') G.want = .16; };
 
   function step(d) {
-    G.t += d; const auto = G.ph !== 'spiel', wish = G.ph === 'ziel' ? cl((G.len + 1.2 - G.x) * 1.6, 0, CRUISE) : G.ph === 'frage' || G.ph === 'auf' ? 0 : keys.gas ? 7 : keys.brake ? 1 : CRUISE;
+    G.t += d; const auto = G.ph !== 'spiel', wish = G.ph === 'ziel' ? cl((G.len + 1.2 - G.x) * 1.6, 0, CRUISE) : G.ph === 'frage' ? 0 : keys.gas ? 7 : keys.brake ? 1 : CRUISE;
     if (G.save > 0) { // Blase trägt das Mondauto über den Krater
       G.save -= d / 1.5; const u = ease(1 - G.save), p = G.bub; G.x = lerp(p.x, p.to, u); G.y = lerp(p.y, flat(p.to) + L0 + .4, u) + Math.sin(u * Math.PI) * 2.6; G.a *= .95; G.vy = 0; if (G.save <= 0) { G.save = 0; G.vx = 2; X.tone(900, 1500, .1, .16); burst(G.x, G.y + .5, ['#ffffff', '#bfefff'], 12, 3); } return; }
     G.vx += cl(wish - G.vx, -9 * d, (wish > CRUISE ? 7 : 5) * d); const old = G.x; G.x += G.vx * d; G.spin += (G.x - old) / WR;
@@ -112,7 +114,7 @@ window.Hopser = function (X) {
     G.blobs = G.blobs.filter(b => !b.weg);
     for (const g of G.gems) if (!g.weg && Math.abs(g.x - G.x) < 1.5) { const y = g.y === undefined ? flat(g.x) + g.h : g.y; if (Math.hypot(g.x - G.x, y - G.y - .55) < 1.3) { g.weg = 1; G.got++; G.combo = G.t - (G.gt || -9) < .7 ? Math.min(9, (G.combo || 0) + 1) : 0; G.gt = G.t; q('.gems b').textContent = G.got; const f = 880 * 2 ** ([0, 2, 4, 7, 9, 12, 14, 16, 19, 21][G.combo] / 12); X.tone(f, f * 1.01, .16, .11); burst(g.x, y, ['#fff', '#7be0ff'], 5, 1.8); } }
     for (const b of G.bits) { b.t += d; b.x += b.vx * d; b.y += b.vy * d; b.vy -= b.g * d; } G.bits = G.bits.filter(b => b.t < b.d);
-    if (G.ph === 'spiel') { q('.way i').style.width = cl(G.x / G.len * 100, 0, 100) + '%'; if (G.x > G.len - 3 && G.on) { phase('ziel'); pads.classList.add('weg'); for (const k in keys) keys[k] = false; } }
+    if (G.ph === 'spiel') { q('.way i').style.width = cl((G.x + 18) / (G.len + 18) * 100, 0, 100) + '%'; if (G.x > G.len - 3 && G.on) { phase('ziel'); pads.classList.add('weg'); for (const k in keys) keys[k] = false; } }
   }
   const gems = (x, y) => { for (let i = 0; i < 5; i++) G.gems.push({ x: x - 1.6 + i * 1.1, y: undefined, h: .9 }); };
 
@@ -126,10 +128,10 @@ window.Hopser = function (X) {
   function tick(dt) {
     G.pt += dt; const p = G.pt; if (G.ph !== 'aus' && G.ph !== 'titel') music();
     if (G.ph === 'aus') { if (p > 1.05) { phase('titel'); X.say('Krater-Hopser!'); [0, 4, 7, 12].forEach((n, i) => { const f = 262 * 2 ** (n / 12); X.tone(f, f, .3, .13, 'triangle', .5 + i * .13); }); } return; }
-    if (G.ph === 'titel') { const o = G.off; G.off = lerp(-.45, .5, 1 - (1 - cl(p / 1.1, 0, 1)) ** 3); G.spin += (G.off - o) * W / s / G.zoom / WR; if (p > 2.9) { phase('auf'); X.say(LOS[G.lv]); } }
-    if (G.ph === 'auf') { const u = ease(p / 1.4); if (!G.z0) { G.z0 = G.zoom; G.o0 = G.off; } G.alpha = u; G.zoom = lerp(G.z0, 1, u); G.off = lerp(G.o0, .24, u); if (p > 1.6) { bar.classList.remove('weg'); pads.classList.remove('weg'); phase('spiel'); } }
+    if (G.ph === 'titel') { const o = G.off; G.off = lerp(-.45, .5, 1 - (1 - cl(p / 1.1, 0, 1)) ** 3); G.spin += (G.off - o) * W / s / G.zoom / WR; if (p > (G.words ? 2.1 : 2.9)) { G.t1 = p; phase('auf'); X.say(LOS[G.lv]); } }
+    if (G.ph === 'auf') { const u = ease(p / FREE); if (!G.z0) { G.z0 = G.zoom; G.o0 = G.off; } G.alpha = 1; G.wash = p / (FREE - .3); G.zoom = lerp(G.z0, 1, u); G.off = lerp(G.o0, .24, u); if (p > FREE) { bar.classList.remove('weg'); pads.classList.remove('weg'); phase('spiel'); } }
     if (G.ph === 'ziel' && p > 2.6) finish(); if (G.ph === 'ziel' && !G.yay && G.x > G.len - .6) { G.yay = 1; [0, 4, 7, 12, 7, 12].forEach((n, i) => { const f = 392 * 2 ** (n / 12); X.tone(f, f, i === 5 ? .5 : .16, .15, 'triangle', i * .14); }); for (let i = 0; i < 3; i++) burst(G.x + 1 + i * 2, G.y + 3 + i % 2, ['#ffc41f', '#e5382f', '#7fd0f7', '#8a55cc', '#fff'], 18, 5); }
-    if (G.ph === 'heim') { G.off = lerp(G.from, 1.35, (p / 1.1) ** 2); G.spin += dt * 14; G.alpha = G.a0 * (1 - ease((p - .25) / .8)); if (p > 1.2) { phase('weg'); fly(false, close); } return; }
+    if (G.ph === 'heim') { G.zoom = 1; G.off = lerp(G.from, 1.35, (p / 1.1) ** 2); G.spin += dt * 14; G.alpha = G.a0 * (1 - ease((p - .25) / .8)); if (p > 1.2) { if (G.go < 0) { phase('weg'); fly(false, close); } else { build(G.go); Object.assign(G, { ph: 'titel', alpha: 0, zoom: 1.55, off: -.6, words: ['Planet', String(G.lv + 1)] }); [0, 4, 7].forEach((n, i) => { const f = 330 * 2 ** (n / 12); X.tone(f, f, .25, .12, 'triangle', .3 + i * .13); }); } } return; }
     if (G.ph === 'weg') return;
     for (let n = Math.ceil(dt / .004), i = 0; i < n; i++) { step(dt / n); }
     G.camy += (Math.max(0, G.y - 2.1) * .55 - G.camy) * Math.min(1, dt * 5);
@@ -140,15 +142,16 @@ window.Hopser = function (X) {
   }
 
   /* ---------- Zeichnen ---------- */
-  function draw() {
+  function draw() { const s0 = s; s *= G.zoom; try { paint(); } finally { s = s0; } }
+  function paint() {
     c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H); if (G.ph === 'aus' || G.ph === 'weg') return; const l = LEVELS[G.lv], cam = G.x - G.off * W / s, sx = x => (x - cam) * s, sy = y => gy - (y - G.camy) * s, R = cam + W / s;
-    if (G.alpha > 0) { c.globalAlpha = G.alpha; c.drawImage(sky, 0, 0, W, H);
+    if (G.alpha > 0) { c.drawImage(sky, 0, 0, W, H);
       l.hill.forEach((k, j) => { const f = [.18, .42][j], h = [2.1, 1.1][j] * s; c.fillStyle = k; c.beginPath(); c.moveTo(0, H); for (let x = 0; x <= W + 12; x += 12) { const u = x / s + cam * f + j * 40; c.lineTo(x, gy + G.camy * s * f - h * (.65 + .35 * Math.sin(u * .55 + j) + .18 * Math.sin(u * 1.35)) + 6); } c.lineTo(W, H); c.fill(); });
       if (R > G.len) put(S.base, sx(G.len + 5.4), sy(-.05), 1);
       for (const p of G.pits) if (p.b > cam - 1 && p.a < R + 1) { const g = c.createLinearGradient(0, sy(0), 0, sy(-3)); g.addColorStop(0, l.soil[2]); g.addColorStop(1, INK); c.fillStyle = g; c.fillRect(sx(p.a) - 2, sy(flat(p.a) + .02), (p.b - p.a) * s + 4, H); }
       const land = new Path2D(); { let open = false; for (let x = -10; x <= W + 10; x += 5) { const wx = cam + x / s, p = pit(wx); if (p) { if (open) { land.lineTo(sx(p.a), sy(flat(p.a))); land.lineTo(sx(p.a) + s * .25, H + 9); open = false; } continue; } if (!open) { const pr = G.pits.find(p => wx - p.b >= 0 && wx - p.b < 6 / s); if (pr) { land.moveTo(sx(pr.b) - s * .25, H + 9); land.lineTo(sx(pr.b), sy(flat(pr.b))); } else land.moveTo(x, H + 9); open = true; } land.lineTo(x, sy(flat(wx))); } if (open) land.lineTo(W + 10, H + 9); }
       c.fillStyle = l.soil[1]; c.fill(land); c.save(); c.clip(land); c.fillStyle = l.soil[2]; for (let i = Math.floor(cam / 1.7) - 1; i < R / 1.7 + 1; i++) { c.beginPath(); c.ellipse(sx(i * 1.7 + rnd(i) * 1.2), sy(-.75 - rnd(i + 50) * 3.4), (.16 + rnd(i + 9) * .3) * s, (.1 + rnd(i + 9) * .14) * s, 0, 0, 7); c.fill(); } c.strokeStyle = l.soil[0]; c.lineWidth = s * .42; c.lineJoin = 'round'; c.stroke(land); c.restore();
-      for (let i = Math.floor(cam / 5) - 1; i < R / 5 + 1; i++) { const x = i * 5 + rnd(i + 70) * 3; if (x < 4 || pit(x - .5) || pit(x + .5) || x > G.len) continue; const h = (.35 + rnd(i) * .5) * s, bx = sx(x), by = sy(flat(x)) + 3; c.strokeStyle = l.hill[0]; c.lineWidth = s * .08; c.lineCap = 'round'; c.beginPath(); c.moveTo(bx, by); c.quadraticCurveTo(bx + h * .1, by - h * .6, bx + Math.sin(G.t * 1.5 + i) * s * .06, by - h); c.stroke(); c.fillStyle = l.ball[i & 1]; c.beginPath(); c.arc(bx + Math.sin(G.t * 1.5 + i) * s * .06, by - h, s * .13, 0, 7); c.fill(); }
+      for (let i = Math.floor(cam / 5) - 1; i < R / 5 + 1; i++) { const x = i * 5 + rnd(i + 70) * 3; if (pit(x - .5) || pit(x + .5) || x > G.len) continue; const h = (.35 + rnd(i) * .5) * s, bx = sx(x), by = sy(flat(x)) + 3; c.strokeStyle = l.hill[0]; c.lineWidth = s * .08; c.lineCap = 'round'; c.beginPath(); c.moveTo(bx, by); c.quadraticCurveTo(bx + h * .1, by - h * .6, bx + Math.sin(G.t * 1.5 + i) * s * .06, by - h); c.stroke(); c.fillStyle = l.ball[i & 1]; c.beginPath(); c.arc(bx + Math.sin(G.t * 1.5 + i) * s * .06, by - h, s * .13, 0, 7); c.fill(); }
       for (const g of G.gems) if (!g.weg && g.x > cam - 1 && g.x < R + 1) { const x = sx(g.x), y = sy(flat(g.x) + g.h) + Math.sin(G.t * 3 + g.x) * 3, w = s * .19 * (.55 + .45 * Math.abs(Math.cos(G.t * 2 + g.x))); c.beginPath(); c.moveTo(x, y - s * .27); c.lineTo(x + w, y - s * .06); c.lineTo(x, y + s * .27); c.lineTo(x - w, y - s * .06); c.closePath(); c.fillStyle = '#7be0ff'; c.fill(); c.lineWidth = 2; c.strokeStyle = INK; c.lineJoin = 'round'; c.stroke(); c.fillStyle = '#fff9'; c.beginPath(); c.moveTo(x, y - s * .27); c.lineTo(x - w, y - s * .06); c.lineTo(x, y - s * .06); c.fill(); }
       for (const o of G.things) { if (o.weg === 2 || o.x < cam - 3 || o.x > R + 3) continue; const x = sx(o.x); if (o.flash > 0) c.filter = 'brightness(1.7)';
         if (o.k === 's') put(S.stone[o.n], x, sy(flat(o.x)) + 3, 1.15); else if (o.k === 'a') { put(S.alien[o.n], x, sy(o.y), 1); if (o.weg) { const y = sy(o.y + .85); c.fillStyle = '#bfefff40'; c.strokeStyle = '#ffffffcc'; c.lineWidth = 3; c.beginPath(); c.arc(x, y, s * 1.15, 0, 7); c.fill(); c.stroke(); c.lineWidth = 4; c.beginPath(); c.arc(x, y, s * .92, 3.5, 4.3); c.stroke(); } }
@@ -157,14 +160,20 @@ window.Hopser = function (X) {
           c.fillStyle = l.soil[1]; c.beginPath(); c.moveTo(x - s * .8, y + s * .15); c.quadraticCurveTo(x - s * .3, y, x - s * .32, y - s * .22); c.lineTo(x + s * .32, y - s * .22); c.quadraticCurveTo(x + s * .3, y, x + s * .8, y + s * .15); c.fill(); c.fillStyle = INK; c.beginPath(); c.ellipse(x, y - s * .22, s * .32, s * .09, 0, 0, 7); c.fill(); }
         c.filter = 'none'; }
       for (const b of G.blobs) { c.fillStyle = '#8bdc4a'; c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); if (b.k === 'b') c.arc(sx(b.x), sy(b.y), s * .24, 0, 7); else c.ellipse(sx(b.x), sy(b.y + .05), s * .55, s * .15, 0, 0, 7); c.fill(); c.stroke(); }
-      for (const b of G.bits) { c.globalAlpha = G.alpha * Math.min(1, (1 - b.t / b.d) * 1.6); c.fillStyle = b.k; c.beginPath(); c.arc(sx(b.x), sy(b.y), b.r * s, 0, 7); c.fill(); } c.globalAlpha = G.alpha;
+      for (const b of G.bits) { c.globalAlpha = Math.min(1, (1 - b.t / b.d) * 1.6); c.fillStyle = b.k; c.beginPath(); c.arc(sx(b.x), sy(b.y), b.r * s, 0, 7); c.fill(); } c.globalAlpha = 1;
       c.lineCap = 'round'; for (const b of G.shots) { const x = sx(b.x), y = sy(b.y), u = Math.cos(b.a) * s * .55, v = Math.sin(b.a) * s * .55; c.strokeStyle = '#ff3d7f88'; c.lineWidth = s * .24; c.beginPath(); c.moveTo(x - u, y + v); c.lineTo(x, y); c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = s * .09; c.stroke(); }
-      c.globalAlpha = 1; }
+      if (G.ph === 'auf' && G.wash < 1) { // der Planet kommt weich von rechts herein, der Buggy faehrt in ihn hinein
+        const w = W * 1.1, x = lerp(W, -w, G.wash * G.wash * (1.6 - .6 * G.wash)), m = c.createLinearGradient(x, 0, x + w, 0); for (let i = 0; i <= 8; i++) m.addColorStop(i / 8, `rgba(0,0,0,${ease(i / 8)})`); c.globalCompositeOperation = 'destination-in'; c.fillStyle = m; c.fillRect(0, 0, W, H); }
+      else if (G.alpha < 1) { c.globalCompositeOperation = 'destination-in'; c.fillStyle = `rgba(0,0,0,${G.alpha})`; c.fillRect(0, 0, W, H); } }
+    if (G.ph === 'titel' || G.ph === 'auf' && G.wash < 1 || G.ph === 'heim') { // auf dem Weiss: blasse Bodenlinie, Steinchen und Staub ziehen vorbei
+      c.globalCompositeOperation = 'destination-over'; const f = G.ph === 'titel' ? ease(G.pt / .5) : G.ph === 'heim' ? 1 - G.alpha - ease((G.pt - .8) / .35) : 1; c.globalAlpha = cl(f, 0, 1); c.lineCap = 'round'; for (let i = Math.floor(cam / 1.7) - 1; i < R / 1.7 + 1; i++) { c.fillStyle = '#e6e0ee'; c.beginPath(); c.ellipse(sx(i * 1.7 + rnd(i) * 1.2), sy(-.75 - rnd(i + 50) * 3.4), (.16 + rnd(i + 9) * .3) * s, (.1 + rnd(i + 9) * .14) * s, 0, 0, 7); c.fill(); }
+      for (const b of G.bits) { c.globalAlpha = cl(f, 0, 1) * (1 - b.t / b.d); c.fillStyle = '#cfc6dc'; c.beginPath(); c.arc(sx(b.x), sy(b.y), b.r * s, 0, 7); c.fill(); } c.globalAlpha = cl(f, 0, 1); c.strokeStyle = '#d6cde2'; c.lineWidth = s * .1; c.beginPath(); for (let x = -10; x <= W + 10; x += 10) c.lineTo(x, sy(flat(cam + x / s)) + s * .05); c.stroke(); }
+    c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
     if (!(G.inv > 0 && !G.save && Math.floor(G.t * 12) % 2)) car(sx(G.x), sy(G.y), sy); if (G.save > 0) { c.fillStyle = '#bfefff33'; c.strokeStyle = '#ffffffcc'; c.lineWidth = 3; c.beginPath(); c.arc(sx(G.x), sy(G.y + .55), s * 1.75, 0, 7); c.fill(); c.stroke(); }
     if (G.ph === 'titel' || G.ph === 'auf' && G.z0 > 1.5) logo();
   }
   function car(x, y) {
-    c.save(); const base = gy; c.translate(x, base); c.scale(G.zoom, G.zoom); c.translate(0, y - base); const u = G.sink, w = S.wheel; c.rotate(-G.a);
+    c.save(); c.translate(x, y); const u = G.sink, w = S.wheel; c.rotate(-G.a);
     const wheel = (i, far) => { const ax = [-AX, AX][i], wy = (L0 - WR - cl(u[i], -.2, .34)) * s; c.save(); c.translate(ax * s + (far ? s * .13 : 0), wy - (far ? s * .1 : 0)); if (!far) { c.strokeStyle = '#8d8794'; c.lineWidth = s * .09; c.lineCap = 'round'; c.beginPath(); const h = -wy - s * .02; for (let j = 0; j <= 6; j++) c.lineTo((j % 2 ? .1 : -.1) * s * (j && j < 6 ? 1 : 0), h * j / 6); c.stroke(); } c.rotate(G.spin); if (far) c.filter = 'brightness(.6)'; put(w, 0, 0); c.restore(); c.filter = 'none'; };
     wheel(0, 1); wheel(1, 1);
     if (G.boost) for (const ax of [-.19, .19]) { const h = s * (1.15 + Math.sin(G.t * 60 + ax) * .16); c.fillStyle = '#ff7f27'; c.beginPath(); c.moveTo((ax - .17) * s, -s * .02); c.quadraticCurveTo(ax * s, h * 2, (ax + .17) * s, -s * .02); c.fill(); c.fillStyle = '#ffe27a'; c.beginPath(); c.moveTo((ax - .09) * s, 0); c.quadraticCurveTo(ax * s, h * 1.25, (ax + .09) * s, 0); c.fill(); }
@@ -172,7 +181,7 @@ window.Hopser = function (X) {
     c.save(); c.translate(-s * .22, -s * .93); c.rotate(-(G.aim - G.a)); c.translate(-G.kick * s * .12, 0); put(S.arm, 0, 0, .92); c.restore(); c.restore();
   }
   function logo() { // Buchstaben purzeln herein, das o ist ein Ringplanet
-    const p = G.ph === 'titel' ? G.pt : 9, big = Math.min(W / 4.3, H * .2, 150), two = W < 620, words = two ? ['Krater', 'Hopser'] : ['Krater-Hopser'], cy = gy - s * 2.95 * 1.55 - (two ? big * 1.05 : big * .35); c.font = `700 ${big}px Fredoka,"Trebuchet MS",sans-serif`; c.textBaseline = 'alphabetic'; c.lineJoin = 'round'; let n = 0; c.save(); if (G.ph === 'auf') c.globalAlpha = 1 - ease(G.pt / .8);
+    const p = G.ph === 'titel' ? G.pt : G.t1 + G.pt, big = Math.min(W / 4.3, H * .2, 150), two = !!G.words || W < 620, words = G.words || (two ? ['Krater', 'Hopser'] : ['Krater-Hopser']), cy = gy - s / G.zoom * 2.95 * 1.55 - (two ? big * 1.05 : big * .35); c.font = `700 ${big}px Fredoka,"Trebuchet MS",sans-serif`; c.textBaseline = 'alphabetic'; c.lineJoin = 'round'; let n = 0; c.save(); if (G.ph === 'auf') { const u = cl(G.pt / 1.1, 0, 1); c.translate(0, -(u * u * u) * (cy + big * 3)); }
     words.forEach((w, r) => { const ws = [...w].map(k => c.measureText(k).width * 1.02), k = Math.min(1, W * .92 / ws.reduce((a, b) => a + b, 0)); let x = W / 2 - ws.reduce((a, b) => a + b, 0) * k / 2; [...w].forEach((ch, i) => { const u = cl((p - .45 - n * .06) / .45, 0, 1), e = u === 1 ? 1 : 1 - 2 ** (-9 * u) * Math.cos(u * 9), wv = Math.sin(p * 3 + n * .7) * big * .025; c.save(); c.translate(x + ws[i] * k / 2, Math.max(big, cy) + r * big * .92 + wv - (1 - e) * big * 2.2); c.rotate((n % 2 ? 1 : -1) * .06); c.scale(k * (u ? 1 : 0), k); const g = c.createLinearGradient(0, -big * .72, 0, 0); g.addColorStop(0, r || !two && i > 6 ? '#ffb04a' : '#b58af0'); g.addColorStop(1, r || !two && i > 6 ? '#f0562e' : '#6d3bb0');
       if (ch === 'o') { const q = big * .27; const ring = (a, b) => { c.beginPath(); c.ellipse(0, -q, q * 1.5, q * .42, -.3, a, b); c.strokeStyle = INK; c.lineWidth = q * .5; c.stroke(); c.strokeStyle = '#ffc41f'; c.lineWidth = q * .22; c.stroke(); }; ring(Math.PI, 6.283); c.fillStyle = g; c.strokeStyle = INK; c.lineWidth = big * .075; c.beginPath(); c.arc(0, -q, q, 0, 7); c.stroke(); c.fill(); ring(0, Math.PI); }
       else { c.textAlign = 'center'; c.strokeStyle = INK; c.lineWidth = big * .15; c.strokeText(ch, 0, 0); c.fillStyle = g; c.fillText(ch, 0, 0); } c.restore(); x += ws[i] * k; n++; }); }); c.restore();
