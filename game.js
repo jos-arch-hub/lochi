@@ -250,7 +250,7 @@ const P = [new Figure('Paul', '#8a55cc', '#fff8ea'), new Figure('Levi', '#ff7f27
 const icons = {};
 { const s = new T.Scene(), c = new T.PerspectiveCamera(28, 1, .1, 60); s.add(new T.HemisphereLight(0xffffff, 0xc9a98a, .85)); const l = new T.DirectionalLight(0xffffff, .8); l.position.set(-2, 4, 3); s.add(l);
   gl.setPixelRatio(1); gl.setSize(160, 160, false); gl.setClearColor(0, 0);
-  for (const k in Toys) { const d = Toys[k], m = new T.Mesh(geo(d, d.colors[0]), mat); s.add(m); m.geometry.computeBoundingSphere(); const b = m.geometry.boundingSphere, q = b.radius * 4.1;
+  for (const k in Toys) { const d = Toys[k], m = new T.Mesh(geo(d, d.colors[0]), mat); s.add(m); m.geometry.computeBoundingSphere(); const b = m.geometry.boundingSphere, q = b.radius * (k === 'trompete' ? 4.8 : k === 'floete' ? 4.4 : 4.1);
     c.position.set(b.center.x + q * .42, b.center.y + q * .45, b.center.z + q * .8); c.lookAt(b.center); gl.render(s, c); icons[k] = canvas.toDataURL();
     if (k === 'bagger') { // einmal rundherum: 24 Bilder nebeneinander
       const strip = document.createElement('canvas'), x = strip.getContext('2d'); strip.width = 24 * 160; strip.height = 160;
@@ -289,24 +289,29 @@ function voice(fs, len, vol, form, at, wob) {
 // Hupe (krissyeliot 125520), Laster (genel 178402 + 128160), Bagger (fastson 243773), Mondauto (141240), Haustür (TeamKill3r 180147): freesound.org, CC0
 // ufo, alien, planet, kegel, fass, rohr, kokos, krebs, seestern: Sirenenpfeife, Flexaton, Gong, Holzblöcke, Bremstrommel, Amboss, Schlitztrommel, Claves, Klangspiel aus der VCSL (CC0)
 // stein: Tasten- und Mausklicks (bsumusictech 62594, j1987 95563): freesound.org, CC0
-// apfel ist berechnet, wuerfel aus Claves und Holzblock (VCSL)
+// apfel ist berechnet; wuerfel: Kenney Casino Audio (CC0); floete (Sopranblockflöte), kuhglocke: VCSL; trompete: VSCO 2 Community Edition (CC0)
 // ente: Mundharmonika-Stimmzunge (VCSL), verbogen; rakete: berechnet + Vorbeiflug (laribum 215447); boot: Welle (vhlam 133863) + Handglocke (VCSL); trommel, hihat, bass, becken, triangel, lok (.mp3): Schnurtrommel, Hi-Hat, Basstrommel, Becken, Triangel und Holz-Lokpfeife aus der Versilian Community Sample Library (CC0)
 // gaehn.mp3 ist selbst berechnet, schnarch.mp3 = Erik Pritzens, 151557 (CC0)
-const beasts = { trex: 'trex.mp3', dino: 'dino.mp3' }, clips = { ...beasts, gaehn: 'gaehn.mp3', schnarch: 'schnarch.mp3', trommel: 'trommel.mp3', hihat: 'hihat.mp3', bass: 'bass.mp3', becken: 'becken.mp3', triangel: 'triangel.mp3', ente: 'ente.mp3', huch: 'huch.mp3', lok: 'lok.mp3', stein: 'stein.mp3', wuerfel: 'wuerfel.mp3', apfel: 'apfel.mp3', triangel_lang: 'triangel_lang.mp3', becken_lang: 'becken_lang.mp3', hihat_lang: 'hihat_lang.mp3', hihat_zu: 'hihat_zu.mp3', ...Object.fromEntries('auto kipper bagger mondauto rakete ufo alien planet kegel fass rohr kokos krebs seestern boot haus'.split(' ').map(k => [k, k + '.mp3'])) }, roars = {}, raw = {};
+const beasts = { trex: 'trex.mp3', dino: 'dino.mp3' }, clips = { ...beasts, gaehn: 'gaehn.mp3', schnarch: 'schnarch.mp3', trommel: 'trommel.mp3', hihat: 'hihat.mp3', bass: 'bass.mp3', becken: 'becken.mp3', triangel: 'triangel.mp3', ente: 'ente.mp3', huch: 'huch.mp3', lok: 'lok.mp3', stein: 'stein.mp3', wuerfel: 'wuerfel.mp3', apfel: 'apfel.mp3', triangel_lang: 'triangel_lang.mp3', becken_lang: 'becken_lang.mp3', hihat_lang: 'hihat_lang.mp3', hihat_zu: 'hihat_zu.mp3', kuhglocke: 'kuhglocke.mp3', floete_c: 'floete_c.mp3', floete_g: 'floete_g.mp3', trompete_c: 'trompete_c.mp3', trompete_g: 'trompete_g.mp3', ...Object.fromEntries('auto kipper bagger mondauto rakete ufo alien planet kegel fass rohr kokos krebs seestern boot haus'.split(' ').map(k => [k, k + '.mp3'])) }, roars = {}, raw = {};
 for (const k in clips) raw[k] = fetch(clips[k]).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(() => null);
 function loadRoars() { if (!roars.stimme) loadVoice(); for (const k in clips) if (!(k in roars)) { roars[k] = null; raw[k].then(d => d && ac.decodeAudioData(d, b => { roars[k] = b; }, () => {})); } }
-function roar(k, vol, rate, when) {
+function roar(k, vol, rate, when, exact) {
   if (!ac || mute || ac.state !== 'running') return; if (!roars[k]) { if (k in beasts) voice([110, 150, 80], .8, .7, 420, 0, 24); return null; } // noch nicht geladen
-  const o = ac.createBufferSource(), g = ac.createGain(); o.buffer = roars[k]; const f = (rate || 1) * (.96 + Math.random() * .08), t = when || ac.currentTime; o.playbackRate.setValueAtTime(f, t); if (!rate) { o.playbackRate.linearRampToValueAtTime(f * 1.12, t + .3); o.playbackRate.linearRampToValueAtTime(f * .82, t + 1.1); } g.gain.value = vol; o.connect(g).connect(ac.destination); o.start(when || 0); o.vol = g.gain; return o;
+  const o = ac.createBufferSource(), g = ac.createGain(); o.buffer = roars[k]; const f = (rate || 1) * (exact ? 1 : .96 + Math.random() * .08), t = when || ac.currentTime; o.playbackRate.setValueAtTime(f, t); if (!rate) { o.playbackRate.linearRampToValueAtTime(f * 1.12, t + .3); o.playbackRate.linearRampToValueAtTime(f * .82, t + 1.1); } g.gain.value = vol; o.connect(g).connect(ac.destination); o.start(when || 0); o.vol = g.gain; return o;
 }
+// Flöte und Trompete: sechs Töne C D E F G A aus je zwei Aufnahmen (c, g = deren echte Tonhöhe in Hz)
+const winds = { floete: { c: 660.88, g: 830.69, base: 523.25, vol: .32 }, trompete: { c: 311.06, g: 392.69, base: 261.63, vol: .34 } }, NOTE = [0, 2, 4, 5, 7, 9], isWind = k => /^(floete|trompete)\d$/.test(k), tileOf = k => k.replace(/\d$/, '');
+function blow(k, when) { const w = winds[tileOf(k)], n = +k.slice(-1), s = n > 3 ? 'g' : 'c'; return roar(tileOf(k) + '_' + s, w.vol, w.base * 2 ** (NOTE[n] / 12) / w[s], when, true); }
+const cut = (o, v, at, c) => { o.vol.setValueAtTime(v, at); o.vol.setTargetAtTime(0, at, c); o.stop(at + c * 7); };
+function tune(w) { if (!ac) return; [0, 2, 4].forEach((n, i) => { const t = ac.currentTime + .02 + i * .13, o = blow(w + n, t); if (o) cut(o, winds[w].vol, t + (i < 2 ? .11 : .3), .03); }); } // beim Schlucken: kleiner Tusch
 // Triangel, Becken und Hi-Hat klingen im Album, solange man drückt, und klingen von allein aus. Loslassen dämpft wie eine Hand;
 // der Hi-Hat ist gedrückt offen und klappt beim Loslassen hörbar zu
 const rings = new Map();
-function ringOn(id, k) { ringOff(id); const o = roar(k + '_lang', .4, 1); if (!o) return false; rings.set(id, { o, k, t: ac.currentTime }); return true; }
+function ringOn(id, k) { ringOff(id); const w = isWind(k), o = w ? blow(k) : roar(k + '_lang', .4, 1); if (!o) return false; rings.set(id, { o, k, t: ac.currentTime, v: w ? winds[tileOf(k)].vol : .4 }); return true; }
 function ringOff(id) {
-  const x = rings.get(id); if (!x) return; rings.delete(id); const n = ac.currentTime, tap = n - x.t < .3, hat = x.k === 'hihat', at = tap ? Math.max(hat ? n : 0, x.t + (hat ? .05 : .55)) : n, c = hat ? .035 : tap ? .16 : .06; if (hat && !tap) roar('hihat_zu', .35, 1);
+  const x = rings.get(id); if (!x) return; rings.delete(id); const n = ac.currentTime, tap = n - x.t < .3, hat = x.k === 'hihat', w = isWind(x.k), at = tap ? Math.max(hat || w ? n : 0, x.t + (hat ? .05 : w ? .24 : .55)) : n, c = hat ? .035 : w ? .045 : tap ? .16 : .06; if (hat && !tap) roar('hihat_zu', .35, 1);
   if (x.h && loop === x.loop) { loop.fresh[x.h] = Math.max(x.next, n); if (!tap && hits().some(h => baseOf(h) === x.h)) putHit(x.h, Math.max(1, Math.min(14, steps(), Math.round((n - x.t) / HALF)))); }
-  x.o.vol.setValueAtTime(.4, at); x.o.vol.setTargetAtTime(0, at, c); x.o.stop(at + c * 7); if (!loop && !$('v-album').hidden) nameLater(x.k);
+  cut(x.o, x.v, at, c); if (!loop && !$('v-album').hidden && (!w || x.name)) nameLater(tileOf(x.k));
 }
 const stomp = big => { tone(big ? 95 : 120, 38, .16, .3); noise(big ? 260 : 340, 90, .12, .5, 'lowpass'); };
 const crunch = (n, f) => { for (let i = 0; i < n; i++) noise(f, f * .6, .07, .5, 'bandpass', i * .11, 1.5); };
@@ -326,7 +331,8 @@ const sounds = {
   hihat: () => roar('hihat', .5, 1),
   bass: () => roar('bass', .85, 1),
   becken: () => roar('becken', .4, 1),
-  triangel: () => roar('triangel', .4, 1),
+  triangel: () => roar('triangel', .4, 1), kuhglocke: () => roar('kuhglocke', .45, 1),
+  floete: () => tune('floete'), trompete: () => tune('trompete'),
   rakete: () => roar('rakete', .55, 1),
   haus: () => roar('haus', .55, 1),
   keks: () => crunch(2, 2600),
@@ -372,7 +378,7 @@ const words = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf'];
 /* ---------- Spielstand ---------- */
 let save = { open: 1, stars: {}, mute: false, kidOpen: 1, album: {}, fed: 0, nap: false, world: 'zimmer', kid: true, play: 'duel', more: {}, beat: { m: 4, p: { 2: [], 3: [], 4: [] } } }; // beim ersten Öffnen: Kindermodus, eins gegen eins
 let first = true; // noch nie gespielt: zuerst die Auswahl zeigen
-try { const old = localStorage.getItem('schluckloch'); first = !old; save = { ...save, ...JSON.parse(old || '{}') }; const q = save.beat || {}, ok = m => (q.p && Array.isArray(q.p[m]) ? q.p[m] : []).filter(h => /^\d+:(hihat|trommel|bass|becken|triangel|stimme)(:\d+)?$/.test(h) && parseInt(h) < m * 4); save.beat = { m: [2, 3, 4].includes(q.m) ? q.m : 4, p: { 2: ok(2), 3: ok(3), 4: ok(4) } }; } catch (e) {}
+try { const old = localStorage.getItem('schluckloch'); first = !old; save = { ...save, ...JSON.parse(old || '{}') }; const q = save.beat || {}, ok = m => (q.p && Array.isArray(q.p[m]) ? q.p[m] : []).filter(h => /^\d+:(hihat|trommel|bass|becken|triangel|stimme|kuhglocke|(floete|trompete)[0-5])(:\d+)?$/.test(h) && parseInt(h) < m * 4); save.beat = { m: [2, 3, 4].includes(q.m) ? q.m : 4, p: { 2: ok(2), 3: ok(3), 4: ok(4) } }; } catch (e) {}
 mute = !!save.mute; if (!Worlds[save.world]) save.world = 'zimmer';
 // Fortschritt je Welt; das Zimmer liegt aus älteren Spielständen direkt in save
 const prof = w => { w = w || save.world; return w === 'zimmer' ? save : save.more[w] || (save.more[w] = { open: 1, stars: {}, kidOpen: 1 }); };
@@ -461,10 +467,10 @@ function show(s) {
 }
 const view = v => { penUp(); for (const id of [...rings.keys()]) ringOff(id); if ($('scribble')) $('scribble').remove(); if (v !== 'album') { stopLoop(); stopMic(); } for (const s of ['main', 'album', 'who', 'team', 'nap']) $('v-' + s).hidden = s !== v; $('card').classList.toggle('album', v === 'album'); $('card').classList.remove('pause'); $('veil').scrollTop = 0; };
 function album() {
-  view('album'); const ks = Object.keys(Toys).sort((a, b) => drums.includes(b) - drums.includes(a) || Toys[a].need - Toys[b].need), n = ks.filter(k => save.album[k]).length; ks.splice(0, drums.length, ...drums);
+  view('album'); const ks = Object.keys(Toys).sort((a, b) => kit.includes(b) - kit.includes(a) || Toys[a].need - Toys[b].need), n = ks.filter(k => save.album[k]).length; ks.splice(0, kit.length, ...kit);
   $('count').textContent = n === ks.length ? 'Alle Sticker gesammelt!' : `${n} von ${ks.length} Stickern. Schluck Neues, um es zu sammeln.`;
   const tile = k => { const c = save.album[k]; return `<button data-k="${k}" ${c ? '' : 'disabled'}><span class="pic">${c && k === 'wuerfel' ? DIE : `<img alt="" src="${icons[k]}">`}</span><span class="name">${c ? Toys[k].one : '?'}</span><small>${c ? c + '×' : ''}</small></button>`; };
-  $('stickers').innerHTML = `<div id="kit">${drums.map(tile).join('')}${voiceTile()}${drums.some(k => save.album[k]) || roars.stimme ? studio : ''}</div>` + ks.slice(drums.length).map(tile).join(''); showLoop();
+  $('stickers').innerHTML = `<div id="kit">${kit.slice(0, 5).map(tile).join('')}${voiceTile()}${kit.slice(5).map(tile).join('')}${keyRow()}${kit.some(k => save.album[k]) || roars.stimme ? studio : ''}</div>` + ks.slice(kit.length).map(tile).join(''); pickWind(wind); showLoop();
 }
 function who() { state = 'who'; view('who'); $('veil').hidden = false; }
 function nap() { state = 'nap'; save.nap = true; store(); view('nap'); $('veil').hidden = false; say('Das Loch ist satt und schläft jetzt. Gute Nacht!'); }
@@ -501,7 +507,7 @@ $('worlds').onclick = e => { const b = e.target.closest('button'); if (b) { save
 $('mode').onclick = who; $('kid').onclick = () => pickMode(true); $('big').onclick = () => pickMode(false);
 $('alb').onclick = album; $('back').onclick = () => view('main');
 // Instrumente klingen schon beim Aufsetzen des Fingers, auch schnell und mit zwei Fingern; der Name kommt erst, wenn kurz Ruhe ist
-const drums = ['hihat', 'trommel', 'bass', 'becken', 'triangel']; let nameIn = 0;
+const drums = ['hihat', 'trommel', 'bass', 'becken', 'triangel', 'kuhglocke'], kit = [...drums, 'floete', 'trompete']; let nameIn = 0, wind = 'floete';
 /* ---------- Sticker bewegen sich beim Antippen ---------- */
 // Würfel aus sechs Flächen: 2 liegt in Ruhe oben; UP dreht die gewünschte Zahl nach oben
 const PIPS = [[4], [2, 6], [2, 4, 6], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]], SIDE = ['', 'rotateX(90deg)', 'rotateY(90deg)', 'rotateY(-90deg)', 'rotateX(-90deg)', 'rotateY(180deg)'], UP = [[90, 0], [0, 0], [0, -90], [0, 90], [180, 0], [-90, 0]];
@@ -531,7 +537,7 @@ const MOVE = {
   spin: [['none', 'rotate(360deg)'], 800], rock: [['none', 'rotate(-14deg)', 'rotate(12deg)', 'rotate(-8deg)', 'none'], 1100], stomp: [['none', 'translateY(-12px) rotate(-8deg)', 'translateY(2px) scale(1.12)', 'translateY(-7px) rotate(7deg) scale(1.12)', 'none'], 800],
   fall: [['none', 'rotate(24deg)', 'rotate(82deg)', 'rotate(74deg)', 'rotate(82deg)', 'none'], 850], hit: [['none', 'scale(.9) rotate(-4deg)', 'scale(1.06) rotate(3deg)', 'none'], 190]
 };
-const HOW = {}; for (const [m, ks] of Object.entries({ fly: 'rakete', drive: 'auto kipper mondauto waggon', puff: 'lok', hover: 'ufo satellit astronaut', hop: 'ball kokos alien teddy huetchen helm', shake: 'krebs haus eimer', turn: 'bagger', spin: 'murmel planet seestern mondstein fass', rock: 'boot', stomp: 'dino trex', fall: 'kegel stift rohr buch', hit: 'hihat trommel bass becken triangel stimme' })) for (const k of ks.split(' ')) HOW[k] = m;
+const HOW = {}; for (const [m, ks] of Object.entries({ fly: 'rakete', drive: 'auto kipper mondauto waggon', puff: 'lok', hover: 'ufo satellit astronaut', hop: 'ball kokos alien teddy huetchen helm', shake: 'krebs haus eimer', turn: 'bagger', spin: 'murmel planet seestern mondstein fass', rock: 'boot', stomp: 'dino trex', fall: 'kegel stift rohr buch', hit: 'hihat trommel bass becken triangel stimme kuhglocke floete trompete' })) for (const k of ks.split(' ')) HOW[k] = m;
 const FOOD = ['apfel', 'keks', 'donut', 'burger', 'torte'];
 function puff(b, x, y, dx, dy, size, delay, dur) {
   const c = document.createElement('i'); c.className = 'puff'; c.style.cssText = `left:calc(50% + ${x}px);top:calc(50% + ${y}px);width:${size}px;height:${size}px;margin:-${size / 2}px`; b.querySelector('.pic').append(c);
@@ -603,9 +609,18 @@ function stir(k) {
   if (['auto', 'kipper', 'mondauto'].includes(k)) for (let i = 0; i < 6; i++) puff(b, -30 + i * 14, 20, -9, -7, 9, 230 + i * 65, 900); // Abgaswolken bleiben stehen
   return true;
 }
-const blink = k => { const b = $('stickers').querySelector(`[data-k=${k}]`); if (!b) return; b.classList.remove('tap'); void b.offsetWidth; b.classList.add('tap'); if (HOW[k] === 'hit') stir(k); };
+// Tonleiter für Flöte und Trompete: sechs bunte Tasten, passend für „Alle meine Entchen“
+const HUES = ['#e5382f', '#ff8a1f', '#ffd23a', '#2ba860', '#2f8de4', '#8a55cc'], haveWind = () => Object.keys(winds).filter(k => save.album[k]);
+const keyRow = () => haveWind().length ? `<div id="keys">${HUES.map((c, i) => `<button data-n="${i}" style="--c:${c}">${'CDEFGA'[i]}</button>`).join('')}</div>` : '';
+function pickWind(w) { const have = haveWind(); wind = have.includes(w) ? w : have[0] || wind; for (const k in winds) { const b = $('stickers').querySelector(`[data-k=${k}]`); if (b) b.classList.toggle('sel', k === wind && have.length > 0); } }
+function toot(n, when, id, name) {
+  const k = wind + n; blink(k); if (window.speechSynthesis) speechSynthesis.cancel(); clearTimeout(nameIn); if (!ringOn(id, k)) return; rings.get(id).name = name; if (loop && loop.rec) attach(k, when, id);
+}
+function attach(k, when, id) { const h = record(k, when ? Math.min(.3, Math.max(0, (performance.now() - when) / 1000)) : 0), x = rings.get(id); if (x && x.k === k) { x.h = h; x.loop = loop; x.next = loop.fresh[h]; loop.fresh[h] = Infinity; } }
+function flash(b) { if (!b) return; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); }
+const blink = k => { if (isWind(k)) { if (tileOf(k) === wind) flash($('stickers').querySelector(`[data-n="${k.slice(-1)}"]`)); k = tileOf(k); } const b = $('stickers').querySelector(`[data-k=${k}]`); if (!b) return; b.classList.remove('tap'); void b.offsetWidth; b.classList.add('tap'); if (HOW[k] === 'hit') stir(k); };
 const nameLater = k => { clearTimeout(nameIn); nameIn = setTimeout(() => { if (!$('v-album').hidden) say(k === 'wuerfel' ? WORDS[rolled - 1] : Toys[k].one); }, 1000); };
-function tapSticker(k, when, id) { blink(k); if (window.speechSynthesis) speechSynthesis.cancel(); if (k === 'stimme') roar(k, .9, 1); else if (id !== undefined && roars[k + '_lang'] && ringOn(id, k)); else if (HOW[k] === 'hit' || stir(k)) sounds[k](); else tone(500, 900, .09, .12); clearTimeout(nameIn); if (loop) { if (loop.rec) { const h = record(k, when ? Math.min(.3, Math.max(0, (performance.now() - when) / 1000)) : 0), x = rings.get(id); if (x && x.k === k) { x.h = h; x.loop = loop; x.next = loop.fresh[h]; loop.fresh[h] = Infinity; } } return; } if (k !== 'stimme' && !rings.has(id)) nameLater(k); }
+function tapSticker(k, when, id) { blink(k); if (window.speechSynthesis) speechSynthesis.cancel(); if (k === 'stimme') roar(k, .9, 1); else if (id !== undefined && roars[k + '_lang'] && ringOn(id, k)); else if (HOW[k] === 'hit' || stir(k)) sounds[k](); else tone(500, 900, .09, .12); clearTimeout(nameIn); if (loop) { if (loop.rec) attach(k, when, id); return; } if (k !== 'stimme' && !rings.has(id)) nameLater(k); }
 
 /* ---------- Eigene Stimme: sechste Taste, bleibt nur auf diesem Gerät (localStorage) ---------- */
 const VKEY = 'schluckloch-stimme', RATE = 16000; let mic = null, noMic = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
@@ -649,7 +664,7 @@ try { if (window.claude && claude.use) claude.use('permissions').then(async p =>
 
 /* ---------- Tonstudio im Album: zwei Takte im Kreis, neue Schläge kommen dazu ---------- */
 // save.beat: m = Schläge je Takt, p[m] = Schläge als 'Schritt:Instrument' (Schritt = halber Schlag), gehalten mit Länge: 'Schritt:triangel:5'
-const loud = { hihat: .5, trommel: .7, bass: .85, becken: .4, triangel: .4, stimme: .9 }, HALF = .3; // 100 Schläge je Minute
+const loud = { hihat: .5, trommel: .7, bass: .85, becken: .4, triangel: .4, stimme: .9, kuhglocke: .45 }, HALF = .3; // 100 Schläge je Minute
 let loop = null, bin = null;
 const hits = () => save.beat.p[save.beat.m], steps = () => save.beat.m * 4;
 const studio = `<div id="loop"><div id="dots" aria-hidden="true"></div>
@@ -669,11 +684,11 @@ function startLoop(rec) {
 function stopLoop() { if (!loop) return; clearInterval(loop.timer); for (const k in loop.ring) mute1(loop.ring[k], ac.currentTime); $('stickers').querySelectorAll('.held').forEach(b => b.classList.remove('held')); loop = null; showLoop(); }
 const baseOf = h => h.split(':', 2).join(':');
 const mute1 = (o, t) => { try { if (o.zu) o.zu.stop(t); o.vol.cancelScheduledValues(t); o.vol.setTargetAtTime(0, t, .05); o.stop(t + .4); } catch (e) {} };
-function playHit(k, l, t) { // gehaltene Töne klingen so lange wie aufgenommen; ein neuer Schlag löst den alten ab
+function playHit(k, l, t) { if (isWind(k)) { const o = blow(k, t), v = winds[tileOf(k)].vol; if (!o) return; if (loop.ring[k]) mute1(loop.ring[k], t); loop.ring[k] = o; cut(o, v, t + (l ? l * HALF - .03 : .25), .045); return; } // gehaltene Töne klingen so lange wie aufgenommen; ein neuer Schlag löst den alten ab
   const long = l && roars[k + '_lang'], o = roar(long ? k + '_lang' : k, loud[k], 1, t); if (!o || !roars[k + '_lang']) return;
   if (loop.ring[k]) mute1(loop.ring[k], t); loop.ring[k] = o; if (long) { const e = t + l * HALF; o.vol.setValueAtTime(loud[k], e); o.vol.setTargetAtTime(0, e, k === 'hihat' ? .035 : .06); o.stop(e + .45); if (k === 'hihat') o.zu = roar('hihat_zu', .35, 1, e); }
 }
-function glow(k, sec) { const b = $('stickers').querySelector(`[data-k=${k}]`), me = loop; if (!b) return; b.classList.add('held'); const n = b.glow = (b.glow || 0) + 1; setTimeout(() => { if (loop === me && b.glow === n) b.classList.remove('held'); }, sec * 1000 - 40); }
+function glow(k, sec) { const b = $('stickers').querySelector(`[data-k=${tileOf(k)}]`), me = loop; if (!b) return; b.classList.add('held'); const n = b.glow = (b.glow || 0) + 1; setTimeout(() => { if (loop === me && b.glow === n) b.classList.remove('held'); }, sec * 1000 - 40); }
 function runLoop() {
   if (ac.state !== 'running') { loop.t0 = ac.currentTime + .1 - loop.next * HALF; return; }
   while (loop.t0 + loop.next * HALF < ac.currentTime + .12) {
@@ -697,9 +712,14 @@ function loopButton(l) {
   else if (l === 'bin') { const p = save.beat.p, m = save.beat.m; if (p[m].length) { bin = { m, p: p[m] }; p[m] = []; } else if (bin) { p[bin.m] = bin.p; bin = null; } store(); showLoop(); }
   else { const was = loop; save.beat.m = +l; bin = null; store(); if (was) startLoop(was.rec); else showLoop(); }
 }
+const noteAt = (x, y) => { const e = document.elementFromPoint(x, y), b = e && e.closest('#keys button'); return b ? +b.dataset.n : -1; };
+$('stickers').addEventListener('pointerdown', e => {
+  const n = e.target.closest('#keys button'), w = e.target.closest('button[data-k]:not(:disabled)'); if (n) { audio(); toot(+n.dataset.n, e.timeStamp, e.pointerId); const x = rings.get(e.pointerId); if (x) x.slide = +n.dataset.n; } else if (w && winds[w.dataset.k]) { audio(); pickWind(w.dataset.k); toot(0, e.timeStamp, e.pointerId, true); }
+});
+addEventListener('pointermove', e => { const x = rings.get(e.pointerId); if (!x || x.slide === undefined) return; const n = noteAt(e.clientX, e.clientY); if (n >= 0 && n !== x.slide) { toot(n, e.timeStamp, e.pointerId); const y = rings.get(e.pointerId); if (y) y.slide = n; } }); // über die Tasten wischen
 $('stickers').addEventListener('pointerdown', e => { const b = e.target.closest('button[data-k]:not(:disabled)'); if (b && (drums.includes(b.dataset.k) || b.dataset.k === 'stimme' && roars.stimme && !mic)) { const w = e.timeStamp; audio(); tapSticker(b.dataset.k, w, e.pointerId); } });
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => ringOff(e.pointerId));
-$('stickers').onclick = e => { const l = e.target.closest('[data-l]'); if (l) return l.dataset.l === 'neu' ? listen() : loopButton(l.dataset.l); const b = e.target.closest('button[data-k]'); if (b && b.dataset.k === 'stimme') { if (mic) stopMic(); else if (!roars.stimme) listen(); else if (!e.detail) tapSticker('stimme'); return; } if (b && !(drums.includes(b.dataset.k) && e.detail)) tapSticker(b.dataset.k); };
+$('stickers').onclick = e => { const nk = e.target.closest('#keys button'), wk = e.target.closest('button[data-k]'); if (nk || wk && winds[wk.dataset.k]) { if (!e.detail) { audio(); if (!nk) pickWind(wk.dataset.k); toot(nk ? +nk.dataset.n : 0, 0, 'key'); ringOff('key'); } return; } const l = e.target.closest('[data-l]'); if (l) return l.dataset.l === 'neu' ? listen() : loopButton(l.dataset.l); const b = e.target.closest('button[data-k]'); if (b && b.dataset.k === 'stimme') { if (mic) stopMic(); else if (!roars.stimme) listen(); else if (!e.detail) tapSticker('stimme'); return; } if (b && !(drums.includes(b.dataset.k) && e.detail)) tapSticker(b.dataset.k); };
 $('goals').onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k, n = L.goal[k] - got[k]; sounds[k](); setTimeout(() => say(n <= 0 ? Toys[k].many + ' geschafft!' : Toys[k].need > maxR() ? Toys[k].many + ' sind noch zu groß. Schluck erst kleine Sachen!' : 'Noch ' + amount(k, n) + '!'), 650); };
 // Aufwecken: drei Sekunden halten, damit es nicht aus Versehen passiert
 let hold = 0; const letGo = () => { clearTimeout(hold); hold = 0; $('wake').classList.remove('on'); };
