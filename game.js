@@ -248,7 +248,7 @@ class Figure {
 const P = [new Figure('Paul', '#8a55cc', '#fff8ea'), new Figure('Levi', '#ff7f27', '#ffe2a8')];
 
 /* ---------- Bildchen für die Ziele ---------- */
-const icons = {};
+const icons = {}, spot = {}; // spot: Bildpunkte auf der Karte für Stellen am Kipper und Bagger
 { const s = new T.Scene(), c = new T.PerspectiveCamera(28, 1, .1, 60); s.add(new T.HemisphereLight(0xffffff, 0xc9a98a, .85)); const l = new T.DirectionalLight(0xffffff, .8); l.position.set(-2, 4, 3); s.add(l);
   gl.setPixelRatio(1); gl.setSize(160, 160, false); gl.setClearColor(0, 0);
   for (const k in Toys) { const d = Toys[k], m = new T.Mesh(geo(d, d.colors[0]), mat); s.add(m); m.geometry.computeBoundingSphere(); const b = m.geometry.boundingSphere, q = b.radius * (k === 'trompete' ? 4.8 : k === 'floete' ? 4.4 : 4.1);
@@ -260,6 +260,9 @@ const icons = {};
     }
     if (k === 'mondauto') extra('voll', true); // mit Astronaut, fürs Album
     if (k === 'trompete') for (const v of ['1', '12', '13']) extra('ventil' + v, v);
+    const px = (x, y, z) => { const v = new T.Vector3(x - d.com[0], y - d.com[1], z - d.com[2]).project(c); return [v.x * 33, -v.y * 33]; };
+    if (k === 'kipper') spot[k] = { haufen: px(-2.55, .3, 0), klappe: px(-1.7, .95, 0), vor: px(1, 0, 0).map((v, i) => v - px(0, 0, 0)[i]) };
+    if (k === 'bagger') spot[k] = { haufen: px(2.75, .25, -.2), klappe: px(2.5, 1.2, -.3), vor: px(1, 0, 0).map((v, i) => v - px(0, 0, 0)[i]) };
     const strip = (key, n, f) => { const e = document.createElement('canvas'), x = e.getContext('2d'); e.width = n * 160; e.height = 160; for (let i = 0; i < n; i++) { f(i); x.drawImage(canvas, i * 160, 0, 160, 160); } icons[key] = e.toDataURL(); };
     if (k === 'bagger') strip('bagger_film', 32, i => { // 24 Bilder rundherum, dann Schaufel auskippen
       if (i > 23) { m.rotation.y = 0; m.position.set(0, 0, 0); const f = (i - 23) / 8; const g = merge(d.look(d.colors[0], f * 1.5, Math.max(0, f * 1.5 - .5)).map(part)); g.translate(-d.com[0], -d.com[1], -d.com[2]); m.geometry = g; return gl.render(s, c); }
@@ -573,19 +576,19 @@ function puff(b, x, y, dx, dy, size, delay, dur, col) {
 }
 // Kipper und Bagger: Film aus Einzelbildern [Bild, ms], Fahrt [px, ms], dazu ein Erdhaufen, der liegen bleibt
 const seq = (a, z, t0, t1) => Array.from({ length: Math.abs(z - a) + 1 }, (_, i, n = Math.abs(z - a)) => [a + Math.sign(z - a) * i, t0 + (t1 - t0) * i / n]);
-const HAUL = {
-  kipper: { n: 20, T: 3300, film: [...seq(0, 14, 250, 1250), ...seq(15, 19, 1350, 1700), [0, 2500]], fahrt: [[0, 0], [10, 250], [10, 1750], [130, 2450], [-130, 2451], [-130, 2550], [0, 3300]], haufen: [-29, 800, 1250, 2300, 2550], erde: [-20, 6, 750] },
-  bagger: { n: 32, T: 3900, film: [...seq(0, 23, 0, 1150), [0, 1200], ...seq(24, 31, 1300, 1750), [0, 3000]], fahrt: [[0, 0], [-8, 1200], [-8, 2050], [-130, 2800], [-130, 3100], [0, 3900]], haufen: [30, 1500, 1850, 2800, 3050], erde: [20, 6, 1450] }
+const HAUL = { // haufen: [wächst ab, fertig, blasst ab, weg]
+  kipper: { n: 20, T: 3300, film: [...seq(0, 14, 250, 1250), ...seq(15, 19, 1350, 1700), [0, 2500]], fahrt: [[0, 0], [15, 250], [15, 1750], [130, 2450], [-130, 2451], [-130, 2600], [0, 3300]], stand: 15, haufen: [800, 1250, 2250, 2500], e0: 750 },
+  bagger: { n: 32, T: 3900, film: [...seq(0, 23, 0, 1150), [0, 1200], ...seq(24, 31, 1300, 1750), [0, 3000]], fahrt: [[0, 0], [-10, 1200], [-10, 2050], [-130, 2800], [-130, 3100], [0, 3900]], stand: -10, haufen: [1500, 1850, 2800, 3050], e0: 1450 }
 };
 function haul(b, k) {
-  const { n, T, film, fahrt, haufen: [hx, h0, h1, h2, h3], erde: [ex, ey, e0] } = HAUL[k]; noise(700, 260, .55, .3, 'lowpass', e0 / 1000); if (calm) return;
+  const { n, T, film, fahrt, stand, haufen: [h0, h1, h2, h3], e0 } = HAUL[k], S = spot[k], slope = S.vor[1] / S.vor[0], hx = S.haufen[0] + stand, hy = S.haufen[1] + stand * slope, ex = S.klappe[0] + stand, ey = S.klappe[1] + stand * slope; noise(700, 260, .55, .3, 'lowpass', e0 / 1000); if (calm) return;
   const pic = b.querySelector('.pic'), img = pic.querySelector('img'); pic.querySelectorAll('.turn,.pile,.puff').forEach(x => x.remove());
-  const p = document.createElement('img'), t = document.createElement('span'); p.className = 'pile'; p.alt = ''; p.src = icons.haufen; p.style.marginLeft = hx - 17 + 'px'; t.className = 'turn'; t.style.backgroundImage = `url(${icons[k + '_film']})`; t.style.backgroundSize = n * 66 + 'px 66px'; pic.append(p, t); img.style.visibility = 'hidden';
+  const p = document.createElement('img'), t = document.createElement('span'); p.className = 'pile'; p.alt = ''; p.src = icons.haufen; p.style.marginLeft = hx - 17 + 'px'; p.style.top = 33 + hy - 18 + 'px'; t.className = 'turn'; t.style.backgroundImage = `url(${icons[k + '_film']})`; t.style.backgroundSize = n * 66 + 'px 66px'; pic.append(...(k === 'kipper' ? [p, t] : [t, p])); img.style.visibility = 'hidden';
   const at = ([i, ms]) => ({ backgroundPosition: -i * 66 + 'px 0', offset: ms / T, easing: 'step-end' }), last = film[film.length - 1][0]; t.animate([...(film[0][1] ? [at([film[0][0], 0])] : []), ...film.map(at), at([last, T])], T);
-  t.animate(fahrt.map(([x, ms]) => ({ transform: `translateX(${x}px)`, offset: ms / T, easing: 'ease-in-out' })), T).onfinish = () => { t.remove(); p.remove(); if (!pic.querySelector('.turn')) img.style.visibility = ''; };
+  t.animate(fahrt.map(([x, ms]) => ({ transform: `translate(${x}px,${(x * slope).toFixed(1)}px)`, offset: ms / T, easing: 'ease-in-out' })), T).onfinish = () => { t.remove(); p.remove(); if (!pic.querySelector('.turn')) img.style.visibility = ''; };
   p.animate([{ transform: 'scale(0)', opacity: 1, offset: 0 }, { transform: 'scale(0)', opacity: 1, offset: h0 / T }, { transform: 'scale(1)', opacity: 1, offset: h1 / T }, { transform: 'scale(1)', opacity: 1, offset: h2 / T }, { transform: 'scale(1)', opacity: 0, offset: h3 / T }, { transform: 'scale(1)', opacity: 0, offset: 1 }], T);
-  for (let i = 0; i < 9; i++) puff(b, ex + (i % 3 - 1) * 4, ey, (hx - ex) * .7 + (i % 3 - 1) * 3, 20, 6 + i % 3 * 2, e0 + i * 50, 330, ['#6b4226', '#7d5232', '#8a5c39'][i % 3]);
-  for (let i = 0; i < 4; i++) puff(b, k === 'kipper' ? -20 + i * 18 : 16 - i * 18, 20, k === 'kipper' ? -9 : 9, -7, 9, (k === 'kipper' ? 1900 : 2200) + i * 110, 700);
+  for (let i = 0; i < 9; i++) puff(b, ex + (i % 3 - 1) * 4, ey, (hx - ex) * .8 + (i % 3 - 1) * 3, hy - ey, 6 + i % 3 * 2, e0 + i * 50, 330, ['#6b4226', '#7d5232', '#8a5c39'][i % 3]);
+  for (let i = 0; i < 4; i++) puff(b, k === 'kipper' ? -20 + i * 18 : 16 - i * 18, (k === 'kipper' ? -20 + i * 18 : 16 - i * 18) * slope + 8, k === 'kipper' ? -9 : 9, -7, 9, (k === 'kipper' ? 1900 : 2200) + i * 110, 700);
 }
 // Karaoke: Mikrofon auf einen Sticker ziehen. Eigene kleine Texte; Weisen: alte Volkslieder (gemeinfrei) oder selbst erfunden.
 // Je Silbe Text:Ton:Länge, Strich am Ende = Wort geht weiter; q = Sekunden je Zählzeit, m = Zählzeiten je Takt
