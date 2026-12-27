@@ -1,5 +1,5 @@
 // Krater-Hopser: kleines Minispiel mit dem Mondauto. Eigene Figuren, Planeten, Strecken und Musik.
-// X liefert die Werkzeuge aus game.js: tone, noise, roar, say, shot, now, get/set (Level merken), calm, ende
+// X liefert die Werkzeuge aus game.js: tone, noise, roar, shot, now, get/set (Level merken), calm, ende
 window.Hopser = function (X) {
   const INK = '#2a2130', L0 = .62, WR = .42, AX = .8, GRAV = 12, CRUISE = 4.4;
   // Strecken: s Stein, c Krater, C breiter Krater, a Alien, u Ufo, g Geysir; Zahl = Ort in Metern
@@ -72,7 +72,6 @@ window.Hopser = function (X) {
   const home = () => leave(-1);
   function leave(go) { if (!G || G.ph === 'heim' || G.ph === 'weg' || G.ph === 'aus') return; ask.hidden = true; bar.classList.add('weg'); pads.classList.add('weg'); for (const k in keys) keys[k] = false; G.go = go; G.from = G.off; G.a0 = G.alpha; phase('heim'); X.noise(140, 360, 1, .25, 'lowpass'); }
   function close() { cancelAnimationFrame(raf); el.getAnimations().forEach(a => a.cancel()); el.hidden = true; G = null; X.ende(); }
-  const LOS = ['Links springen, rechts schießen! Halte Springen gedrückt, dann schwebst du.', 'Jetzt kannst du auch Gas geben und bremsen!', 'Der letzte Planet. Pass auf die Geysire auf!'];
   function next() { leave((G.lv + 1) % 3); }
 
   function hit(up) { if (G.inv > 0) return false; G.inv = 1.6; G.hits++; G.vy = up || 4.2; G.on = 0; G.air = 1; G.vx *= .45; X.noise(300, 90, .3, .5, 'lowpass'); X.tone(260, 120, .25, .16, 'triangle'); const n = Math.min(3, G.got); G.got -= n; q('.gems b').textContent = G.got; for (let i = 0; i < n; i++) G.bits.push({ x: G.x, y: G.y + 1, vx: -2 + i * 2 + G.vx, vy: 5, t: 0, d: .9, r: .17, k: '#7be0ff', g: 9 }); return true; }
@@ -127,8 +126,8 @@ window.Hopser = function (X) {
     if (!G) return; raf = requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; tick(dt); if (G) draw(); }
   function tick(dt) {
     G.pt += dt; const p = G.pt; if (G.ph !== 'aus' && G.ph !== 'titel') music();
-    if (G.ph === 'aus') { if (p > 1.05) { phase('titel'); X.say('Krater-Hopser!'); [0, 4, 7, 12].forEach((n, i) => { const f = 262 * 2 ** (n / 12); X.tone(f, f, .3, .13, 'triangle', .5 + i * .13); }); } return; }
-    if (G.ph === 'titel') { const o = G.off; G.off = lerp(-.45, .5, 1 - (1 - cl(p / 1.1, 0, 1)) ** 3); G.spin += (G.off - o) * W / s / G.zoom / WR; if (p > (G.words ? 2.1 : 2.9)) { G.t1 = p; phase('auf'); X.say(LOS[G.lv]); } }
+    if (G.ph === 'aus') { if (p > 1.05) { phase('titel'); [0, 4, 7, 12].forEach((n, i) => { const f = 262 * 2 ** (n / 12); X.tone(f, f, .3, .13, 'triangle', .5 + i * .13); }); } return; }
+    if (G.ph === 'titel') { const o = G.off; G.off = lerp(-.45, .5, 1 - (1 - cl(p / 1.1, 0, 1)) ** 3); G.spin += (G.off - o) * W / s / G.zoom / WR; if (p > (G.words ? 2.1 : 2.9)) { G.t1 = p; phase('auf'); } }
     if (G.ph === 'auf') { const u = ease(p / FREE); if (!G.z0) { G.z0 = G.zoom; G.o0 = G.off; } G.alpha = 1; G.wash = p / (FREE - .3); G.zoom = lerp(G.z0, 1, u); G.off = lerp(G.o0, .24, u); if (p > FREE) { bar.classList.remove('weg'); pads.classList.remove('weg'); phase('spiel'); } }
     if (G.ph === 'ziel' && p > 2.6) finish(); if (G.ph === 'ziel' && !G.yay && G.x > G.len - .6) { G.yay = 1; [0, 4, 7, 12, 7, 12].forEach((n, i) => { const f = 392 * 2 ** (n / 12); X.tone(f, f, i === 5 ? .5 : .16, .15, 'triangle', i * .14); }); for (let i = 0; i < 3; i++) burst(G.x + 1 + i * 2, G.y + 3 + i % 2, ['#ffc41f', '#e5382f', '#7fd0f7', '#8a55cc', '#fff'], 18, 5); }
     if (G.ph === 'heim') { G.zoom = 1; G.off = lerp(G.from, 1.35, (p / 1.1) ** 2); G.spin += dt * 14; G.alpha = G.a0 * (1 - ease((p - .25) / .8)); if (p > 1.2) { if (G.go < 0) { phase('weg'); fly(false, close); } else { build(G.go); Object.assign(G, { ph: 'titel', alpha: 0, zoom: 1.55, off: -.6, words: ['Planet', String(G.lv + 1)] }); [0, 4, 7].forEach((n, i) => { const f = 330 * 2 ** (n / 12); X.tone(f, f, .25, .12, 'triangle', .3 + i * .13); }); } } return; }
@@ -138,7 +137,7 @@ window.Hopser = function (X) {
   }
   function finish() {
     phase('frage'); const st = G.hits <= 1 ? 3 : G.hits <= 4 ? 2 : 1, end = G.lv === 2; X.set((G.lv + 1) % 3); q('.ask h2').textContent = end ? 'Alle drei Planeten geschafft!' : 'Mondbasis erreicht!'; q('.st').innerHTML = [1, 2, 3].map(i => `<svg viewBox="0 0 40 40" class="${i <= st ? 'on' : ''}" aria-hidden="true"><path d="M20 3l5.2 11 12 1.5-8.9 8.2 2.4 11.9L20 29.7 9.3 35.6l2.4-11.9L2.8 15.5l12-1.5z"/></svg>`).join('');
-    q('.tx').textContent = `${G.got} Kristalle gesammelt.`; q('[data-h=more]').textContent = end ? 'Noch einmal von vorn' : `Weiter zu Planet ${G.lv + 2}`; ask.hidden = false; q('[data-h=more]').focus({ preventScroll: true }); X.say(end ? 'Alle drei Planeten geschafft! Wollt ihr noch einmal spielen?' : 'Geschafft! Wollt ihr noch mehr spielen?');
+    q('.tx').textContent = `${G.got} Kristalle gesammelt.`; q('[data-h=more]').textContent = end ? 'Noch einmal von vorn' : `Weiter zu Planet ${G.lv + 2}`; ask.hidden = false; q('[data-h=more]').focus({ preventScroll: true });
   }
 
   /* ---------- Zeichnen ---------- */

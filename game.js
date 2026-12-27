@@ -43,6 +43,9 @@ function part([t, color, ...a]) {
     const ax = a[6] === undefined ? 1 : a[6]; g = new T.CylinderGeometry(a[0], a[1], a[2], a[7] || 24);
     if (ax === 0) g.rotateZ(-Math.PI / 2); if (ax === 2) g.rotateX(Math.PI / 2); g.translate(a[3], a[4], a[5]);
   }
+  else if (t === 'form') { // flache Platte mit klaren Kanten, Umriss als Kurve durch Punkte (x, z); liegt auf Höhe y
+    const s = new T.Shape(new T.SplineCurve([...a[0], a[0][0]].map(p => new T.Vector2(...p))).getPoints(56)); g = new T.ExtrudeGeometry(s, { depth: a[1], bevelEnabled: false }); g.rotateX(-Math.PI / 2); g.translate(0, a[2], 0);
+  }
   else if (t === 'lathe') g = new T.LatheGeometry(a[0].map(p => new T.Vector2(...p)), 24);
   else if (t === 'ring') { g = new T.TorusGeometry(a[0], a[1], 14, 32); g.rotateX(Math.PI / 2); g.translate(a[2], a[3], a[4]); }
   else if (t === 'tube') { // Schlauch mit wechselnder Dicke: Hals, Schwanz, Arme
@@ -251,7 +254,7 @@ const P = [new Figure('Paul', '#8a55cc', '#fff8ea'), new Figure('Levi', '#ff7f27
 const icons = {}, spot = {}; // spot: Bildpunkte auf der Karte für Stellen am Kipper und Bagger
 { const s = new T.Scene(), c = new T.PerspectiveCamera(28, 1, .1, 60); s.add(new T.HemisphereLight(0xffffff, 0xc9a98a, .85)); const l = new T.DirectionalLight(0xffffff, .8); l.position.set(-2, 4, 3); s.add(l);
   gl.setPixelRatio(1); gl.setSize(160, 160, false); gl.setClearColor(0, 0);
-  for (const k in Toys) { const d = Toys[k], m = new T.Mesh(geo(d, d.colors[0]), mat); s.add(m); m.geometry.computeBoundingSphere(); const b = m.geometry.boundingSphere, q = b.radius * (k === 'trompete' ? 4.8 : k === 'floete' ? 4.4 : 4.1);
+  for (const k in Toys) { const d = Toys[k], m = new T.Mesh(geo(d, d.colors[0]), mat); s.add(m); m.geometry.computeBoundingSphere(); const b = m.geometry.boundingSphere, q = b.radius * (k === 'trompete' ? 4.8 : k === 'floete' ? 4.4 : k === 'gitarre' ? 3.75 : 4.1);
     c.position.set(b.center.x + q * .42, b.center.y + q * .45, b.center.z + q * .8); c.lookAt(b.center); gl.render(s, c); icons[k] = canvas.toDataURL();
     const extra = (key, arg) => { const g = merge(d.look(d.colors[0], arg).map(part)); g.translate(-d.com[0], -d.com[1], -d.com[2]); m.geometry = g; gl.render(s, c); icons[key] = canvas.toDataURL(); };
     if (k === 'astronaut') { // 16 Bilder: er schwebt
@@ -318,10 +321,10 @@ function voice(fs, len, vol, form, at, wob) {
 // Hupe (krissyeliot 125520), Laster (genel 178402 + 128160), Bagger (fastson 243773), Mondauto (141240), Haustür (TeamKill3r 180147): freesound.org, CC0
 // ufo, alien, planet, kegel, fass, rohr, kokos, krebs, seestern: Sirenenpfeife, Flexaton, Gong, Holzblöcke, Bremstrommel, Amboss, Schlitztrommel, Claves, Klangspiel aus der VCSL (CC0)
 // stein: Tasten- und Mausklicks (bsumusictech 62594, j1987 95563): freesound.org, CC0
-// vogel: Krähe (nigelcoop 75162, freesound.org, CC0), tiefer gestimmt; piano: Klavier (VCSL, CC0); apfel ist berechnet; wuerfel: Kenney Casino Audio (CC0); floete (Sopranblockflöte), kuhglocke: VCSL; trompete: VSCO 2 Community Edition (CC0)
+// vogel: Krähe (nigelcoop 75162, freesound.org, CC0), tiefer gestimmt; piano: Klavier (VCSL, CC0); gitarre: Strumstick (VCSL, CC0); apfel ist berechnet; wuerfel: Kenney Casino Audio (CC0); floete (Sopranblockflöte), kuhglocke: VCSL; trompete: VSCO 2 Community Edition (CC0)
 // ente: Mundharmonika-Stimmzunge (VCSL), verbogen; rakete: berechnet + Vorbeiflug (laribum 215447); boot: Welle (vhlam 133863) + Handglocke (VCSL); trommel, hihat, bass, becken, triangel, lok (.mp3): Schnurtrommel, Hi-Hat, Basstrommel, Becken, Triangel und Holz-Lokpfeife aus der Versilian Community Sample Library (CC0)
 // gaehn.mp3 ist selbst berechnet, schnarch.mp3 = Erik Pritzens, 151557 (CC0)
-const beasts = { trex: 'trex.mp3', dino: 'dino.mp3' }, clips = { ...beasts, gaehn: 'gaehn.mp3', schnarch: 'schnarch.mp3', trommel: 'trommel.mp3', hihat: 'hihat.mp3', bass: 'bass.mp3', becken: 'becken.mp3', triangel: 'triangel.mp3', ente: 'ente.mp3', huch: 'huch.mp3', lok: 'lok.mp3', stein: 'stein.mp3', wuerfel: 'wuerfel.mp3', apfel: 'apfel.mp3', triangel_lang: 'triangel_lang.mp3', becken_lang: 'becken_lang.mp3', hihat_lang: 'hihat_lang.mp3', trommel_lang: 'trommel_lang.mp3', vogel: 'vogel.mp3', hihat_zu: 'hihat_zu.mp3', kuhglocke: 'kuhglocke.mp3', floete_c: 'floete_c.mp3', floete_g: 'floete_g.mp3', trompete_c: 'trompete_c.mp3', trompete_g: 'trompete_g.mp3', piano_c: 'piano_c.mp3', piano_g: 'piano_g.mp3', ...Object.fromEntries('auto kipper bagger mondauto rakete ufo alien planet kegel fass rohr kokos krebs seestern boot haus'.split(' ').map(k => [k, k + '.mp3'])) }, roars = {}, raw = {};
+const beasts = { trex: 'trex.mp3', dino: 'dino.mp3' }, clips = { ...beasts, gaehn: 'gaehn.mp3', schnarch: 'schnarch.mp3', trommel: 'trommel.mp3', hihat: 'hihat.mp3', bass: 'bass.mp3', becken: 'becken.mp3', triangel: 'triangel.mp3', ente: 'ente.mp3', huch: 'huch.mp3', lok: 'lok.mp3', stein: 'stein.mp3', wuerfel: 'wuerfel.mp3', apfel: 'apfel.mp3', triangel_lang: 'triangel_lang.mp3', becken_lang: 'becken_lang.mp3', hihat_lang: 'hihat_lang.mp3', trommel_lang: 'trommel_lang.mp3', vogel: 'vogel.mp3', hihat_zu: 'hihat_zu.mp3', kuhglocke: 'kuhglocke.mp3', floete_c: 'floete_c.mp3', floete_g: 'floete_g.mp3', trompete_c: 'trompete_c.mp3', trompete_g: 'trompete_g.mp3', gitarre_c: 'gitarre_c.mp3', gitarre_g: 'gitarre_g.mp3', piano_c: 'piano_c.mp3', piano_g: 'piano_g.mp3', ...Object.fromEntries('auto kipper bagger mondauto rakete ufo alien planet kegel fass rohr kokos krebs seestern boot haus'.split(' ').map(k => [k, k + '.mp3'])) }, roars = {}, raw = {};
 for (const k in clips) raw[k] = fetch(clips[k]).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(() => null);
 function loadRoars() { if (!roars.stimme) loadVoice(); for (const k in clips) if (!(k in roars)) { roars[k] = null; raw[k].then(d => d && ac.decodeAudioData(d, b => { roars[k] = b; }, () => {})); } }
 function roar(k, vol, rate, when, exact) {
@@ -329,7 +332,7 @@ function roar(k, vol, rate, when, exact) {
   const o = ac.createBufferSource(), g = ac.createGain(); o.buffer = roars[k]; const f = (rate || 1) * (exact ? 1 : .96 + Math.random() * .08), t = when || ac.currentTime; o.playbackRate.setValueAtTime(f, t); if (!rate) { o.playbackRate.linearRampToValueAtTime(f * 1.12, t + .3); o.playbackRate.linearRampToValueAtTime(f * .82, t + 1.1); } g.gain.value = vol; o.connect(g).connect(ac.destination); o.start(when || 0); o.vol = g.gain; return o;
 }
 // Flöte und Trompete: sechs Töne C D E F G A aus je zwei Aufnahmen (c, g = deren echte Tonhöhe in Hz)
-const winds = { floete: { c: 660.88, g: 830.69, base: 523.25, vol: .32 }, trompete: { c: 311.06, g: 392.69, base: 261.63, vol: .34 }, piano: { c: 261.63, g: 392, base: 261.63, vol: .5 } }, NOTE = [0, 2, 4, 5, 7, 9], isWind = k => /^(floete|trompete|piano)\d$/.test(k), tileOf = k => k.replace(/\d$/, '');
+const winds = { floete: { c: 660.88, g: 830.69, base: 523.25, vol: .32 }, trompete: { c: 311.06, g: 392.69, base: 261.63, vol: .34 }, piano: { c: 261.63, g: 392, base: 261.63, vol: .5 }, gitarre: { c: 247.8, g: 393.8, base: 261.63, vol: .5 } }, NOTE = [0, 2, 4, 5, 7, 9], isWind = k => /^(floete|trompete|piano|gitarre)\d$/.test(k), tileOf = k => k.replace(/\d$/, '');
 function blow(k, when) { const w = winds[tileOf(k)], n = +k.slice(-1), s = n > 3 ? 'g' : 'c'; return roar(tileOf(k) + '_' + s, w.vol, w.base * 2 ** (NOTE[n] / 12) / w[s], when, true); }
 // Trompete: gedrückte Ventile je Ton, wie beim echten Griff (C und G gehen ohne Ventil)
 const GRIP = ['', '13', '12', '1', '', '12']; let gripEnd = 0;
@@ -343,7 +346,7 @@ function ringOn(id, k) { ringOff(id); const w = isWind(k), d = k === 'trommel', 
 function wirbel(t) { const o = roar('trommel', .7, 1, t); return o && roar('trommel_lang', .7, 1, t + WIRBEL, true); } // erst der Schlag, dann der Wirbel
 const WIRBEL = .45, dance = on => { const b = $('stickers').querySelector('[data-k=trommel]'); if (b) b.classList.toggle('dance', !!on); };
 function ringOff(id) {
-  const x = rings.get(id); if (!x) return; rings.delete(id); if (isWind(x.k) && x.k[0] === 't') valves(x.k, .2); if (x.k === 'trommel') { clearTimeout(x.dance); dance(0); } const n = ac.currentTime, drum = x.k === 'trommel', tap = n - x.t < (drum ? WIRBEL + .05 : .3), hat = x.k === 'hihat', w = isWind(x.k), at = tap && drum ? n : tap ? Math.max(hat || w ? n : 0, x.t + (hat ? .05 : w ? x.k[0] === 'p' ? .55 : .24 : .55)) : n, c = hat ? .035 : w ? x.k[0] === 'p' ? .11 : .045 : drum ? .03 : tap ? .16 : .06; if (hat && !tap) roar('hihat_zu', .35, 1);
+  const x = rings.get(id); if (!x) return; rings.delete(id); if (isWind(x.k) && x.k[0] === 't') valves(x.k, .2); if (x.k === 'trommel') { clearTimeout(x.dance); dance(0); } const n = ac.currentTime, drum = x.k === 'trommel', tap = n - x.t < (drum ? WIRBEL + .05 : .3), hat = x.k === 'hihat', w = isWind(x.k), at = tap && drum ? n : tap ? Math.max(hat || w ? n : 0, x.t + (hat ? .05 : w ? 'pg'.includes(x.k[0]) ? .55 : .24 : .55)) : n, c = hat ? .035 : w ? 'pg'.includes(x.k[0]) ? .11 : .045 : drum ? .03 : tap ? .16 : .06; if (hat && !tap) roar('hihat_zu', .35, 1);
   if (x.h && loop === x.loop) { loop.fresh[x.h] = Math.max(x.next, n); if (!tap && hits().some(h => baseOf(h) === x.h)) putHit(x.h, Math.max(drum ? 2 : 1, Math.min(14, steps(), Math.round((n - x.t) / HALF)))); }
   cut(x.o, x.v, at, c); if (!loop && !$('v-album').hidden && (!w || x.name)) nameLater(tileOf(x.k));
 }
@@ -368,8 +371,9 @@ const sounds = {
   hihat: () => roar('hihat', .5, 1),
   bass: () => roar('bass', .85, 1),
   becken: () => roar('becken', .4, 1),
+  globus: () => { noise(700, 1500, .42, .1, 'bandpass'); for (const t of [0, .05, .11, .18, .27, .38]) noise(2600, 1800, .02, .16, 'bandpass', t); }, // dreht sich und klickert aus
   triangel: () => roar('triangel', .4, 1), kuhglocke: () => roar('kuhglocke', .45, 1),
-  floete: () => tune('floete'), trompete: () => tune('trompete'), piano: () => tune('piano'),
+  floete: () => tune('floete'), trompete: () => tune('trompete'), piano: () => tune('piano'), gitarre: () => tune('gitarre'),
   mikro: () => { [0, .14].forEach(t => noise(500, 200, .06, .5, 'lowpass', t)); tone(1500, 1700, .3, .05, 'sine', .3); },
   rakete: () => roar('rakete', .55, 1),
   haus: () => roar('haus', .55, 1),
@@ -400,14 +404,10 @@ const sounds = {
   ufo: () => roar('ufo', .45, 1),
   planet: () => roar('planet', .55, 1),
   dino: () => roar('dino', .6),
-  trex: () => roar('trex', .65)
+  trex: () => { roar('trex', .5, 1.62); voice([330, 520, 430, 300], .5, .22, 1150, .05, 26); voice([620, 880, 700], .16, .14, 1700, .62); } // Dino-Kind: hell und kurz, zum Schluss ein Kiekser
 };
 const burp = late => voice([115, 135, 88, 60], .42, .9, 380, late || .45, 32);
 // Vorlesen mit der Stimme des Geräts; ohne Stimme bleibt das Spiel trotzdem verständlich
-let lateSay = '', touched = false;
-function say(t) {
-  if (mute || !save.kid) return; if (!touched) { lateSay = t; return; } speak(t, 'de-DE');
-}
 /* ---------- Stimme: eigene Tondateien, damit es überall spricht (Verzeichnis: stimmen.js) ---------- */
 const norm = t => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const Mund = {
@@ -417,6 +417,7 @@ const Mund = {
     const all = (window.Stimmen || {})[l]; if (!all) return null; const w = norm(t).split(' '), out = []; for (let i = 0; i < w.length;) { let j = w.length; while (j > i && !(w.slice(i, j).join(' ') in all)) j--; if (j === i) return null; out.push(w.slice(i, j).join(' ')); i = j; } return out; },
   async clip(l, p) { const id = l + p; if (this.clips[id]) return this.clips[id]; const d = await this.load(l); if (!d) return null; const [a, n] = Stimmen[l][p]; return this.clips[id] = await new Promise(ok => { ac.decodeAudioData(d.slice(a, a + n), ok, () => ok(null)); }); },
   hush() { this.run++; this.end = 0; for (const o of this.live) try { o.stop(0); } catch (e) {} this.live = []; this.tail = Promise.resolve(); if (window.speechSynthesis) speechSynthesis.cancel(); },
+  dauer(l, t) { const p = this.parts(l, t); return p ? p.reduce((s, q) => s + Stimmen[l][q][1] / (Stimmen.rate / 8), 0) : 0; },
   say(l, t, more) {
     if (!more) this.hush(); const ps = this.parts(l, t), run = this.run; if (!ps || !ac) return false;
     this.tail = this.tail.then(async () => {
@@ -425,15 +426,14 @@ const Mund = {
       for (const c of cs) if (c) { const o = ac.createBufferSource(); o.buffer = c; o.connect(ac.destination); o.start(at); this.live.push(o); at += c.duration - .05; } this.end = at; });
     return true; }
 };
-Mund.load('de'); const hush = () => Mund.hush();
-const woke = () => { audio(); if (!touched) { touched = true; if (lateSay) say(lateSay); lateSay = ''; } };
+const hush = () => Mund.hush();
+const woke = audio;
 addEventListener('pointerdown', woke, true); addEventListener('keydown', woke, true);
-const words = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf'];
 
 /* ---------- Spielstand ---------- */
 let save = { open: 1, stars: {}, mute: false, kidOpen: 1, album: {}, fed: 0, nap: false, world: 'zimmer', kid: true, play: 'duel', more: {}, beat: { m: 4, p: { 2: [], 3: [], 4: [] } } }; // beim ersten Öffnen: Kindermodus, eins gegen eins
 let first = true; // noch nie gespielt: zuerst die Auswahl zeigen
-try { const old = localStorage.getItem('schluckloch'); first = !old; save = { ...save, ...JSON.parse(old || '{}') }; const q = save.beat || {}, ok = m => (q.p && Array.isArray(q.p[m]) ? q.p[m] : []).filter(h => /^\d+:(hihat|trommel|bass|becken|triangel|stimme|kuhglocke|(floete|trompete|piano)[0-5])(:\d+)?$/.test(h) && parseInt(h) < m * 4); save.beat = { m: [2, 3, 4].includes(q.m) ? q.m : 4, p: { 2: ok(2), 3: ok(3), 4: ok(4) } }; } catch (e) {}
+try { const old = localStorage.getItem('schluckloch'); first = !old; save = { ...save, ...JSON.parse(old || '{}') }; const q = save.beat || {}, ok = m => (q.p && Array.isArray(q.p[m]) ? q.p[m] : []).filter(h => /^\d+:(hihat|trommel|bass|becken|triangel|stimme|(floete|trompete|piano|gitarre)[0-5])(:\d+)?$/.test(h) && parseInt(h) < m * 4); save.beat = { m: [2, 3, 4].includes(q.m) ? q.m : 4, p: { 2: ok(2), 3: ok(3), 4: ok(4) } }; } catch (e) {}
 mute = !!save.mute; if (!Worlds[save.world]) save.world = 'zimmer';
 // Fortschritt je Welt; das Zimmer liegt aus älteren Spielständen direkt in save
 const prof = w => { w = w || save.world; return w === 'zimmer' ? save : save.more[w] || (save.more[w] = { open: 1, stars: {}, kidOpen: 1 }); };
@@ -463,10 +463,7 @@ function start(i, from) {
   if (duel()) document.querySelectorAll('#goals .score span').forEach((e, j) => { e.textContent = P[j].name; });
   hud(); aim(true);
   $('hint').textContent = duel() ? `Links spielt ${P[0].name}, rechts ${P[1].name}. Wer schluckt mehr?` : two() ? `Links spielt ${P[0].name}, rechts ${P[1].name}` : i ? 'Schluck alles, was oben steht' : 'Ziehen oder Pfeiltasten: Loch bewegen. Kleines zuerst!'; $('hint').classList.toggle('off', begun || !!save.kid && !two()); $('hand').hidden = begun || !save.kid || two();
-  if (!from) say(task());
 }
-const amount = (k, n) => n === 1 ? Toys[k].art + ' ' + (Toys[k].acc || Toys[k].one) : words[n] + ' ' + Toys[k].many;
-const task = () => (two() ? `Links spielt ${P[0].name}, rechts spielt ${P[1].name}. ` : '') + (duel() ? 'Wer schluckt mehr? Los!' : 'Schluck ' + Object.keys(L.goal).filter(k => got[k] < L.goal[k]).map(k => amount(k, L.goal[k] - got[k])).join(' und ') + '!');
 function hud() {
   if (duel()) { P.forEach((p, j) => { $('s' + j).textContent = p.count; }); return; }
   for (const k in L.goal) { const e = $('g-' + k), left = L.goal[k] - got[k], big = left > 0 && Toys[k].need > maxR();
@@ -486,9 +483,9 @@ function swallow(b, h) {
   h.moved = true;
   const f = 520 / Math.pow(b.d.need + .4, .7);
   if (duel()) { hud(); pop('+1', h); return; }
-  if (k in got && got[k] < L.goal[k]) { got[k]++; pop('+1', h); if (!roarer) tone(f, f * 1.9, .13, .12); hud(); say(got[k] < L.goal[k] ? words[got[k]] || '' : words[got[k]] + '! ' + (L.goal[k] > 1 ? 'Alle ' + Toys[k].many : Toys[k].one) + ' geschafft!'); const e = $('g-' + k); e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit'); }
+  if (k in got && got[k] < L.goal[k]) { got[k]++; pop('+1', h); if (!roarer) tone(f, f * 1.9, .13, .12); hud(); const e = $('g-' + k); e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit'); }
   else if (!roarer) tone(f, f * .45, .14, .1);
-  for (const g in L.goal) if (Toys[g].need > before && Toys[g].need <= h.r) { hud(); if (got[g] < L.goal[g]) { pop(Toys[g].many + ' passen jetzt!'); if (!(k in got)) say('Jetzt passen ' + Toys[g].many + '!'); } }
+  for (const g in L.goal) if (Toys[g].need > before && Toys[g].need <= h.r) { hud(); if (got[g] < L.goal[g]) { pop(Toys[g].many + ' passen jetzt!'); } }
   if (state === 'play' && Object.keys(got).every(g => got[g] >= L.goal[g])) win();
 }
 const star = on => `<svg viewBox="0 0 24 24"><path class="${on ? 'on' : ''}" d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4-5.8-3-5.8 3 1.1-6.4L2.600 9.400l6.500-.9z"/></svg>`;
@@ -497,20 +494,20 @@ function win() {
   state = 'won'; P.forEach(p => { p.joy = null; }); if (duel()) return finish(); const s = save.kid || time <= L.t[0] ? 3 : time <= L.t[1] ? 2 : 1;
   if (save.kid) { prof().kidOpen = Math.max(prof().kidOpen, lv + 2); save.fed++; } else { prof().stars[lv] = Math.max(prof().stars[lv] || 0, s); prof().open = Math.max(prof().open, lv + 2); } store();
   [523, 659, 784, 1047].forEach((f, i) => tone(f, f, .3, .16, 'triangle', .25 + i * .11));
-  clearTimeout(wait); wait = setTimeout(() => { if (state === 'won') { show(s); say('Super! Alles geschluckt!'); } }, save.kid ? 1900 : 1100);
+  clearTimeout(wait); wait = setTimeout(() => { if (state === 'won') { show(s); } }, save.kid ? 1900 : 1100);
 }
 // Wettessen vorbei: Anzahl entscheidet
 function finish() {
   if (save.kid) save.fed++; store(); [523, 659, 784, 1047].forEach((f, i) => tone(f, f, .3, .16, 'triangle', i * .11));
   const [a, b] = P.map(p => p.count), w = a > b ? P[0] : b > a ? P[1] : null; clearTimeout(wait);
   wait = setTimeout(() => { if (state !== 'won') return; show(3); $('stars').innerHTML = ''; $('head').textContent = w ? w.name + ' gewinnt!' : 'Unentschieden!'; $('text').textContent = `${P[0].name} ${a}, ${P[1].name} ${b}`; $('go').textContent = 'Nochmal';
-    say(w ? w.name + ' gewinnt! Das habt ihr beide super gemacht!' : 'Unentschieden! Beide sind satt!'); }, 900);
+    }, 900);
 }
 function show(s) {
   view('main');
   const won = state === 'won'; $('card').classList.toggle('pause', !won); $('stars').innerHTML = won ? [1, 2, 3].map(i => star(i <= s)).join('') : '';
   $('head').textContent = won ? 'Alles geschluckt!' : 'Pause';
-  $('text').textContent = save.kid ? (won ? `Level ${lv + 1} geschafft.` : duel() ? 'Wettessen: Wer mehr schluckt, gewinnt.' : 'Kindermodus: ohne Uhr, mit Stimme') : won ? `Level ${lv + 1} in ${clock(time)} geschafft.` + (s < 3 ? ` Drei Sterne gibt es bis ${clock(L.t[0])}.` : '') : duel() ? 'Wettessen: Wer mehr schluckt, gewinnt.' : `Drei Sterne in Level ${lv + 1}: bis ${clock(L.t[0])}`;
+  $('text').textContent = save.kid ? (won ? `Level ${lv + 1} geschafft.` : duel() ? 'Wettessen: Wer mehr schluckt, gewinnt.' : 'Kindermodus: ohne Uhr') : won ? `Level ${lv + 1} in ${clock(time)} geschafft.` + (s < 3 ? ` Drei Sterne gibt es bis ${clock(L.t[0])}.` : '') : duel() ? 'Wettessen: Wer mehr schluckt, gewinnt.' : `Drei Sterne in Level ${lv + 1}: bis ${clock(L.t[0])}`;
   $('new').innerHTML = won ? fresh.map(k => `<img alt="Neuer Sticker: ${Toys[k].one}" src="${icons[k]}">`).join('') : ''; $('new').hidden = !won || !fresh.length;
   $('mode').textContent = save.kid ? 'Modus: Kind' : 'Modus: Groß'; $('team').textContent = 'Spiel: ' + { solo: 'Allein', team: 'Zusammen', duel: 'Wettessen' }[save.play];
   $('worlds').hidden = $('wh').hidden = won && !duel(); $('worlds').innerHTML = Object.keys(Worlds).map(k => `<button data-w="${k}" class="${k === save.world ? 'now' : ''}"><img alt="" src="${icons[Worlds[k].icon]}">${Worlds[k].name}</button>`).join('');
@@ -522,16 +519,15 @@ function show(s) {
 }
 // Sprache der Kacheln: 0 Deutsch, 1 Englisch, 2 Französisch, 3 Spanisch, 4 Italienisch
 let tongue = 0, book = null; const wordOf = k => tongue ? Woerter[k][tongue - 1] : Toys[k].one;
-function speak(t, lang, rate, more) { // more: an das Gesagte anhängen; unbekannte Sätze spricht notfalls der Browser
-  if (mute || Mund.say(lang.slice(0, 2), t, more) || !window.speechSynthesis) return; try { const u = new SpeechSynthesisUtterance(t); u.lang = lang; u.rate = rate || .9; speechSynthesis.speak(u); } catch (e) {}
-}
+// Es sprechen nur der T-Rex (wenn er ausgewählt ist) und der Teddy (wenn er unterwegs ist); more: an das Gesagte anhängen, who: wessen Stimme
+const speak = (t, lang, rate, more, who) => { if (!mute) Mund.say(who || lang.slice(0, 2), t, more); };
 // Der T-Rex: hält die Flaggen hin und spricht jedes angetippte Ding in der gewählten Sprache nach
 let bird = null, repeat = 0; const ASK = 'Hallo! Welche Sprache möchtest du lernen?', birdSay = (t, small) => { if (!bird) return; const p = bird.querySelector('p'); p.lang = Sprachen[tongue].id; p.textContent = t; if (!tongue) p.classList.add('de'); else p.classList.remove('de'); if (small) { const s = document.createElement('small'); s.lang = 'de'; s.textContent = small; p.append(s); } if (!calm) bird.querySelector('.bird').animate([{ transform: 'none' }, { transform: 'translateY(-7px) rotate(-9deg)' }, { transform: 'rotate(7deg)' }, { transform: 'translateY(-5px) rotate(-5deg)' }, { transform: 'none' }], 700); };
 // Hinweis für die Großen, wenn nichts zu hören ist: nennt den Grund, soweit das Spiel ihn kennt
 function birdTip() { const t = bird.querySelector('.tip'); t.innerHTML = mute ? 'Der Ton im Spiel ist aus. <button data-t="an">Ton an</button>' : Mund.bad === 'laden' ? 'Die Stimme lädt nicht. Sag einem Großen: Internet prüfen und das Spiel neu laden.' : Mund.bad === 'stumm' ? 'Der Ton ist noch blockiert. Tippe noch einmal auf eine Flagge.' : 'Du hörst nichts? Sag einem Großen: Medienlautstärke am Handy hochstellen.'; }
 function openBird() {
-  if (bird) return; for (const s of Sprachen.slice(1)) Mund.load(s.id.slice(0, 2)); stopSong(); bird = document.createElement('div'); bird.id = 'lang'; bird.innerHTML = `<div class="top"><img class="bird" alt="" src="${icons.trex}"><p></p><button class="x" aria-label="Zurück zu Deutsch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="flags" role="group" aria-label="Sprache wählen">${Sprachen.slice(1).map((s, i) => `<button data-s="${i + 1}" lang="${s.id}" aria-pressed="false"><svg viewBox="0 0 30 20" aria-hidden="true">${s.flag}</svg>${s.name}</button>`).join('')}</div><div class="tip"></div>`; birdTip();
-  bird.onclick = e => { const b = e.target.closest('button'); if (!b || mic) return; if (b.dataset.t) { $('snd').click(); birdTip(); audio(); if (!tongue) speak(ASK, 'de-DE'); return; } if (!b.dataset.s) return closeBird(true); setTongue(+b.dataset.s); clearTimeout(nameIn); audio(); const s = Sprachen[tongue]; const tip = `Tippe auf ein Bild! Ich sage dir das Wort auf ${s.de}.`; repeat = 2; birdSay(s.hallo, tip); speak(s.hallo, s.id); speak(tip, 'de-DE', .95, true); };
+  if (bird) return; for (const s of ['trex', 'en', 'fr', 'es', 'it']) Mund.load(s); stopSong(); bird = document.createElement('div'); bird.id = 'lang'; bird.innerHTML = `<div class="top"><img class="bird" alt="" src="${icons.trex}"><p></p><button class="x" aria-label="Zurück zu Deutsch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="flags" role="group" aria-label="Sprache wählen">${Sprachen.slice(1).map((s, i) => `<button data-s="${i + 1}" lang="${s.id}" aria-pressed="false"><svg viewBox="0 0 30 20" aria-hidden="true">${s.flag}</svg>${s.name}</button>`).join('')}</div><div class="tip"></div>`; birdTip();
+  bird.onclick = e => { const b = e.target.closest('button'); if (!b || mic) return; if (b.dataset.t) { $('snd').click(); birdTip(); audio(); if (!tongue) speak(ASK, 'de-DE', .95, false, 'trex'); return; } if (!b.dataset.s) return closeBird(true); setTongue(+b.dataset.s); clearTimeout(nameIn); audio(); const s = Sprachen[tongue]; const tip = `Tippe auf ein Bild, dann sage ich dir das Wort auf ${s.de}!`; repeat = 2; birdSay(s.hallo, tip); speak(s.hallo, s.id); speak(tip, 'de-DE', .95, true, 'trex'); };
   document.body.append(bird); $('card').style.paddingBottom = '240px'; birdSay(ASK); if (!calm) bird.animate([{ transform: 'translate(-50%,120%)' }, { transform: 'translate(-50%,0)' }], { duration: 320, easing: 'cubic-bezier(.2,1.2,.4,1)' });
 }
 function closeBird(back) { if (!bird) return; bird.remove(); bird = null; $('card').style.paddingBottom = ''; if (back) { setTongue(0); const b = $('stickers').querySelector('[data-k=trex]'); if (b) b.focus({ preventScroll: true }); } else tongue = 0; }
@@ -539,16 +535,24 @@ function setTongue(n) { // nur die Namen tauschen, alles andere bleibt, wie es i
   tongue = n; $('stickers').lang = Sprachen[n].id; for (const b of $('stickers').querySelectorAll('button[data-k]:not(:disabled)')) { const k = b.dataset.k === 'stimme' ? 'mikro' : b.dataset.k; b.querySelector('.name').textContent = wordOf(k); if (k !== 'mikro') b.querySelector('small').textContent = n ? Toys[k].one : save.album[k] + '×'; }
   if (bird) for (const b of bird.querySelectorAll('[data-s]')) { const on = +b.dataset.s === n; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
 }
-function openBook() { if (!book) book = ABC({ tone, noise, speak, shot: (...a) => { const r = shot(...a); size(); gl.render(scene, cam); return r; }, icons, calm, ende: () => { const b = $('stickers').querySelector('[data-k=buch]'); if (b) b.focus({ preventScroll: true }); } }); stopSong(); clearTimeout(nameIn); audio(); book.open(); }
+// Was jedes Unterspiel vom Hauptspiel bekommt; who = eigene Stimme
+const kiste = (k, who) => ({ tone, noise, hush, icons, calm, speak: (t, l, rate, more) => { const w = who(l); speak(t, l, rate, more, w); if (w !== 'still' && baer && baer.on) baer.talk(Mund.dauer(w, t)); },
+  shot: (...a) => { const r = shot(...a); size(); gl.render(scene, cam); return r; }, ende: () => { const b = $('stickers').querySelector(`[data-k=${k}]`); if (b) b.focus({ preventScroll: true }); } });
+const still = () => { stopSong(); clearTimeout(nameIn); audio(); };
+const vor = k => () => baer && baer.on ? k : 'still'; // Vorleser ist nur der Teddy; ohne ihn bleibt es still
+function openBook(from) { if (!book) book = ABC(kiste('buch', vor('teddy'))); if (baer && baer.on) Mund.load('teddy'); still(); book.open(from); } // ist der Teddy unterwegs, liest er vor
+let baer = null; const PACK = { haus: 'puppe', globus: 'welt' }, welten = {}; // Puppenhaus und Globus: erst beim ersten Antippen bauen
+function openWelt(k) { const F = { haus: window.Puppenhaus, globus: window.Globus }[k]; if (!F) return; if (!welten[k]) welten[k] = F(kiste(k, vor(PACK[k]))); if (baer && baer.on) Mund.load(PACK[k]); still(); welten[k].open(); }
+function baerTap(b) { if (!window.Teddy) return; if (!baer) baer = Teddy(kiste('teddy', () => '')); if (baer.on) baer.stop(); else baer.start(b); }
 const view = v => { penUp(); for (const id of [...rings.keys()]) ringOff(id); if ($('scribble')) $('scribble').remove(); stopSong(); closeBird(); if (v !== 'album') { stopLoop(); stopMic(); } for (const s of ['main', 'album', 'who', 'team', 'nap']) $('v-' + s).hidden = s !== v; $('card').classList.toggle('album', v === 'album'); $('card').classList.remove('pause'); $('veil').scrollTop = 0; };
 function album() {
-  view('album'); const ks = Object.keys(Toys).sort((a, b) => kit.includes(b) - kit.includes(a) || Toys[a].need - Toys[b].need), n = ks.filter(k => save.album[k]).length; ks.splice(0, kit.length, ...kit); ks.splice(ks.indexOf('mondauto'), 1); ks.splice(ks.indexOf('astronaut') + 1, 0, 'mondauto'); const near = ['mikro', ...Object.keys(SONGS), 'trex', 'buch']; near.forEach(k => ks.splice(ks.indexOf(k), 1)); ks.splice(kit.length, 0, ...near); // Mikrofon, Karaoke-Lieder, T-Rex und Buch gleich unter den Instrumenten
+  view('album'); const ks = Object.keys(Toys).sort((a, b) => kit.includes(b) - kit.includes(a) || Toys[a].need - Toys[b].need), n = ks.filter(k => save.album[k]).length; ks.splice(0, kit.length, ...kit); ks.splice(ks.indexOf('mondauto'), 1); ks.splice(ks.indexOf('astronaut') + 1, 0, 'mondauto'); const near = ['mikro', ...Object.keys(SONGS), 'trex', 'buch', 'haus', 'globus', 'teddy'].filter(k => Toys[k]); near.forEach(k => ks.splice(ks.indexOf(k), 1)); ks.splice(kit.length, 0, ...near); // Mikrofon, Karaoke-Lieder, T-Rex und Buch gleich unter den Instrumenten
   $('count').textContent = n === ks.length ? 'Alle Sticker gesammelt!' : `${n} von ${ks.length} Stickern. Schluck Neues, um es zu sammeln.`;
   const tile = k => { const c = save.album[k]; return `<button data-k="${k}" ${c ? '' : 'disabled'}${k === 'astronaut' && save.seat ? ' class="away"' : ''}><span class="pic">${c && k === 'wuerfel' ? DIE : `<img alt="" src="${k === 'mondauto' && save.seat ? icons.voll : icons[k]}"${c && inkCss(k) ? ` style="${inkCss(k)}"` : ''}>`}</span><span class="name">${c ? wordOf(k) : '?'}</span><small>${c ? c + '×' : ''}</small></button>`; };
   $('stickers').innerHTML = `<div id="kit">${kit.map(tile).join('')}${keyRow()}${kit.some(k => save.album[k]) || roars.stimme ? studio : ''}</div>` + ks.slice(kit.length).map(k => k === 'mikro' ? voiceTile() : tile(k)).join(''); pickWind(wind); showLoop();
 }
 function who() { state = 'who'; view('who'); $('veil').hidden = false; }
-function nap() { state = 'nap'; save.nap = true; store(); view('nap'); $('veil').hidden = false; say('Das Loch ist satt und schläft jetzt. Gute Nacht!'); }
+function nap() { state = 'nap'; save.nap = true; store(); view('nap'); $('veil').hidden = false; }
 function pickMode(kid) { save.kid = kid; save.fed = 0; store(); start(isOpen() - 1); }
 const pause = () => { if (state === 'play') { state = 'pause'; P.forEach(p => { p.joy = null; }); keys.clear(); show(); } };
 const resume = () => { stopLoop(); state = 'play'; $('veil').hidden = true; canvas.focus({ preventScroll: true }); };
@@ -575,14 +579,14 @@ addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', ()
 document.addEventListener('visibilitychange', () => { if (document.hidden) { penUp(); for (const id of [...rings.keys()]) ringOff(id); stopLoop(); stopMic(); stopSong(); } if (document.hidden && begun) pause(); });
 $('menu').onclick = () => { audio(); pause(); };
 $('go').onclick = () => { audio(); if (state !== 'won') return resume(); const next = duel() ? lv : lv + 1; if (save.kid && save.fed >= 3) { start(next); $('hand').hidden = true; nap(); } else start(next); };
-function chooseTeam() { for (const b of document.querySelectorAll('#v-team [data-p]')) b.classList.toggle('main', b.dataset.p === save.play); view('team'); say(`Hey ${P[0].name} und ${P[1].name}! Wie wollt ihr spielen?`); }
+function chooseTeam() { for (const b of document.querySelectorAll('#v-team [data-p]')) b.classList.toggle('main', b.dataset.p === save.play); view('team'); }
 $('team').onclick = chooseTeam;
 $('v-team').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.p) { save.play = b.dataset.p; store(); start(Math.min(lv, isOpen() - 1)); } };
 $('worlds').onclick = e => { const b = e.target.closest('button'); if (b) { save.world = b.dataset.w; store(); start(isOpen() - 1); } };
 $('mode').onclick = who; $('kid').onclick = () => pickMode(true); $('big').onclick = () => pickMode(false);
 $('alb').onclick = album; $('back').onclick = () => view('main');
 // Instrumente klingen schon beim Aufsetzen des Fingers, auch schnell und mit zwei Fingern; der Name kommt erst, wenn kurz Ruhe ist
-const drums = ['hihat', 'trommel', 'bass', 'becken', 'triangel', 'kuhglocke'], kit = [...drums, 'floete', 'trompete', 'piano']; let nameIn = 0, wind = 'floete';
+const drums = ['hihat', 'trommel', 'bass', 'becken', 'triangel'], kit = [...drums, 'gitarre', 'floete', 'trompete', 'piano']; let nameIn = 0, wind = 'floete';
 /* ---------- Sticker bewegen sich beim Antippen ---------- */
 // Würfel aus sechs Flächen: 2 liegt in Ruhe oben; UP dreht die gewünschte Zahl nach oben
 const PIPS = [[4], [2, 6], [2, 4, 6], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]], SIDE = ['', 'rotateX(90deg)', 'rotateY(90deg)', 'rotateY(-90deg)', 'rotateX(-90deg)', 'rotateY(180deg)'], UP = [[90, 0], [0, 0], [0, -90], [0, 90], [180, 0], [-90, 0]];
@@ -604,7 +608,7 @@ function bite(b) {
   b.dataset.bites = n + 1; if (!calm) { pic.animate([{ transform: 'none' }, { transform: `translateX(${[-5, 5, 0][n]}px) rotate(${[-9, 9, 0][n]}deg) scale(.92)` }, { transform: 'none' }], 220); crumbs(pic, BITES[n][0]); } return true;
 }
 function crumbs(pic, [x, y]) { for (let i = 0; i < 5; i++) { const c = document.createElement('i'); c.className = 'crumb'; c.style.left = `calc(50% + ${x}px)`; c.style.top = `calc(50% + ${y}px)`; pic.append(c); c.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${(Math.random() - .5) * 46}px,${18 + Math.random() * 26}px)`, opacity: 0 }], 480).onfinish = () => c.remove(); } }
-const MOVE = { rub: [['none', 'translate(-20px,6px) rotate(-12deg)', 'translate(20px,2px) rotate(8deg)', 'translate(-18px,-4px) rotate(-10deg)', 'translate(16px,-8px) rotate(6deg)', 'none'], 620],
+const MOVE = { still: [['none', 'none'], 60], rub: [['none', 'translate(-20px,6px) rotate(-12deg)', 'translate(20px,2px) rotate(8deg)', 'translate(-18px,-4px) rotate(-10deg)', 'translate(16px,-8px) rotate(6deg)', 'none'], 620],
   puff: [['none', 'translateY(2px) scale(1.04,.95)', 'translateY(-2px) scale(.98,1.03)', 'none'], 320],
   fly: [['none', { transform: 'translate(-2px,3px)', offset: .06 }, { transform: 'translate(2px,3px)', offset: .12 }, { transform: 'translate(-2px,2px)', offset: .18 }, { transform: 'translate(1px,0)', offset: .24 }, { transform: 'translateY(-150px)', offset: .62 }, { transform: 'translateY(120px)', offset: .62 }, 'none'], 1900], drive: [['none', 'translateX(-7px)', { transform: 'translateX(125px)', offset: .5 }, { transform: 'translateX(125px)', offset: .75 }, { transform: 'translateX(-125px)', offset: .75 }, 'none'], 1500],
   hover: [['none', 'translate(-9px,-9px) rotate(-10deg)', 'translate(9px,-12px) rotate(10deg)', 'translate(-5px,-5px) rotate(-5deg)', 'none'], 900], hop: [['none', 'scale(1.12,.84)', 'translateY(-20px) scale(.94,1.08)', 'scale(1.12,.86)', 'translateY(-8px)', 'none'], 620],
@@ -613,7 +617,7 @@ const MOVE = { rub: [['none', 'translate(-20px,6px) rotate(-12deg)', 'translate(
   spin: [['none', 'rotate(360deg)'], 800], rock: [['none', 'rotate(-14deg)', 'rotate(12deg)', 'rotate(-8deg)', 'none'], 1100], stomp: [['none', 'translateY(-12px) rotate(-8deg)', 'translateY(2px) scale(1.12)', 'translateY(-7px) rotate(7deg) scale(1.12)', 'none'], 800],
   fall: [['none', 'rotate(24deg)', 'rotate(82deg)', 'rotate(74deg)', 'rotate(82deg)', 'none'], 850], hit: [['none', 'scale(.9) rotate(-4deg)', 'scale(1.06) rotate(3deg)', 'none'], 190]
 };
-const HOW = {}; for (const [m, ks] of Object.entries({ fly: 'rakete', drive: 'auto waggon', rover: 'mondauto', puff: 'lok', hover: 'ufo satellit astronaut', hop: 'ball kokos alien teddy huetchen helm vogel', shake: 'krebs haus eimer spray', rub: 'radierer', haul: 'bagger kipper', spin: 'murmel planet seestern mondstein fass', rock: 'boot', stomp: 'dino trex', fall: 'kegel stift rohr buch', hit: 'hihat trommel bass becken triangel stimme kuhglocke floete trompete piano' })) for (const k of ks.split(' ')) HOW[k] = m;
+const HOW = {}; for (const [m, ks] of Object.entries({ fly: 'rakete', drive: 'auto waggon', rover: 'mondauto', puff: 'lok', hover: 'ufo satellit astronaut', hop: 'ball kokos alien teddy huetchen helm vogel', shake: 'krebs haus eimer spray kuhglocke', rub: 'radierer', haul: 'bagger kipper', spin: 'globus murmel planet seestern mondstein fass', still: 'buch', rock: 'boot', stomp: 'dino trex', fall: 'kegel stift rohr', hit: 'hihat trommel bass becken triangel stimme gitarre floete trompete piano' })) for (const k of ks.split(' ')) HOW[k] = m;
 const FOOD = ['apfel', 'keks', 'donut', 'burger', 'torte'];
 function puff(b, x, y, dx, dy, size, delay, dur, col) {
   const c = document.createElement('i'); c.className = 'puff'; c.style.cssText = `left:calc(50% + ${x}px);top:calc(50% + ${y}px);width:${size}px;height:${size}px;margin:-${size / 2}px${col ? ';background:' + col : ''}`; b.querySelector('.pic').append(c);
@@ -667,7 +671,7 @@ function startSong(k, back) {
   const later = (b, f) => me.timers.push(setTimeout(f, Math.max(0, (t0 + b * S.q - ac.currentTime + (ac.outputLatency || 0)) * 1000)));
   lines.forEach((l, n) => { if (n) later(l[0].at - .35, () => show(n)); l.forEach((o, j) => later(o.at, () => { const e = now.children[j]; if (e) e.className = 'on'; })); });
   if (!calm) for (let b = 0; b < beats; b += S.m === 6 ? 3 : 1) later(b, () => img.animate([{ transform: 'none' }, { transform: 'translateY(-9px) rotate(6deg)' }, { transform: 'none' }], { duration: S.q * (S.m === 6 ? 2600 : 850), easing: 'ease-out' }));
-  later(beats + .5, () => { now.textContent = 'Super gesungen!'; next.textContent = ''; [0, .09, .2, .28, .41, .5, .62, .7, .84].forEach((t, i) => noise(1500 + i % 3 * 400, 1100, .07, .22, 'bandpass', t)); say('Super gesungen!'); }); later(beats + 7 / S.q, () => { stopSong(); glide(y0); });
+  later(beats + .5, () => { now.textContent = 'Super gesungen!'; next.textContent = ''; [0, .09, .2, .28, .41, .5, .62, .7, .84].forEach((t, i) => noise(1500 + i % 3 * 400, 1100, .07, .22, 'bandpass', t)); }); later(beats + 7 / S.q, () => { stopSong(); glide(y0); });
   for (const [b, k] of lit) later(b, () => { const e = $('stickers').querySelector(`[data-k=${tileOf(k)}]`); if (e && !e.disabled) blink(k); });
   const run = () => { while (i < plan.length && t0 + plan[i][0] * S.q < ac.currentTime + .4) { const [b, f] = plan[i++]; f(Math.max(ac.currentTime + .005, t0 + b * S.q), me); } }; run(); me.run = setInterval(run, 60);
 }
@@ -720,7 +724,7 @@ function solo() {
       if (i === 0 && bar % 4 === 0) { hit('becken', .34, 1, at, true); hit('bass', .8, 1, at, true); }
       else if (f() < (i % 3 === 2 ? .22 : .07)) hit('bass', .45 + f() * .3, 1, at, true);
       if (f() < (i % 3 === 1 ? .3 : .16)) hit('trommel', .07 + f() * .08, 1.05, at); else if (i % 3 === 2 && f() < .2) hit('trommel', .4 + f() * .15, 1, at, true);
-      if (bar % 8 === 6 && i === 6) hit('kuhglocke', .22, 1, at, true);
+      if (bar % 8 === 6 && i === 6) hit('triangel', .2, 1, at, true);
     } n++; t += E;
   };
   const run = () => { if (t < ac.currentTime) t = ac.currentTime + .02; while (t < ac.currentTime + .4) step(); }; run(); const timer = setInterval(run, 40);
@@ -735,7 +739,7 @@ function penUp(drop) {
   if (!pen) return; clearTimeout(pen.timer); const p = pen; if (p.out && p.k === 'vogel') { if (p.solo) p.solo.off(); p.b.classList.remove('dance'); drewAt = performance.now(); pen = null; return; }
   if (p.out && DROP[p.k]) { const voc = p.k === 'stimme'; if (voc) $('stickers').querySelectorAll('.cand').forEach(b => b.classList.remove('cand')); // loslassen: er fällt ins Mondauto oder hüpft zurück auf seine Karte
     clearInterval(p.mist); drewAt = performance.now(); pen = null; if (p.car) p.car.classList.remove('held'); const inn = p.car && drop === true, to = (inn ? p.car : p.b).getBoundingClientRect(), dx = to.x + to.width / 2 - p.x, dy = to.y + 36 - p.y - 50; p.img.id = ''; p.img.classList.add('fall'); if (inn && !voc) save.seat = 1;
-    p.img.animate([{ transform: p.img.style.transform }, { transform: `translate(${dx}px,${dy}px) scale(${inn ? .45 : .6})` }], { duration: calm || drop !== true ? 1 : inn ? 420 : 380, easing: inn ? 'ease-in' : 'ease-out', fill: 'forwards' }).onfinish = () => { p.img.remove(); if (pen && pen.k === p.k && pen.out) return; if (voc) { p.b.classList.remove('away'); if (inn && !$('v-album').hidden) startSong(p.car.dataset.k); return; } seat(inn ? 1 : 0); if (inn && !$('v-album').hidden) { tapSticker('mondauto'); clearTimeout(nameIn); say('Halte das Mondauto gedrückt, dann fährt es los!'); } }; return;
+    p.img.animate([{ transform: p.img.style.transform }, { transform: `translate(${dx}px,${dy}px) scale(${inn ? .45 : .6})` }], { duration: calm || drop !== true ? 1 : inn ? 420 : 380, easing: inn ? 'ease-in' : 'ease-out', fill: 'forwards' }).onfinish = () => { p.img.remove(); if (pen && pen.k === p.k && pen.out) return; if (voc) { p.b.classList.remove('away'); if (inn && !$('v-album').hidden) startSong(p.car.dataset.k); return; } seat(inn ? 1 : 0); if (inn && !$('v-album').hidden) { tapSticker('mondauto'); clearTimeout(nameIn); } }; return;
   }
   if (pen.out) { clearInterval(pen.mist); if (pen.air) pen.air.off(); pen.img.remove(); pen.b.querySelector('.pic').style.opacity = ''; pen.b.querySelector('.pic img').style.filter = inkCss(pen.k).slice(7); drewAt = performance.now(); } pen = null; }
 addEventListener('pointermove', e => { if (!pen || e.pointerId !== pen.id) return; if (pen.out) { for (const q of (e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e])) penTo(q.clientX, q.clientY); } else if (Math.hypot(e.clientX - pen.x, e.clientY - pen.y) > 12) { if (DROP[pen.k] && pen.mouse) { penOut(); penTo(e.clientX, e.clientY); } else penUp(); } });
@@ -748,7 +752,7 @@ $('stickers').addEventListener('click', e => { if (performance.now() - drewAt < 
 let hop = null, hopIn = 0, hopAt = null;
 function hopStart(b) {
   hopAt = null; if (!window.Hopser || $('v-album').hidden || mic) return; stopLoop(); stopSong(); clearTimeout(nameIn); hush(); audio();
-  if (!hop) hop = Hopser({ toys: Toys, icon: icons.voll, tone, noise, roar, say, shot, calm, now: () => ac && !mute && ac.state === 'running' ? ac.currentTime : null, get: () => save.hop || 0, set: v => { save.hop = v; store(); }, ende: () => { size(); b.focus({ preventScroll: true }); } });
+  if (!hop) hop = Hopser({ toys: Toys, icon: icons.voll, tone, noise, roar, shot, calm, now: () => ac && !mute && ac.state === 'running' ? ac.currentTime : null, get: () => save.hop || 0, set: v => { save.hop = v; store(); }, ende: () => { size(); b.focus({ preventScroll: true }); } });
   hop.start(b); size(); gl.render(scene, cam);
 }
 const hopOff = () => { clearTimeout(hopIn); hopAt = null; };
@@ -797,7 +801,9 @@ function stir(k) {
   }
   if (k === 'radierer') wipe();
   if (k === 'trex' && !loop) openBird();
-  if (k === 'buch' && !loop && !bird) setTimeout(() => { if (!$('v-album').hidden && !(hop && hop.on)) openBook(); }, calm ? 0 : 450); // Buch aufschlagen: ABC
+  if (k === 'teddy' && !loop) baerTap(b);
+  if ((k === 'haus' || k === 'globus') && !loop && !bird) setTimeout(() => { if (!$('v-album').hidden && !(hop && hop.on)) openWelt(k); }, calm ? 0 : 420);
+  if (k === 'buch' && !loop && !bird) setTimeout(() => { if (!$('v-album').hidden && !(hop && hop.on)) openBook(b.querySelector('.pic')); }, 60); // Buch aufschlagen: ABC
   if (k === 'spray') { const c = tint(INK[ink.spray % INK.length]); for (let i = 0; i < 7; i++) puff(b, 12, -22, 14 + i * 5, (i % 3 - 1) * 12, 10, 380 + i * 55, 600, c); }
   if (k === 'lok') for (let i = 0; i < 4; i++) puff(b, 14, -20, -12 - i * 9, -15 - i * 2, 12, i * 130, 900); // Rauch aus dem Schornstein
   if (k === 'auto' || k === 'mondauto' && save.seat) for (let i = 0; i < 6; i++) puff(b, -30 + i * 14, 20, -9, -7, 9, 230 + i * 65, 900); // Abgaswolken bleiben stehen
@@ -808,13 +814,13 @@ const HUES = ['#e5382f', '#ff8a1f', '#ffd23a', '#2ba860', '#2f8de4', '#8a55cc'],
 const keyRow = () => haveWind().length ? `<div id="keys">${HUES.map((c, i) => `<button data-n="${i}" style="--c:${c}">${'CDEFGA'[i]}</button>`).join('')}</div>` : '';
 function pickWind(w) { const have = haveWind(); wind = have.includes(w) ? w : have[0] || wind; for (const k in winds) { const b = $('stickers').querySelector(`[data-k=${k}]`); if (b) b.classList.toggle('sel', k === wind && have.length > 0); } }
 function toot(n, when, id, name) {
-  const k = wind + n; blink(k); hush(); clearTimeout(nameIn); if (!ringOn(id, k)) return; rings.get(id).name = name; if (loop && loop.rec) attach(k, when, id);
+  const k = wind + n; if (baer && baer.on) baer.react(k, $('stickers').querySelector(`[data-k=${wind}]`)); blink(k); hush(); clearTimeout(nameIn); if (!ringOn(id, k)) return; rings.get(id).name = name; if (loop && loop.rec) attach(k, when, id);
 }
 function attach(k, when, id) { const h = record(k, when ? Math.min(.3, Math.max(0, (performance.now() - when) / 1000)) : 0), x = rings.get(id); if (x && x.k === k) { x.h = h; x.loop = loop; x.next = loop.fresh[h]; loop.fresh[h] = Infinity; } }
 function flash(b) { if (!b) return; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); }
 const blink = k => { if (isWind(k)) { if (k[0] === 't') valves(k, .28); if (tileOf(k) === wind) flash($('stickers').querySelector(`[data-n="${k.slice(-1)}"]`)); k = tileOf(k); } const b = $('stickers').querySelector(`[data-k=${k}]`); if (!b) return; b.classList.remove('tap'); void b.offsetWidth; b.classList.add('tap'); if (HOW[k] === 'hit') stir(k); };
-const nameLater = k => { clearTimeout(nameIn); nameIn = setTimeout(() => { if (!$('v-album').hidden) { if (tongue) { const w = k === 'wuerfel' ? Sprachen[tongue].zahl[rolled - 1] : wordOf(k); birdSay(w, k === 'wuerfel' ? WORDS[rolled - 1] : Toys[k].one); speak(w, Sprachen[tongue].id, .8); if (repeat-- > 0) speak('Sprich mir nach!', 'de-DE', .95, true); } else if (bird) speak(k === 'trex' ? ASK : 'Tippe erst auf eine Flagge!', 'de-DE', .95); else say(k === 'wuerfel' ? WORDS[rolled - 1] : Toys[k].one); } }, k === 'trex' ? 1700 : 1000); }; // erst zu Ende brüllen
-function tapSticker(k, when, id) { blink(k); hush(); if (k === 'stimme') roar(k, .9, 1); else if (id !== undefined && roars[k + '_lang'] && ringOn(id, k)); else if (HOW[k] === 'hit' || stir(k)) sounds[k](); else tone(500, 900, .09, .12); clearTimeout(nameIn); if (loop) { if (loop.rec) attach(k, when, id); return; } if (k !== 'stimme' && !rings.has(id)) nameLater(k); }
+const nameLater = k => { clearTimeout(nameIn); nameIn = setTimeout(() => { if (!$('v-album').hidden) { if (tongue) { const w = k === 'wuerfel' ? Sprachen[tongue].zahl[rolled - 1] : wordOf(k); birdSay(w, k === 'wuerfel' ? WORDS[rolled - 1] : Toys[k].one); speak(w, Sprachen[tongue].id, .8); if (repeat-- > 0) speak('Sprich mir nach!', 'de-DE', .95, true, 'trex'); } else if (bird) speak(k === 'trex' ? ASK : 'Tippe erst auf eine Flagge!', 'de-DE', .95, false, 'trex'); } }, k === 'trex' ? 1700 : 1000); }; // erst zu Ende brüllen
+function tapSticker(k, when, id) { if (baer && baer.on && k !== 'teddy') baer.react(k, $('stickers').querySelector(`[data-k=${k}]`)); blink(k); hush(); if (k === 'stimme') roar(k, .9, 1); else if (id !== undefined && roars[k + '_lang'] && ringOn(id, k)); else if (HOW[k] === 'hit' || stir(k)) sounds[k](); else tone(500, 900, .09, .12); clearTimeout(nameIn); if (loop) { if (loop.rec) attach(k, when, id); return; } if (k !== 'stimme' && !rings.has(id)) nameLater(k); }
 
 /* ---------- Eigene Stimme: sechste Taste, bleibt nur auf diesem Gerät (localStorage) ---------- */
 const VKEY = 'schluckloch-stimme', RATE = 16000; let mic = null, noMic = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
@@ -857,7 +863,7 @@ try { if (window.claude && claude.use) claude.use('permissions').then(async p =>
 
 /* ---------- Tonstudio im Album: zwei Takte im Kreis, neue Schläge kommen dazu ---------- */
 // save.beat: m = Schläge je Takt, p[m] = Schläge als 'Schritt:Instrument' (Schritt = halber Schlag), gehalten mit Länge: 'Schritt:triangel:5'
-const loud = { hihat: .5, trommel: .7, bass: .85, becken: .4, triangel: .4, stimme: .9, kuhglocke: .45 }, HALF = .3; // 100 Schläge je Minute
+const loud = { hihat: .5, trommel: .7, bass: .85, becken: .4, triangel: .4, stimme: .9 }, HALF = .3; // 100 Schläge je Minute
 let loop = null, bin = null;
 const hits = () => save.beat.p[save.beat.m], steps = () => save.beat.m * 4;
 const studio = `<div id="loop"><div id="dots" aria-hidden="true"></div>
@@ -912,8 +918,8 @@ $('stickers').addEventListener('pointerdown', e => {
 addEventListener('pointermove', e => { const x = rings.get(e.pointerId); if (!x || x.slide === undefined) return; const n = noteAt(e.clientX, e.clientY); if (n >= 0 && n !== x.slide) { toot(n, e.timeStamp, e.pointerId); const y = rings.get(e.pointerId); if (y) y.slide = n; } }); // über die Tasten wischen
 $('stickers').addEventListener('pointerdown', e => { const b = e.target.closest('button[data-k]:not(:disabled)'); if (b && (drums.includes(b.dataset.k) || b.dataset.k === 'stimme' && roars.stimme && !mic && loop && loop.rec)) { const w = e.timeStamp; audio(); tapSticker(b.dataset.k, w, e.pointerId); } });
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => ringOff(e.pointerId));
-$('stickers').onclick = e => { const nk = e.target.closest('#keys button'), wk = e.target.closest('button[data-k]'); if (nk || wk && winds[wk.dataset.k]) { if (!e.detail) { audio(); if (!nk) pickWind(wk.dataset.k); toot(nk ? +nk.dataset.n : 0, 0, 'key'); ringOff('key'); } return; } const l = e.target.closest('[data-l]'); if (l) return l.dataset.l === 'neu' ? listen() : loopButton(l.dataset.l); const b = e.target.closest('button[data-k]'); if (b && b.dataset.k === 'stimme') { if (mic) stopMic(); else if (bird) { blink('stimme'); audio(); sounds.mikro(); nameLater('mikro'); } else if (roars.stimme) { if (!e.detail || !(loop && loop.rec)) tapSticker('stimme'); } else if (noMic) { blink('stimme'); audio(); sounds.mikro(); say('Zieh mich auf ein Bild, dann singen wir!'); } else listen(); return; } if (b && !(drums.includes(b.dataset.k) && e.detail)) tapSticker(b.dataset.k); };
-$('goals').onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k, n = L.goal[k] - got[k]; sounds[k](); setTimeout(() => say(n <= 0 ? Toys[k].many + ' geschafft!' : Toys[k].need > maxR() ? Toys[k].many + ' sind noch zu groß. Schluck erst kleine Sachen!' : 'Noch ' + amount(k, n) + '!'), 650); };
+$('stickers').onclick = e => { const nk = e.target.closest('#keys button'), wk = e.target.closest('button[data-k]'); if (nk || wk && winds[wk.dataset.k]) { if (!e.detail) { audio(); if (!nk) pickWind(wk.dataset.k); toot(nk ? +nk.dataset.n : 0, 0, 'key'); ringOff('key'); } return; } const l = e.target.closest('[data-l]'); if (l) return l.dataset.l === 'neu' ? listen() : loopButton(l.dataset.l); const b = e.target.closest('button[data-k]'); if (b && b.dataset.k === 'stimme') { if (mic) stopMic(); else if (bird) { blink('stimme'); audio(); sounds.mikro(); nameLater('mikro'); } else if (roars.stimme) { if (!e.detail || !(loop && loop.rec)) tapSticker('stimme'); } else if (noMic) { blink('stimme'); audio(); sounds.mikro(); } else listen(); return; } if (b && !(drums.includes(b.dataset.k) && e.detail)) tapSticker(b.dataset.k); };
+$('goals').onclick = e => { const b = e.target.closest('button'); if (!b) return; sounds[b.dataset.k](); };
 // Aufwecken: drei Sekunden halten, damit es nicht aus Versehen passiert
 let hold = 0; const letGo = () => { clearTimeout(hold); hold = 0; $('wake').classList.remove('on'); };
 const press = () => { if (hold) return; $('wake').classList.add('on'); hold = setTimeout(() => { letGo(); save.nap = false; save.fed = 0; store(); start(lv); }, 3000); };
