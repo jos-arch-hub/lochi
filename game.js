@@ -35,6 +35,7 @@ function rbox(w, h, d, r) {
   g.translate(0, 0, -(d / 2 - r)); return g;
 }
 function part([t, color, ...a]) {
+  if (t === 'kipp') { const q = part(a[3]); q.g.translate(-a[1], -a[2], 0); q.g.rotateZ(a[0]); q.g.translate(a[1], a[2], 0); return q; } // Teil um einen Punkt gekippt
   const c = lin(color); let g;
   if (t === 'box') { g = rbox(a[0], a[1], a[2], a[6]); g.translate(a[3], a[4], a[5]); }
   else if (t === 'sph') { g = new T.SphereGeometry(a[0], a[0] > .3 ? 24 : 12, a[0] > .3 ? 18 : 9); if (a[4]) g.scale(...a[4]); g.translate(a[1], a[2], a[3]); }
@@ -259,10 +260,16 @@ const icons = {};
     }
     if (k === 'mondauto') extra('voll', true); // mit Astronaut, fürs Album
     if (k === 'trompete') for (const v of ['1', '12', '13']) extra('ventil' + v, v);
-    if (k === 'bagger') { // einmal rundherum: 24 Bilder nebeneinander
-      const strip = document.createElement('canvas'), x = strip.getContext('2d'); strip.width = 24 * 160; strip.height = 160;
-      for (let i = 0; i < 24; i++) { m.rotation.y = i / 24 * Math.PI * 2; m.position.copy(b.center).sub(b.center.clone().applyAxisAngle(new T.Vector3(0, 1, 0), m.rotation.y)); gl.render(s, c); x.drawImage(canvas, i * 160, 0, 160, 160); } icons.turn = strip.toDataURL();
-    } s.remove(m); }
+    const strip = (key, n, f) => { const e = document.createElement('canvas'), x = e.getContext('2d'); e.width = n * 160; e.height = 160; for (let i = 0; i < n; i++) { f(i); x.drawImage(canvas, i * 160, 0, 160, 160); } icons[key] = e.toDataURL(); };
+    if (k === 'bagger') strip('bagger_film', 32, i => { // 24 Bilder rundherum, dann Schaufel auskippen
+      if (i > 23) { m.rotation.y = 0; m.position.set(0, 0, 0); const f = (i - 23) / 8; const g = merge(d.look(d.colors[0], f * 1.5, Math.max(0, f * 1.5 - .5)).map(part)); g.translate(-d.com[0], -d.com[1], -d.com[2]); m.geometry = g; return gl.render(s, c); }
+      m.rotation.y = i / 24 * Math.PI * 2; m.position.copy(b.center).sub(b.center.clone().applyAxisAngle(new T.Vector3(0, 1, 0), m.rotation.y)); gl.render(s, c);
+    });
+    if (k === 'kipper') { // 8 Bilder Mulde hoch, 7 ausschütten, 5 wieder runter
+      strip('kipper_film', 20, i => { const tip = i < 8 ? i / 8 * .8 : i < 15 ? .85 : (19 - i) / 5 * .85, out = i < 8 ? i * .015 : i < 14 ? .1 + (i - 8) * .15 : 1; const g = merge(d.look(d.colors[0], tip, out).map(part)); g.translate(-d.com[0], -d.com[1], -d.com[2]); m.geometry = g; gl.render(s, c); });
+      m.geometry = merge([['sph', '#6b4226', 1.5, 0, 0, 0, [1.25, .75, 1]], ['sph', '#7d5232', .9, -.7, .5, .5, [1, .7, 1]], ['sph', '#8a5c39', .7, .6, .55, .6, [1, .7, 1]], ['sph', '#7d5232', .6, .1, 1, .2, [1, .7, 1]]].map(part)); gl.render(s, c); icons.haufen = canvas.toDataURL();
+    }
+    s.remove(m); }
   $('i-kid').src = icons.teddy; $('i-big').src = icons.rakete; }
 
 /* ---------- Ton ---------- */
@@ -557,16 +564,27 @@ const MOVE = { rub: [['none', 'translate(-20px,6px) rotate(-12deg)', 'translate(
   spin: [['none', 'rotate(360deg)'], 800], rock: [['none', 'rotate(-14deg)', 'rotate(12deg)', 'rotate(-8deg)', 'none'], 1100], stomp: [['none', 'translateY(-12px) rotate(-8deg)', 'translateY(2px) scale(1.12)', 'translateY(-7px) rotate(7deg) scale(1.12)', 'none'], 800],
   fall: [['none', 'rotate(24deg)', 'rotate(82deg)', 'rotate(74deg)', 'rotate(82deg)', 'none'], 850], hit: [['none', 'scale(.9) rotate(-4deg)', 'scale(1.06) rotate(3deg)', 'none'], 190]
 };
-const HOW = {}; for (const [m, ks] of Object.entries({ fly: 'rakete', drive: 'auto kipper mondauto waggon', puff: 'lok', hover: 'ufo satellit astronaut', hop: 'ball kokos alien teddy huetchen helm vogel', shake: 'krebs haus eimer spray', rub: 'radierer', turn: 'bagger', spin: 'murmel planet seestern mondstein fass', rock: 'boot', stomp: 'dino trex', fall: 'kegel stift rohr buch', hit: 'hihat trommel bass becken triangel stimme kuhglocke floete trompete' })) for (const k of ks.split(' ')) HOW[k] = m;
+const HOW = {}; for (const [m, ks] of Object.entries({ fly: 'rakete', drive: 'auto mondauto waggon', puff: 'lok', hover: 'ufo satellit astronaut', hop: 'ball kokos alien teddy huetchen helm vogel', shake: 'krebs haus eimer spray', rub: 'radierer', haul: 'bagger kipper', spin: 'murmel planet seestern mondstein fass', rock: 'boot', stomp: 'dino trex', fall: 'kegel stift rohr buch', hit: 'hihat trommel bass becken triangel stimme kuhglocke floete trompete' })) for (const k of ks.split(' ')) HOW[k] = m;
 const FOOD = ['apfel', 'keks', 'donut', 'burger', 'torte'];
 function puff(b, x, y, dx, dy, size, delay, dur, col) {
   const c = document.createElement('i'); c.className = 'puff'; c.style.cssText = `left:calc(50% + ${x}px);top:calc(50% + ${y}px);width:${size}px;height:${size}px;margin:-${size / 2}px${col ? ';background:' + col : ''}`; b.querySelector('.pic').append(c);
   c.animate([{ transform: 'scale(.3)', opacity: 0 }, { transform: `translate(${dx * .3}px,${dy * .4}px) scale(1)`, opacity: .95, offset: .25 }, { transform: `translate(${dx}px,${dy}px) scale(1.9)`, opacity: 0 }], { duration: dur, delay, fill: 'backwards', easing: 'ease-out' }).onfinish = () => c.remove();
 }
-function turn(b) {
-  if (calm) return; const pic = b.querySelector('.pic'), img = pic.querySelector('img'), old = pic.querySelector('.turn'); if (old) old.remove();
-  const t = document.createElement('span'); t.className = 'turn'; t.style.backgroundImage = `url(${icons.turn})`; pic.append(t); img.style.visibility = 'hidden';
-  t.animate([{ backgroundPosition: '0 0' }, { backgroundPosition: -24 * 66 + 'px 0' }], { duration: 1200, easing: 'steps(24)' }).onfinish = () => { t.remove(); if (!pic.querySelector('.turn')) img.style.visibility = ''; };
+// Kipper und Bagger: Film aus Einzelbildern [Bild, ms], Fahrt [px, ms], dazu ein Erdhaufen, der liegen bleibt
+const seq = (a, z, t0, t1) => Array.from({ length: Math.abs(z - a) + 1 }, (_, i, n = Math.abs(z - a)) => [a + Math.sign(z - a) * i, t0 + (t1 - t0) * i / n]);
+const HAUL = {
+  kipper: { n: 20, T: 3300, film: [...seq(0, 14, 250, 1250), ...seq(15, 19, 1350, 1700), [0, 2500]], fahrt: [[0, 0], [10, 250], [10, 1750], [130, 2450], [-130, 2451], [-130, 2550], [0, 3300]], haufen: [-29, 800, 1250, 2300, 2550], erde: [-20, 6, 750] },
+  bagger: { n: 32, T: 3900, film: [...seq(0, 23, 0, 1150), [0, 1200], ...seq(24, 31, 1300, 1750), [0, 3000]], fahrt: [[0, 0], [-8, 1200], [-8, 2050], [-130, 2800], [-130, 3100], [0, 3900]], haufen: [30, 1500, 1850, 2800, 3050], erde: [20, 6, 1450] }
+};
+function haul(b, k) {
+  const { n, T, film, fahrt, haufen: [hx, h0, h1, h2, h3], erde: [ex, ey, e0] } = HAUL[k]; noise(700, 260, .55, .3, 'lowpass', e0 / 1000); if (calm) return;
+  const pic = b.querySelector('.pic'), img = pic.querySelector('img'); pic.querySelectorAll('.turn,.pile,.puff').forEach(x => x.remove());
+  const p = document.createElement('img'), t = document.createElement('span'); p.className = 'pile'; p.alt = ''; p.src = icons.haufen; p.style.marginLeft = hx - 17 + 'px'; t.className = 'turn'; t.style.backgroundImage = `url(${icons[k + '_film']})`; t.style.backgroundSize = n * 66 + 'px 66px'; pic.append(p, t); img.style.visibility = 'hidden';
+  const at = ([i, ms]) => ({ backgroundPosition: -i * 66 + 'px 0', offset: ms / T, easing: 'step-end' }), last = film[film.length - 1][0]; t.animate([...(film[0][1] ? [at([film[0][0], 0])] : []), ...film.map(at), at([last, T])], T);
+  t.animate(fahrt.map(([x, ms]) => ({ transform: `translateX(${x}px)`, offset: ms / T, easing: 'ease-in-out' })), T).onfinish = () => { t.remove(); p.remove(); if (!pic.querySelector('.turn')) img.style.visibility = ''; };
+  p.animate([{ transform: 'scale(0)', opacity: 1, offset: 0 }, { transform: 'scale(0)', opacity: 1, offset: h0 / T }, { transform: 'scale(1)', opacity: 1, offset: h1 / T }, { transform: 'scale(1)', opacity: 1, offset: h2 / T }, { transform: 'scale(1)', opacity: 0, offset: h3 / T }, { transform: 'scale(1)', opacity: 0, offset: 1 }], T);
+  for (let i = 0; i < 9; i++) puff(b, ex + (i % 3 - 1) * 4, ey, (hx - ex) * .7 + (i % 3 - 1) * 3, 20, 6 + i % 3 * 2, e0 + i * 50, 330, ['#6b4226', '#7d5232', '#8a5c39'][i % 3]);
+  for (let i = 0; i < 4; i++) puff(b, k === 'kipper' ? -20 + i * 18 : 16 - i * 18, 20, k === 'kipper' ? -9 : 9, -7, 9, (k === 'kipper' ? 1900 : 2200) + i * 110, 700);
 }
 // Gag: Buntstift gedrückt halten, dann kommt er aus seiner Karte und malt frei auf dem Album
 let pen = null, drewAt = -1e9, ink = { stift: 0, spray: 0 }; const INK = [0, 215, 115, 35, 285]; // Farbdrehung je Strich, 0 = rot
@@ -672,7 +690,7 @@ function draw(b) {
 // false = nichts abgebissen, es kommt nur Nachschub
 function stir(k) {
   if (k === 'astronaut' && save.seat) seat(0); // Antippen holt ihn wieder heraus
-  const b = $('stickers').querySelector(`[data-k=${k}]`); if (!b) return true; if (k === 'wuerfel') { roll(b); return true; } if (k === 'stift') { draw(b); return true; } if (HOW[k] === 'turn') { turn(b); return true; } if (FOOD.includes(k)) return bite(b);
+  const b = $('stickers').querySelector(`[data-k=${k}]`); if (!b) return true; if (k === 'wuerfel') { roll(b); return true; } if (k === 'stift') { draw(b); return true; } if (HAUL[k]) { haul(b, k); return true; } if (FOOD.includes(k)) return bite(b);
   if (!calm) { const [f, d] = MOVE[HOW[k] || 'squash'], p = b.querySelector('.pic img, .pic svg'); p.getAnimations().forEach(a => a.cancel()); p.animate(f.map(t => t.transform ? t : { transform: t }), { duration: d, easing: 'ease-in-out' }); }
   if (k === 'rakete' && !calm) { // Feuerschweif fliegt mit, Rauch bleibt am Boden
     const pic = b.querySelector('.pic'), [f, d] = MOVE.fly; pic.querySelectorAll('.fire').forEach(x => x.remove()); pic.insertAdjacentHTML('afterbegin', '<span class="fire"><i></i><i></i><i></i></span>'); const fire = pic.firstChild;
@@ -683,7 +701,7 @@ function stir(k) {
   if (k === 'radierer') wipe();
   if (k === 'spray') { const c = tint(INK[ink.spray % INK.length]); for (let i = 0; i < 7; i++) puff(b, 12, -22, 14 + i * 5, (i % 3 - 1) * 12, 10, 380 + i * 55, 600, c); }
   if (k === 'lok') for (let i = 0; i < 4; i++) puff(b, 14, -20, -12 - i * 9, -15 - i * 2, 12, i * 130, 900); // Rauch aus dem Schornstein
-  if (['auto', 'kipper', 'mondauto'].includes(k)) for (let i = 0; i < 6; i++) puff(b, -30 + i * 14, 20, -9, -7, 9, 230 + i * 65, 900); // Abgaswolken bleiben stehen
+  if (['auto', 'mondauto'].includes(k)) for (let i = 0; i < 6; i++) puff(b, -30 + i * 14, 20, -9, -7, 9, 230 + i * 65, 900); // Abgaswolken bleiben stehen
   return true;
 }
 // Tonleiter für Flöte und Trompete: sechs bunte Tasten, passend für „Alle meine Entchen“
