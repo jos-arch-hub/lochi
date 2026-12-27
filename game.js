@@ -262,10 +262,10 @@ const icons = {}, spot = {}; // spot: Bildpunkte auf der Karte für Stellen am K
     if (k === 'trompete') for (const v of ['1', '12', '13']) extra('ventil' + v, v);
     const px = (x, y, z) => { const v = new T.Vector3(x - d.com[0], y - d.com[1], z - d.com[2]).project(c); return [v.x * 33, -v.y * 33]; };
     if (k === 'kipper') spot[k] = { haufen: px(-2.55, .3, 0), klappe: px(-1.7, .95, 0), vor: px(1, 0, 0).map((v, i) => v - px(0, 0, 0)[i]) };
-    if (k === 'bagger') spot[k] = { haufen: px(2.75, .25, -.2), klappe: px(2.5, 1.2, -.3), vor: px(1, 0, 0).map((v, i) => v - px(0, 0, 0)[i]) };
+    if (k === 'bagger') spot[k] = { haufen: px(3.05, .25, -.25), klappe: px(2.75, 1.2, -.3), vor: px(1, 0, 0).map((v, i) => v - px(0, 0, 0)[i]) };
     const strip = (key, n, f) => { const e = document.createElement('canvas'), x = e.getContext('2d'); e.width = n * 160; e.height = 160; for (let i = 0; i < n; i++) { f(i); x.drawImage(canvas, i * 160, 0, 160, 160); } icons[key] = e.toDataURL(); };
     if (k === 'bagger') strip('bagger_film', 32, i => { // 24 Bilder rundherum, dann Schaufel auskippen
-      if (i > 23) { m.rotation.y = 0; m.position.set(0, 0, 0); const f = (i - 23) / 8; const g = merge(d.look(d.colors[0], f * 1.5, Math.max(0, f * 1.5 - .5)).map(part)); g.translate(-d.com[0], -d.com[1], -d.com[2]); m.geometry = g; return gl.render(s, c); }
+      if (i > 23) { m.rotation.y = 0; m.position.set(0, 0, 0); const f = (i - 23) / 8; const g = merge(d.look(d.colors[0], f * 1.75, Math.max(0, f * 1.6 - .6)).map(part)); g.translate(-d.com[0], -d.com[1], -d.com[2]); m.geometry = g; return gl.render(s, c); }
       m.rotation.y = i / 24 * Math.PI * 2; m.position.copy(b.center).sub(b.center.clone().applyAxisAngle(new T.Vector3(0, 1, 0), m.rotation.y)); gl.render(s, c);
     });
     if (k === 'kipper') { // 8 Bilder Mulde hoch, 7 ausschütten, 5 wieder runter
