@@ -406,9 +406,26 @@ const burp = late => voice([115, 135, 88, 60], .42, .9, 380, late || .45, 32);
 // Vorlesen mit der Stimme des Geräts; ohne Stimme bleibt das Spiel trotzdem verständlich
 let lateSay = '', touched = false;
 function say(t) {
-  if (mute || !save.kid || !window.speechSynthesis) return; if (!touched) { lateSay = t; return; }
-  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'de-DE'; u.rate = .95; u.pitch = 1.15; const v = speechSynthesis.getVoices().find(v => /^de/i.test(v.lang)); if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) {}
+  if (mute || !save.kid) return; if (!touched) { lateSay = t; return; } speak(t, 'de-DE');
 }
+/* ---------- Stimme: eigene Tondateien, damit es überall spricht (Verzeichnis: stimmen.js) ---------- */
+const norm = t => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const Mund = {
+  run: 0, live: [], end: 0, tail: Promise.resolve(), files: {}, clips: {}, bad: '',
+  load(l) { return this.files[l] || (this.files[l] = fetch(`stimme_${l}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(() => { this.files[l] = null; return null; })); },
+  parts(l, t) { // Satz aus den längsten bekannten Stücken zusammensetzen
+    const all = (window.Stimmen || {})[l]; if (!all) return null; const w = norm(t).split(' '), out = []; for (let i = 0; i < w.length;) { let j = w.length; while (j > i && !(w.slice(i, j).join(' ') in all)) j--; if (j === i) return null; out.push(w.slice(i, j).join(' ')); i = j; } return out; },
+  async clip(l, p) { const id = l + p; if (this.clips[id]) return this.clips[id]; const d = await this.load(l); if (!d) return null; const [a, n] = Stimmen[l][p]; return this.clips[id] = await new Promise(ok => { ac.decodeAudioData(d.slice(a, a + n), ok, () => ok(null)); }); },
+  hush() { this.run++; this.end = 0; for (const o of this.live) try { o.stop(0); } catch (e) {} this.live = []; this.tail = Promise.resolve(); if (window.speechSynthesis) speechSynthesis.cancel(); },
+  say(l, t, more) {
+    if (!more) this.hush(); const ps = this.parts(l, t), run = this.run; if (!ps || !ac) return false;
+    this.tail = this.tail.then(async () => {
+      if (ac.state !== 'running') await Promise.race([ac.resume(), new Promise(r => setTimeout(r, 1500))]).catch(() => {}); const cs = await Promise.all(ps.map(p => this.clip(l, p))); if (run !== this.run || mute) return;
+      this.bad = cs.some(c => !c) ? 'laden' : ac.state !== 'running' ? 'stumm' : ''; if (bird) birdTip(); let at = Math.max(ac.currentTime + .02, this.end + .22);
+      for (const c of cs) if (c) { const o = ac.createBufferSource(); o.buffer = c; o.connect(ac.destination); o.start(at); this.live.push(o); at += c.duration - .05; } this.end = at; });
+    return true; }
+};
+Mund.load('de'); const hush = () => Mund.hush();
 const woke = () => { audio(); if (!touched) { touched = true; if (lateSay) say(lateSay); lateSay = ''; } };
 addEventListener('pointerdown', woke, true); addEventListener('keydown', woke, true);
 const words = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf'];
@@ -505,13 +522,17 @@ function show(s) {
 }
 // Sprache der Kacheln: 0 Deutsch, 1 Englisch, 2 Französisch, 3 Spanisch, 4 Italienisch
 let tongue = 0, book = null; const wordOf = k => tongue ? Woerter[k][tongue - 1] : Toys[k].one;
-function speak(t, lang, rate, more) { if (mute || !window.speechSynthesis) return; try { if (!more) speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t), two = lang.slice(0, 2), vs = speechSynthesis.getVoices().filter(v => v.lang.slice(0, 2).toLowerCase() === two); u.lang = lang; u.rate = rate || .85; u.pitch = 1.1; const v = vs.find(v => v.lang.replace('_', '-') === lang) || vs[0]; if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) {} }
+function speak(t, lang, rate, more) { // more: an das Gesagte anhängen; unbekannte Sätze spricht notfalls der Browser
+  if (mute || Mund.say(lang.slice(0, 2), t, more) || !window.speechSynthesis) return; try { const u = new SpeechSynthesisUtterance(t); u.lang = lang; u.rate = rate || .9; speechSynthesis.speak(u); } catch (e) {}
+}
 // Der T-Rex: hält die Flaggen hin und spricht jedes angetippte Ding in der gewählten Sprache nach
 let bird = null, repeat = 0; const ASK = 'Hallo! Welche Sprache möchtest du lernen?', birdSay = (t, small) => { if (!bird) return; const p = bird.querySelector('p'); p.lang = Sprachen[tongue].id; p.textContent = t; if (!tongue) p.classList.add('de'); else p.classList.remove('de'); if (small) { const s = document.createElement('small'); s.lang = 'de'; s.textContent = small; p.append(s); } if (!calm) bird.querySelector('.bird').animate([{ transform: 'none' }, { transform: 'translateY(-7px) rotate(-9deg)' }, { transform: 'rotate(7deg)' }, { transform: 'translateY(-5px) rotate(-5deg)' }, { transform: 'none' }], 700); };
+// Hinweis für die Großen, wenn nichts zu hören ist: nennt den Grund, soweit das Spiel ihn kennt
+function birdTip() { const t = bird.querySelector('.tip'); t.innerHTML = mute ? 'Der Ton im Spiel ist aus. <button data-t="an">Ton an</button>' : Mund.bad === 'laden' ? 'Die Stimme lädt nicht. Sag einem Großen: Internet prüfen und das Spiel neu laden.' : Mund.bad === 'stumm' ? 'Der Ton ist noch blockiert. Tippe noch einmal auf eine Flagge.' : 'Du hörst nichts? Sag einem Großen: Medienlautstärke am Handy hochstellen.'; }
 function openBird() {
-  if (bird) return; stopSong(); bird = document.createElement('div'); bird.id = 'lang'; bird.innerHTML = `<div class="top"><img class="bird" alt="" src="${icons.trex}"><p></p><button class="x" aria-label="Zurück zu Deutsch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="flags" role="group" aria-label="Sprache wählen">${Sprachen.slice(1).map((s, i) => `<button data-s="${i + 1}" lang="${s.id}" aria-pressed="false"><svg viewBox="0 0 30 20" aria-hidden="true">${s.flag}</svg>${s.name}</button>`).join('')}</div>`;
-  bird.onclick = e => { const b = e.target.closest('button'); if (!b || mic) return; if (!b.dataset.s) return closeBird(true); setTongue(+b.dataset.s); clearTimeout(nameIn); audio(); const s = Sprachen[tongue]; const tip = `Tippe auf ein Bild! Ich sage dir das Wort auf ${s.de}.`; repeat = 2; birdSay(s.hallo, tip); speak(s.hallo, s.id); speak(tip, 'de-DE', .95, true); };
-  document.body.append(bird); $('card').style.paddingBottom = '210px'; birdSay(ASK); if (!calm) bird.animate([{ transform: 'translate(-50%,120%)' }, { transform: 'translate(-50%,0)' }], { duration: 320, easing: 'cubic-bezier(.2,1.2,.4,1)' });
+  if (bird) return; for (const s of Sprachen.slice(1)) Mund.load(s.id.slice(0, 2)); stopSong(); bird = document.createElement('div'); bird.id = 'lang'; bird.innerHTML = `<div class="top"><img class="bird" alt="" src="${icons.trex}"><p></p><button class="x" aria-label="Zurück zu Deutsch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="flags" role="group" aria-label="Sprache wählen">${Sprachen.slice(1).map((s, i) => `<button data-s="${i + 1}" lang="${s.id}" aria-pressed="false"><svg viewBox="0 0 30 20" aria-hidden="true">${s.flag}</svg>${s.name}</button>`).join('')}</div><div class="tip"></div>`; birdTip();
+  bird.onclick = e => { const b = e.target.closest('button'); if (!b || mic) return; if (b.dataset.t) { $('snd').click(); birdTip(); audio(); if (!tongue) speak(ASK, 'de-DE'); return; } if (!b.dataset.s) return closeBird(true); setTongue(+b.dataset.s); clearTimeout(nameIn); audio(); const s = Sprachen[tongue]; const tip = `Tippe auf ein Bild! Ich sage dir das Wort auf ${s.de}.`; repeat = 2; birdSay(s.hallo, tip); speak(s.hallo, s.id); speak(tip, 'de-DE', .95, true); };
+  document.body.append(bird); $('card').style.paddingBottom = '240px'; birdSay(ASK); if (!calm) bird.animate([{ transform: 'translate(-50%,120%)' }, { transform: 'translate(-50%,0)' }], { duration: 320, easing: 'cubic-bezier(.2,1.2,.4,1)' });
 }
 function closeBird(back) { if (!bird) return; bird.remove(); bird = null; $('card').style.paddingBottom = ''; if (back) { setTongue(0); const b = $('stickers').querySelector('[data-k=trex]'); if (b) b.focus({ preventScroll: true }); } else tongue = 0; }
 function setTongue(n) { // nur die Namen tauschen, alles andere bleibt, wie es ist
@@ -630,7 +651,7 @@ const SEMI = { G: -5, A: -3, H: -1, c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, h: 11, C
 function key(n, at, len, vol) { const g = n > 3, o = roar(g ? 'piano_g' : 'piano_c', vol, 2 ** ((g ? n - 7 : n) / 12), at, true); if (o) { cut(o, vol, at + len, .09); song.live.push(o); } }
 function stopSong() { if (!song) return; const me = song; song = null; me.timers.forEach(clearTimeout); clearInterval(me.run); for (const o of me.live) try { o.stop(0); } catch (e) {} me.box.remove(); $('card').style.paddingBottom = ''; }
 function startSong(k, back) {
-  closeBird(true); stopSong(); stopLoop(); audio(); clearTimeout(nameIn); if (window.speechSynthesis) speechSynthesis.cancel(); if (!ac) return;
+  closeBird(true); stopSong(); stopLoop(); audio(); clearTimeout(nameIn); hush(); if (!ac) return;
   const S = SONGS[k], box = document.createElement('div'); box.id = 'sing'; box.innerHTML = `<img alt="" src="${icons[k]}"><p><b></b><span></span></p><button aria-label="Noch einmal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.5-5.4M5 4v4h4"/></svg></button><button aria-label="Karaoke beenden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`; document.body.append(box); $('card').style.paddingBottom = '170px';
   const [again, end] = box.querySelectorAll('button'), now = box.querySelector('b'), next = box.querySelector('p span'), img = box.querySelector('img'); again.onclick = () => startSong(k, y0); end.onclick = () => { stopSong(); glide(y0); };
   // Noten in Zählzeiten auslegen
@@ -726,7 +747,7 @@ $('stickers').addEventListener('click', e => { if (performance.now() - drewAt < 
 // Mondauto mit Astronaut gedrückt halten: das Minispiel Krater-Hopser (hopser.js)
 let hop = null, hopIn = 0, hopAt = null;
 function hopStart(b) {
-  hopAt = null; if (!window.Hopser || $('v-album').hidden || mic) return; stopLoop(); stopSong(); clearTimeout(nameIn); if (window.speechSynthesis) speechSynthesis.cancel(); audio();
+  hopAt = null; if (!window.Hopser || $('v-album').hidden || mic) return; stopLoop(); stopSong(); clearTimeout(nameIn); hush(); audio();
   if (!hop) hop = Hopser({ toys: Toys, icon: icons.voll, tone, noise, roar, say, shot, calm, now: () => ac && !mute && ac.state === 'running' ? ac.currentTime : null, get: () => save.hop || 0, set: v => { save.hop = v; store(); }, ende: () => { size(); b.focus({ preventScroll: true }); } });
   hop.start(b); size(); gl.render(scene, cam);
 }
@@ -787,13 +808,13 @@ const HUES = ['#e5382f', '#ff8a1f', '#ffd23a', '#2ba860', '#2f8de4', '#8a55cc'],
 const keyRow = () => haveWind().length ? `<div id="keys">${HUES.map((c, i) => `<button data-n="${i}" style="--c:${c}">${'CDEFGA'[i]}</button>`).join('')}</div>` : '';
 function pickWind(w) { const have = haveWind(); wind = have.includes(w) ? w : have[0] || wind; for (const k in winds) { const b = $('stickers').querySelector(`[data-k=${k}]`); if (b) b.classList.toggle('sel', k === wind && have.length > 0); } }
 function toot(n, when, id, name) {
-  const k = wind + n; blink(k); if (window.speechSynthesis) speechSynthesis.cancel(); clearTimeout(nameIn); if (!ringOn(id, k)) return; rings.get(id).name = name; if (loop && loop.rec) attach(k, when, id);
+  const k = wind + n; blink(k); hush(); clearTimeout(nameIn); if (!ringOn(id, k)) return; rings.get(id).name = name; if (loop && loop.rec) attach(k, when, id);
 }
 function attach(k, when, id) { const h = record(k, when ? Math.min(.3, Math.max(0, (performance.now() - when) / 1000)) : 0), x = rings.get(id); if (x && x.k === k) { x.h = h; x.loop = loop; x.next = loop.fresh[h]; loop.fresh[h] = Infinity; } }
 function flash(b) { if (!b) return; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); }
 const blink = k => { if (isWind(k)) { if (k[0] === 't') valves(k, .28); if (tileOf(k) === wind) flash($('stickers').querySelector(`[data-n="${k.slice(-1)}"]`)); k = tileOf(k); } const b = $('stickers').querySelector(`[data-k=${k}]`); if (!b) return; b.classList.remove('tap'); void b.offsetWidth; b.classList.add('tap'); if (HOW[k] === 'hit') stir(k); };
 const nameLater = k => { clearTimeout(nameIn); nameIn = setTimeout(() => { if (!$('v-album').hidden) { if (tongue) { const w = k === 'wuerfel' ? Sprachen[tongue].zahl[rolled - 1] : wordOf(k); birdSay(w, k === 'wuerfel' ? WORDS[rolled - 1] : Toys[k].one); speak(w, Sprachen[tongue].id, .8); if (repeat-- > 0) speak('Sprich mir nach!', 'de-DE', .95, true); } else if (bird) speak(k === 'trex' ? ASK : 'Tippe erst auf eine Flagge!', 'de-DE', .95); else say(k === 'wuerfel' ? WORDS[rolled - 1] : Toys[k].one); } }, k === 'trex' ? 1700 : 1000); }; // erst zu Ende brüllen
-function tapSticker(k, when, id) { blink(k); if (window.speechSynthesis) speechSynthesis.cancel(); if (k === 'stimme') roar(k, .9, 1); else if (id !== undefined && roars[k + '_lang'] && ringOn(id, k)); else if (HOW[k] === 'hit' || stir(k)) sounds[k](); else tone(500, 900, .09, .12); clearTimeout(nameIn); if (loop) { if (loop.rec) attach(k, when, id); return; } if (k !== 'stimme' && !rings.has(id)) nameLater(k); }
+function tapSticker(k, when, id) { blink(k); hush(); if (k === 'stimme') roar(k, .9, 1); else if (id !== undefined && roars[k + '_lang'] && ringOn(id, k)); else if (HOW[k] === 'hit' || stir(k)) sounds[k](); else tone(500, 900, .09, .12); clearTimeout(nameIn); if (loop) { if (loop.rec) attach(k, when, id); return; } if (k !== 'stimme' && !rings.has(id)) nameLater(k); }
 
 /* ---------- Eigene Stimme: sechste Taste, bleibt nur auf diesem Gerät (localStorage) ---------- */
 const VKEY = 'schluckloch-stimme', RATE = 16000; let mic = null, noMic = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
@@ -805,7 +826,7 @@ function micText(name, small, live) { const b = $('stickers').querySelector('[da
 function redrawVoice() { const v = $('stickers').querySelector('.voice'); if (v) v.outerHTML = voiceTile(); if (roars.stimme && !$('loop') && $('kit')) $('kit').insertAdjacentHTML('beforeend', studio); showLoop(); }
 function stopMic() { if (!mic) return; const m = mic; mic = null; clearTimeout(m.timer); if (m.stream) m.stream.getTracks().forEach(t => t.stop()); if (m.node) { m.node.onaudioprocess = null; m.node.disconnect(); m.src.disconnect(); } redrawVoice(); }
 async function listen() {
-  if (mic || noMic) return; stopSong(); stopLoop(); audio(); clearTimeout(nameIn); if (window.speechSynthesis) speechSynthesis.cancel(); if (!ac) return;
+  if (mic || noMic) return; stopSong(); stopLoop(); audio(); clearTimeout(nameIn); hush(); if (!ac) return;
   const m = mic = {}; micText('Moment …', 'Mikrofon');
   try { m.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true } }); }
   catch (e) { if (mic === m) { mic = null; noMic = true; redrawVoice(); $('count').textContent = 'Das Mikrofon geht hier gerade nicht. Im Browser klappt es, wenn ein Großer es erlaubt.'; } return; }
@@ -899,7 +920,7 @@ const press = () => { if (hold) return; $('wake').classList.add('on'); hold = se
 $('wake').onpointerdown = press; for (const t of ['pointerup', 'pointerleave', 'pointercancel', 'blur']) $('wake').addEventListener(t, letGo);
 $('wake').oncontextmenu = e => e.preventDefault(); $('wake').onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); press(); } }; $('wake').onkeyup = letGo;
 $('again').onclick = () => start(lv);
-$('snd').onclick = () => { mute = save.mute = !mute; store(); if (mute && window.speechSynthesis) speechSynthesis.cancel(); $('snd').textContent = mute ? 'Ton an' : 'Ton aus'; };
+$('snd').onclick = () => { mute = save.mute = !mute; store(); if (mute) hush(); $('snd').textContent = mute ? 'Ton an' : 'Ton aus'; };
 $('levels').onclick = e => { const b = e.target.closest('button'); if (b) start(+b.dataset.l); };
 
 /* ---------- Ablauf ---------- */
