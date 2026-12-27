@@ -396,7 +396,7 @@ const sounds = {
   rohr: () => roar('rohr', .45, 1),
   kipper: () => roar('kipper', .5, 1),
   bagger: () => roar('bagger', .5, 1),
-  mondstein: () => { tone(1300, 1700, .18, .1); tone(1950, 2500, .16, .06, 'sine', .08); },
+  mondstein: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, f * 1.03, .5, .09, 'sine', i * .11)); tone(1950, 2500, .3, .04, 'sine', .4); },
   alien: () => roar('alien', .35, 1),
   astronaut: () => { noise(2200, 1800, .4, .15, 'bandpass', 0, 3); tone(1200, 1200, .12, .1, 'sine', .4); },
   satellit: () => [0, .14, .28].forEach((t, i) => tone(i === 1 ? 1400 : 1050, i === 1 ? 1400 : 1050, .09, .1, 'square', t)),
@@ -789,6 +789,14 @@ function draw(b) {
   img.animate([...keys, { offset: 1, transform: rest }], { duration: T / .9 });
 }
 // false = nichts abgebissen, es kommt nur Nachschub
+function schweben(b) { // Mondstein: leuchtet, und alles auf den Kacheln schwebt kurz wie auf dem Mond
+  const D = 3600, soft = 'cubic-bezier(.35,0,.4,1)'; b.getAnimations().filter(a => a.id === 'mond').forEach(a => a.cancel());
+  b.animate([{ background: '#fff', boxShadow: '0 2px 0 #0002' }, { background: '#e9dcff', boxShadow: '0 0 0 4px #c9a9ff, 0 0 34px 14px #b58cffb0', offset: .12 }, { background: '#e2d1ff', boxShadow: '0 0 0 4px #c9a9ff, 0 0 26px 8px #b58cff90', offset: .8 }, { background: '#fff', boxShadow: '0 2px 0 #0002' }], { duration: D, id: 'mond' }); if (calm) return;
+  $('stickers').classList.add('mond'); clearTimeout(schweben.t); schweben.t = setTimeout(() => $('stickers').classList.remove('mond'), D + 100);
+  const o = b.getBoundingClientRect(); for (const t of $('stickers').querySelectorAll('button[data-k]')) { const r = t.getBoundingClientRect(); if (r.bottom < -40 || r.top > innerHeight + 40) continue;
+    const p = t.querySelector('.pic'); if (!p) continue; p.getAnimations().filter(a => a.id === 'mond').forEach(a => a.cancel()); const h = 13 + Math.random() * 11, x = (Math.random() - .5) * 12, w = (Math.random() < .5 ? -1 : 1) * (7 + Math.random() * 13);
+    p.animate([{ translate: '0 0', rotate: '0deg' }, { translate: `${x * .5}px ${-h}px`, rotate: `${w * .6}deg`, offset: .3 }, { translate: `${x}px ${-h * .65}px`, rotate: `${w}deg`, offset: .52 }, { translate: `${x * .6}px ${-h}px`, rotate: `${w * .4}deg`, offset: .72 }, { translate: '0 0', rotate: '0deg', offset: .95 }, { translate: '0 -2px', offset: .975 }, { translate: '0 0', rotate: '0deg' }].map(f => ({ ...f, easing: soft })), { duration: D - 500, delay: Math.min(500, Math.hypot(r.x - o.x, r.y - o.y) * .9), id: 'mond' }); }
+}
 function stir(k) {
   if (k === 'astronaut' && save.seat) seat(0); // Antippen holt ihn wieder heraus
   const b = $('stickers').querySelector(`[data-k=${k}]`); if (!b) return true; if (k === 'wuerfel') { roll(b); return true; } if (k === 'stift') { draw(b); return true; } if (HAUL[k]) { haul(b, k); return true; } if (FOOD.includes(k)) return bite(b);
@@ -799,6 +807,7 @@ function stir(k) {
     fire.animate([{ opacity: 0 }, { opacity: 1, offset: .05 }, { opacity: 1, offset: .9 }, { opacity: 0 }], d); for (const [i, x] of [...fire.children].entries()) x.animate([{ transform: 'scale(.7,.25)' }, { transform: 'scale(1,.4)', offset: .22 }, { transform: 'scale(1,1)', offset: .4 }, { transform: 'scale(1,1)', offset: .75 }, { transform: 'scale(.6,.2)' }], { duration: d }), x.animate([{ scale: '1 1' }, { scale: '.82 .88' }, { scale: '1.1 1.04' }], { duration: 90 + i * 25, iterations: Infinity, direction: 'alternate' });
     for (let i = 0; i < 8; i++) puff(b, i % 2 ? 6 : -4, 28, (i % 2 ? 1 : -1) * (16 + i * 3), -3, 11, 60 + i * 60, 1000);
   }
+  if (k === 'mondstein') schweben(b);
   if (k === 'radierer') wipe();
   if (k === 'trex' && !loop) openBird();
   if (k === 'teddy' && !loop) baerTap(b);

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Paul und Levi: Das Schluckloch</title>
-<meta name="claude:search" content="Ein 3D-Geschicklichkeitsspiel für einen oder zwei Spieler im Kinderzimmer, am Strand, auf der Baustelle und im Weltraum, ähnlich wie Hole.io. Man steuert ein Loch, das Dinge mit Schwerkraft schluckt und wächst. Jedes Level verlangt bestimmte Gegenstände, etwa Murmeln, Dinos, Krebse, Bagger oder Ufos. Zu zweit zusammen oder als Wettessen. Mit Kindermodus ohne Uhr und mit Stimme, Sammelalbum, fahrenden Zügen und flüchtenden Dinos. Bunt, deutsch, für Handy, Tablet und Computer.">
+<meta name="claude:search" content="Ein 3D-Geschicklichkeitsspiel für einen oder zwei Spieler im Kinderzimmer, am Strand, auf der Baustelle und im Weltraum, ähnlich wie Hole.io. Man steuert ein Loch, das Dinge mit Schwerkraft schluckt und wächst. Jedes Level verlangt bestimmte Gegenstände, etwa Murmeln, Dinos, Krebse, Bagger oder Ufos. Zu zweit zusammen oder als Wettessen. Mit Kindermodus ohne Uhr, Sammelalbum, fahrenden Zügen und flüchtenden Dinos. Bunt, deutsch, für Handy, Tablet und Computer.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
 <style>
@@ -67,7 +67,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 #new{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:0 0 16px}#new img{width:60px;height:60px;background:#fff;border-radius:50%;padding:4px;box-shadow:0 0 0 3px var(--yel)}
 #card.album{width:min(560px,100%)}
 #stickers{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin:0 0 18px}
-#stickers button{padding:6px 2px 8px;background:#fff;box-shadow:0 2px 0 #0002;font-size:14px;line-height:1.2}#stickers img{display:block;width:66px;height:66px;margin:0 auto}#stickers span{display:block}#kit{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;background:var(--yel);border-radius:18px;padding:10px}#stickers #kit img{width:100%;max-width:72px;height:auto}#stickers #kit button{font-size:13px;overflow-wrap:anywhere}#stickers button{overflow:hidden}#stickers .pic{position:relative;height:66px}#stickers :is([data-k=apfel],[data-k=keks],[data-k=donut],[data-k=burger],[data-k=torte]) .pic{background:inherit}#stickers .name,#stickers small{position:relative;z-index:1}#stickers #kit .pic{height:auto}
+#stickers.mond button[data-k]{overflow:visible}#stickers.mond .pic{z-index:3;background:none!important}#stickers button{padding:6px 2px 8px;background:#fff;box-shadow:0 2px 0 #0002;font-size:14px;line-height:1.2}#stickers img{display:block;width:66px;height:66px;margin:0 auto}#stickers span{display:block}#kit{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;background:var(--yel);border-radius:18px;padding:10px}#stickers #kit img{width:100%;max-width:72px;height:auto}#stickers #kit button{font-size:13px;overflow-wrap:anywhere}#stickers button{overflow:hidden}#stickers .pic{position:relative;height:66px}#stickers :is([data-k=apfel],[data-k=keks],[data-k=donut],[data-k=burger],[data-k=torte]) .pic{background:inherit}#stickers .name,#stickers small{position:relative;z-index:1}#stickers #kit .pic{height:auto}
 .bite{position:absolute;width:20px;height:20px;margin:-10px;border-radius:50%;background:inherit}.crumb{position:absolute;width:5px;height:5px;border-radius:50%;background:#e8b45a}[data-k=apfel] .crumb{background:#fff3c4;border:1px solid #e0b43c}
 .table{position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px;perspective:260px}.die{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(-48deg) rotateY(38deg)}@media(min-width:561px){#kit{column-gap:6px}#kit :is([data-k=floete],[data-k=trompete],[data-k=piano]){grid-column:span 2}#stickers #kit button[data-k]{font-size:11.5px;padding-left:0;padding-right:0}}
 #stickers .pile{position:absolute;left:50%;top:36px;width:34px;height:34px;transform-origin:50% 80%}.turn{position:absolute;left:50%;top:0;width:66px;height:66px;margin-left:-33px;background-size:1584px 66px}
@@ -147,6 +147,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 <script src="stimmen.js"></script>
 <script src="puppen.js"></script>
 <script src="globus.js"></script>
+<script src="teddy.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
