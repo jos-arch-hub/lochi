@@ -953,7 +953,7 @@ const hell = st => `rgb(${[127, 208, 247].map(c => Math.round(255 - (255 - c) * 
 function tapSticker(k, when, id, st = 1) { if (baer && baer.on && k !== 'teddy') baer.react(k, $('stickers').querySelector(`[data-k=${k}]`)); blink(k, false, st); hush(); if (k === 'stimme') roar(k, .9, 1); else if (id !== undefined && roars[k + '_lang'] && ringOn(id, k, st)); else if (HOW[k] === 'hit' || stir(k)) sounds[k](st); else tone(500, 900, .09, .12); clearTimeout(nameIn); if (loop) { if (loop.rec) attach(k, when, id, st); return; } if (k !== 'stimme' && !rings.has(id)) nameLater(k); }
 
 /* ---------- Eigene Stimme: sechste Taste, bleibt nur auf diesem Gerät (localStorage) ---------- */
-const FASSUNG = 57; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
+const FASSUNG = 58; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
 const VKEY = 'schluckloch-stimme', RATE = 16000; let mic = null, noMic = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 function loadVoice() { // 16-Bit-Töne als Text gespeichert
   try { const t = atob(localStorage.getItem(VKEY) || ''), n = t.length >> 1; if (!n) return; const b = ac.createBuffer(1, n, RATE), d = b.getChannelData(0); for (let i = 0; i < n; i++) { const v = t.charCodeAt(2 * i) | t.charCodeAt(2 * i + 1) << 8; d[i] = (v > 32767 ? v - 65536 : v) / 32768; } roars.stimme = b; } catch (e) {}
@@ -1105,7 +1105,7 @@ function drawSticks() {
 const fv = new T.Vector3(), FELD = { get w() { return world; }, get a() { return L.a + .75; }, get won() { return state === 'won'; }, bild: (x, y, z) => { fv.set(x, y, z).project(cam); const sx = (fv.x + 1) / 2 * innerWidth, sy = (1 - fv.y) / 2 * innerHeight, d = cam.position.distanceTo(fv.set(x, y, z)); return [sx, sy, innerHeight / (2 * Math.tan(cam.fov * Math.PI / 360) * d)]; },
   weg: i => { const p = P[i] || P[0]; p.gulp = 1; p.squint = .9; burp(.05); }, finger: () => P.filter(p => p.joy).map(p => p.joy.x), kopf: () => document.querySelector('header').getBoundingClientRect().bottom };
 function frame(now) {
-  requestAnimationFrame(frame); if (hop && hop.on) { last = now; return; } const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
+  requestAnimationFrame(frame); if (hop && hop.on) { last = now; return; } const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; if (welten.globus && welten.globus.on) { if (baer) baer.feld(null, now, dt); return; } // der Globus deckt alles zu: das Spiel darunter muss nicht gemalt werden
   if (state === 'play' || state === 'won') { acc += dt; let n = 0; while (acc >= DT && n++ < 6) { tick(DT); acc -= DT; } if (n >= 6) acc = 0; }
   world.holes.forEach((h, i) => P[i].draw(h, hole.value[i], dt, now));
   const live = new Set(world.bodies);
