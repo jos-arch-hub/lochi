@@ -80,6 +80,7 @@ Alles zum Musikmachen liegt zusätzlich im **Musikstudio**: Instrumente, Aufnahm
 - **Miami, Rallye und Feldwege:** Hinter der Stadt im Westen. Durch alle acht bunten Tore fahren, die Uhr läuft mit, verlieren kann man nicht. Auf Feldwegen, Wiese und Sand bleiben Reifenspuren. Über die Bodenwellen springt man, wenn man schnell fährt.
 - **Miami, Flughafen:** Im Westen der Stadt. Abwechselnd landet und startet ein Flugzeug, man darf auf die Startbahn.
 - **Miami, selbst fliegen:** Am Flughafen stehen ein großes Flugzeug, zwei Jets und zwei kleine Propellerflugzeuge. Hingehen, einsteigen, ziehen: Nach kurzem Anrollen hebt es von selbst ab. Zum Landen auf den weißen Knopf mit dem blauen Flugzeug tippen. Ohne Finger auf dem Bildschirm sucht das Flugzeug selbst einen freien Platz (am Computer X, zu zweit für Levi die Taste neben der rechten Umschalttaste). Zu zweit kann einer mitfliegen.
+- **Miami, Flugzeuge in 3D:** Flugzeuge und Hubschrauber haben einen echten Körper, das sieht man in Kurven und beim Looping. Düsenflugzeuge ziehen lange weiße Streifen, Propellerflugzeuge einen zarten Schleier, beides von allein.
 - **Miami, Fallschirm:** Beim Fliegen den Knopf mit dem Fallschirm drücken (Taste V). Das Flugzeug steigt noch etwas höher, dann springt ihr ab. Der Schirm geht auf, und mit dem Finger lenkt man. Man kann auch auf hohen Dächern landen. Das leere Flugzeug fliegt allein nach Hause und parkt dort. Zu zweit springt der Beifahrer sofort, und der andere fliegt weiter; springt der Pilot, übernimmt der Beifahrer.
 - **Miami, Zweiräder:** Fahrräder, Motorroller und Motorräder stehen an der Strandstraße und auf den Keys, zwei Geländemotorräder (Motocross) an der Rallye-Strecke. Hingehen und einsteigen. Geländemotorräder werden im Dreck nicht langsamer und springen höher über die Hügel.
 - **Miami, Schwimmen:** Fährt ein Auto ins Wasser, geht es blubbernd unter, und die Kinder schwimmen. Besondere Autos stehen danach wieder an ihrem Platz. Keine Lust mehr zu schwimmen? Der Knopf mit dem Herz (Taste K) bringt einen vor das nächste Krankenhaus. Es gibt eins in Miami und eins in Key West, beide sind auf der Karte mit einem Kreuz markiert.
@@ -125,6 +126,7 @@ Das Spiel braucht keinen Build. `index.html` lädt diese Dateien:
 | `globus.js` | Globus |
 | `landbilder.js` | Bilder der Bundesländer und Bundesstaaten, Fahnen der Bundesländer |
 | `laender.js` | Umrisse und Sätze der Bundesländer und Bundesstaaten (Natural Earth, gemeinfrei) |
+| `flieger.js` | Flugzeuge und Hubschrauber in Miami als 3D-Körper |
 | `flaggen.js` | Flaggen der Länder ohne eigenes Bild |
 | `band.js` | Band zu zweit |
 | `teddy.js` | Teddy |
