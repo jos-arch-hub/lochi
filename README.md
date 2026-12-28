@@ -34,6 +34,7 @@ Das Spiel braucht keinen Build. `index.html` lädt diese Dateien:
 | `stimmen.js` | Verzeichnis der Sätze in `stimme_*.mp3` |
 | `puppen.js` | Puppenhaus |
 | `globus.js` | Globus |
+| `flaggen.js` | Flaggen der Länder ohne eigenes Bild |
 | `teddy.js` | Teddy |
 | `game.js` | Lochspiel, Album und Töne |
 
@@ -48,6 +49,7 @@ Spielstand und Aufnahmen bleiben auf dem eigenen Gerät.
 - Geräusche und Instrumente: CC0-Aufnahmen aus ESC-50/freesound.org, der Versilian Community Sample Library, VSCO 2 Community Edition und Kenney Casino Audio, einige selbst berechnet (einzeln aufgeführt in `game.js`)
 - Ukulele: Mateusz Dąbrowski, FreePats (CC0)
 - Stimmen: erzeugt mit Supertonic 3 (Supertone Inc.), Tonlage leicht verändert; das chinesische Hallo mit Kokoro (Apache 2.0)
+- Flaggen in `flaggen.js`: flag-icons, Copyright (c) 2013 Panayiotis Lipiridis, MIT-Lizenz (https://github.com/lipis/flag-icons)
 - Kartendaten: Natural Earth (gemeinfrei) über world-atlas; Änderungen an den Grenzen stehen in `globus.js`
 
 Die Luftbilder von Hawaii sind selbst gerechnet und gemalt. Die Höhen stammen aus den freien [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (für Hawaii vor allem USGS 3DEP/SRTM und NOAA ETOPO1).
