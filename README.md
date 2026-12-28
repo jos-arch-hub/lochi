@@ -50,6 +50,7 @@ Alles zum Musikmachen liegt zusätzlich im **Musikstudio**: Instrumente, Aufnahm
 - **Freiheitsstatue:** Sie steht in der Mitte der USA. Sobald man die Bundesstaaten sieht, wandert sie nach New York City.
 - **Länder suchen:** oben umschalten, dann fünf Länder finden.
 - **Hawaii:** antippen und auf „Schau dir die Insel näher an!“ tippen, oder dort ganz nah heranzoomen. Man fliegt bis zum **Strand** und kann Sandburgen bauen, baggern und eine Welle rufen.
+- **San Francisco:** Sobald man die Bundesstaaten der USA sieht, leuchtet dort ein orangefarbener Stern. Da „wohnt“ Claude, die KI, die beim Bauen mitgeholfen hat. In der Infokachel führt „Sag Claude Danke!“ zu Claude (öffnet eine andere Seite oder App, Anmeldung nötig, für Erwachsene).
 - **Madagaskar:** Vor der Küste ankert ein Segelschiff, wie im Lied. Antippen zeigt Madagaskar mit dem Play-Knopf.
 - **Bermuda-Dreieck:** Das kleine Boot im Atlantik antippen. Es spielt ein Seemannslied, und am Ende verschluckt es das Meer. Aber nur kurz.
 - **Ghana:** antippen, dann spielt eine Tanzkapelle Highlife.
