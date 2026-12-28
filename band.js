@@ -18,7 +18,7 @@ window.Band = function (X) {
   document.head.append(st); el.id = 'band'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Band');
   el.innerHTML = `<section class="halb h0" aria-label="Paul"></section><div class="mitte"><button class="dreh" data-a="dreh" aria-label="Obere Hälfte umdrehen">${svg('<path d="M4 10a8 8 0 0 1 14-4l2 2M20 3v5h-5M20 14a8 8 0 0 1-14 4l-2-2M4 21v-5h5"/>')}</button><b>Unsere Band</b><button data-a="zu" aria-label="Band beenden">${svg('<path d="M6 6l12 12M18 6L6 18"/>')}</button></div><section class="halb h1" aria-label="Levi"></section>`;
   document.body.append(el); const H = [...el.querySelectorAll('.halb')];
-  let wahl = ['', ''], um = false; const finger = new Map(), rueck = new Map();
+  let wahl = ['', ''], um = true; const finger = new Map(), rueck = new Map();
   const moeglich = () => [...(TROMMELN.some(X.hat) ? ['schlagzeug'] : []), ...TASTEN.filter(X.hat)], bildVon = k => X.icons[k === 'schlagzeug' ? TROMMELN.slice().reverse().find(X.hat) : k];
   function male(s) {
     const w = wahl[s], T = TROMMELN.filter(X.hat), oben = T.length > 3 ? T.length - 2 : T.length, breit = i => T.length > 3 && i >= oben ? 3 : 6 / oben;
@@ -26,7 +26,7 @@ window.Band = function (X) {
       ? `<div class="feld trommeln">${T.map((k, i) => `<button data-t="${k}" style="grid-column:span ${breit(i)}" aria-label="${NAME[k]}"><img alt="" src="${X.icons[k]}"></button>`).join('')}</div>`
       : `<div class="feld noten"><div><img class="gross" alt="" src="${X.icons[w]}"></div>${BUNT.map((c, i) => `<button data-t="${w}${i}" style="--c:${c}">${'CDEFGA'[i]}</button>`).join('')}</div>`);
   }
-  function nimm(s, k) { for (const [id, f] of [...finger]) if (f.s === s) los(id); wahl[s] = k; X.merke({ wahl, um }); male(s); }
+  function nimm(s, k) { for (const [id, f] of [...finger]) if (f.s === s) los(id); wahl[s] = k; X.merke({ wahl, gerade: !um }); male(s); }
   // Das große Bild zeigt, was die Hand macht: Tasten am Piano, Ventile an der Trompete
   function zeige(s, k) { const g = H[s].querySelector('.gross'); if (!g) return; clearTimeout(rueck.get(s)); const w = wahl[s], n = k ? +k.slice(-1) : -1; g.src = n >= 0 && (w === 'piano' ? X.icons['taste' + n] : w === 'trompete' && GRIFF[n] && X.icons['ventil' + GRIFF[n]]) || X.icons[w]; }
   function druck(id, b) {
@@ -41,7 +41,7 @@ window.Band = function (X) {
   });
   for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => los(e.pointerId), true);
   el.addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.a === 'zu') return close(); if (d.a === 'dreh') { um = !um; H[0].classList.toggle('um', um); X.merke({ wahl, um }); return; }
+    const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.a === 'zu') return close(); if (d.a === 'dreh') { um = !um; H[0].classList.toggle('um', um); X.merke({ wahl, gerade: !um }); return; }
     if (d.i) return nimm(H.indexOf(b.closest('.halb')), d.i); if (d.t && !e.detail) { druck('klick', b); setTimeout(los, 180, 'klick'); }
   });
   for (const n of ['contextmenu', 'dblclick', 'gesturestart', 'touchmove']) el.addEventListener(n, e => e.preventDefault(), { passive: false });
@@ -50,7 +50,8 @@ window.Band = function (X) {
   }, true);
   addEventListener('keyup', e => los(e.code), true); const alleLos = () => { for (const id of [...finger.keys()]) los(id); }; addEventListener('blur', alleLos); document.addEventListener('visibilitychange', alleLos);
   function open() {
-    const m = moeglich(); if (!m.length) return; const w = X.wahl() || {}; um = !!w.um; const alt = w.wahl || []; wahl = [m.includes(alt[0]) ? alt[0] : m[0], m.includes(alt[1]) ? alt[1] : m[1] || m[0]]; H[0].classList.toggle('um', um); male(0); male(1); el.hidden = false; el.querySelector('[data-a=zu]').focus({ preventScroll: true });
+    const m = moeglich(); if (!m.length) return; const w = X.wahl() || {}; um = !w.gerade; // hochkant sitzen sich die Kinder gegenüber: obere Hälfte steht auf dem Kopf
+    const alt = w.wahl || []; wahl = [m.includes(alt[0]) ? alt[0] : m[0], m.includes(alt[1]) ? alt[1] : m[1] || m[0]]; H[0].classList.toggle('um', um); male(0); male(1); el.hidden = false; el.querySelector('[data-a=zu]').focus({ preventScroll: true });
   }
   function close() { if (el.hidden) return; alleLos(); el.hidden = true; X.ende(); }
   return { open, close, get on() { return !el.hidden; }, get wahl() { return wahl; }, get finger() { return finger; } };
