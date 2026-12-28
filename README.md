@@ -112,6 +112,15 @@ Alles zum Musikmachen liegt zusätzlich im **Musikstudio**: Instrumente, Aufnahm
 - **Miami, Rallye:** Jede Runde zählt wieder ab null. Die Zeit der letzten Runde steht kurz über dem Auto, eine neue Bestzeit leuchtet gelb.
 - **Miami, Badeshorts:** Im Modeladen so lange auf das T-Shirt drücken, bis sie an der Reihe sind.
 - **Miami, Bett:** In Häusern und Hotels auf das Bett drücken: erst ausruhen, beim nächsten Mal hüpfen.
+- **Miami, Flug buchen (Miami International Airport):** Mit der Figur ins Flughafengebäude gehen und oben an die Schalter stellen (gelber Ring). Dann erscheint ein Flugzeugknopf: antippen und **Hawaii** oder **Key West** wählen. Danach durch die grüne Tür an der Rückseite aufs Rollfeld gehen und den gelben Punkten folgen. Am Flugzeug geht die Klappe mit der Treppe auf, unten an die Treppe stellen, und die Kinder laufen hinein. Sie fliegen als Fluggäste, das Flugzeug fliegt von selbst.
+  - **Key West:** Der Flug geht über die Stadt und an der langen Brücke entlang zur neuen kleinen Landebahn im Osten von Key West. Zurück: dort wieder unten an die Treppe des türkisen Flugzeugs stellen.
+  - **Hawaii:** Nach dem Start zoomt das Bild hinaus auf den Globus, das Flugzeug fliegt über die Karte nach Hawaii, und dort geht es wieder hinein bis zum Strand.
+  - Zu zweit wartet das Flugzeug kurz auf das andere Kind, wenn es in der Nähe ist.
+- **Miami, kleine Seen in der Rallye-Strecke:** Sie sind flach. Alle Fahrzeuge fahren hindurch und spritzen, zu Fuß watet man.
+- **Miami, Brückensprung:** Zu Fuß auf einer Brücke gegen das Geländer laufen, dann folgt ein Kopfsprung ins Wasser.
+- **Miami, im Wasser:** Wer nicht schwimmt, steht aufrecht im Wasser. Das Herz (zurück an Land) kommt erst im tieferen Wasser.
+- **Miami, auf Dächer springen:** Mit der Sprungfeder auf ein Gebäude springen. Zu Fuß und mit dem Auto landet man auf dem Dach, kann dort herumlaufen oder fahren und über die Kante wieder hinunter.
+- **Miami, Boote:** Sie dürfen viel weiter aufs Meer und gleiten am Ufer entlang.
 - **Miami, zu Fuß:** Statt der Hupe gibt es eine Pfeife mit vier verschiedenen Pfiffen.
   - **Tiere fahren:** Zehn Tiere warten nacheinander, ein Pfeil am Rand zeigt den Weg. Mit jeder Fahrt wird es später, nachts leuchtet das Neon, nach der letzten gibt es Feuerwerk. Fußgänger springen immer zur Seite, verlieren kann man nicht.
   - **Umsteigen:** Der blaue Knopf rechts lässt die Kinder aussteigen und herumlaufen. Neben einem Auto, Bus, Eiswagen oder Boot blinkt er zum Einsteigen; der Fahrer leiht sein Auto gern her.
