@@ -289,6 +289,7 @@ function shot(parts, [x0, y0, x1, y1], px, dir) {
 }
 
 /* ---------- Ton ---------- */
+const V = (/\?v=\d+/.exec((document.currentScript || {}).src) || [''])[0]; // Versionsnummer an jeder Tondatei, damit alte und neue Dateien nie gemischt werden
 let ac = null, mute = false, lastKnock = 0;
 const audio = () => { if (!ac) try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} if (ac && ac.state !== 'running' && ac.state !== 'closed') ac.resume().catch(() => {}); if (ac) loadRoars(); };
 function tone(f, f2, len, vol, type, at) {
@@ -328,7 +329,7 @@ function voice(fs, len, vol, form, at, wob) {
 // ente: Mundharmonika-Stimmzunge (VCSL), verbogen; rakete: berechnet + Vorbeiflug (laribum 215447); boot: Welle (vhlam 133863) + Handglocke (VCSL); trommel, hihat, bass, becken, triangel, lok (.mp3): Schnurtrommel, Hi-Hat, Basstrommel, Becken, Triangel und Holz-Lokpfeife aus der Versilian Community Sample Library (CC0)
 // gaehn.mp3 ist selbst berechnet, schnarch.mp3 = Erik Pritzens, 151557 (CC0)
 const beasts = { trex: 'trex.mp3', dino: 'dino.mp3' }, clips = { ...beasts, gaehn: 'gaehn.mp3', schnarch: 'schnarch.mp3', trommel: 'trommel.mp3', hihat: 'hihat.mp3', bass: 'bass.mp3', becken: 'becken.mp3', triangel: 'triangel.mp3', ente: 'ente.mp3', huch: 'huch.mp3', lok: 'lok.mp3', stein: 'stein.mp3', wuerfel: 'wuerfel.mp3', apfel: 'apfel.mp3', triangel_lang: 'triangel_lang.mp3', becken_lang: 'becken_lang.mp3', hihat_lang: 'hihat_lang.mp3', trommel_lang: 'trommel_lang.mp3', vogel: 'vogel.mp3', hihat_zu: 'hihat_zu.mp3', kuhglocke: 'kuhglocke.mp3', floete_c: 'floete_c.mp3', floete_g: 'floete_g.mp3', trompete_c: 'trompete_c.mp3', trompete_g: 'trompete_g.mp3', ...Object.fromEntries([0, 1, 2, 3, 4, 5].map(i => ['ukulele_' + i, `ukulele_${i}.mp3`])), piano_c: 'piano_c.mp3', piano_g: 'piano_g.mp3', ...Object.fromEntries('auto kipper bagger mondauto rakete ufo alien planet kegel fass rohr kokos krebs seestern boot haus'.split(' ').map(k => [k, k + '.mp3'])) }, roars = {}, raw = {};
-for (const k in clips) raw[k] = fetch(clips[k]).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(() => null);
+for (const k in clips) raw[k] = fetch(clips[k] + V).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(() => null);
 function loadRoars() { if (!roars.stimme) loadVoice(); for (const k in clips) if (!(k in roars)) { roars[k] = null; raw[k].then(d => d && ac.decodeAudioData(d, b => { roars[k] = b; }, () => {})); } }
 // Alles läuft über einen Regler: im Lochspiel leise, im Album normal
 let sum = null, laut = 1; function bus() { if (!sum || sum.context !== ac) { sum = ac.createGain(); sum.gain.value = laut; sum.connect(ac.destination); } return sum; }
@@ -421,7 +422,7 @@ const burp = late => voice([115, 135, 88, 60], .42, .9, 380, late || .45, 32);
 const norm = t => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const Mund = {
   run: 0, live: [], end: 0, tail: Promise.resolve(), files: {}, clips: {}, bad: '',
-  load(l) { return this.files[l] || (this.files[l] = fetch(`stimme_${l}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(() => { this.files[l] = null; return null; })); },
+  load(l) { return this.files[l] || (this.files[l] = fetch(`stimme_${l}.mp3${V}`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(() => { this.files[l] = null; return null; })); },
   parts(l, t) { // Satz aus den längsten bekannten Stücken zusammensetzen
     const all = (window.Stimmen || {})[l]; if (!all) return null; const w = norm(t).split(' '), out = []; for (let i = 0; i < w.length;) { let j = w.length; while (j > i && !(w.slice(i, j).join(' ') in all)) j--; if (j === i) return null; out.push(w.slice(i, j).join(' ')); i = j; } return out; },
   async clip(l, p) { const id = l + p; if (this.clips[id]) return this.clips[id]; const d = await this.load(l); if (!d) return null; const [a, n] = Stimmen[l][p]; return this.clips[id] = await new Promise(ok => { ac.decodeAudioData(d.slice(a, a + n), ok, () => ok(null)); }); },
@@ -547,10 +548,11 @@ function setTongue(n) { // nur die Namen tauschen, alles andere bleibt, wie es i
 }
 // Was jedes Unterspiel vom Hauptspiel bekommt; who = eigene Stimme
 // Ganzes Lied aus einer Datei; gibt eine Funktion zum Anhalten zurück
-const stuecke = {}, musik = (datei, warte) => { let aus = false, q = null, g = null; audio(); if (!ac || mute) return () => {}; const los = ac.currentTime + (warte || 0) / 1000;
-  (stuecke[datei] = stuecke[datei] || fetch(datei).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(d => new Promise((ok, no) => ac.decodeAudioData(d, ok, no)))).then(b => { if (aus || mute) return; q = ac.createBufferSource(); g = ac.createGain(); q.buffer = b; g.gain.value = .75; q.connect(g).connect(bus()); const v = ac.currentTime - los; q.start(Math.max(los, ac.currentTime), Math.max(0, v)); }).catch(() => { delete stuecke[datei]; });
+const stuecke = {}, stueck = datei => stuecke[datei] = stuecke[datei] || fetch(datei + V).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(d => new Promise((ok, no) => ac.decodeAudioData(d, ok, no))).catch(e => { delete stuecke[datei]; throw e; });
+const musik = (datei, warte) => { let aus = false, q = null, g = null; audio(); if (!ac || mute) return () => {}; const los = ac.currentTime + (warte || 0) / 1000;
+  stueck(datei).then(b => { if (aus || mute) return; q = ac.createBufferSource(); g = ac.createGain(); q.buffer = b; g.gain.value = .75; q.connect(g).connect(bus()); const v = ac.currentTime - los; q.start(Math.max(los, ac.currentTime), Math.max(0, v)); }).catch(() => {});
   return () => { aus = true; if (q) { try { g.gain.setTargetAtTime(0, ac.currentTime, .06); q.stop(ac.currentTime + .35); } catch (e) {} q = null; } }; };
-const kiste = (k, who) => ({ tone, noise, musik, hush, icons, calm, speak: (t, l, rate, more) => { const w = who(l); speak(t, l, rate, more, w); if (w !== 'still' && baer && baer.on) baer.talk(Mund.dauer(w, t)); },
+const kiste = (k, who) => ({ tone, noise, musik, bereit: datei => { if (ac) stueck(datei).catch(() => {}); }, hush, icons, calm, speak: (t, l, rate, more) => { const w = who(l); speak(t, l, rate, more, w); if (w !== 'still' && baer && baer.on) baer.talk(Mund.dauer(w, t)); },
   shot: (...a) => { const r = shot(...a); size(); gl.render(scene, cam); return r; }, ende: () => { const b = $('stickers').querySelector(`[data-k=${k}]`); if (b) b.focus({ preventScroll: true }); } });
 const still = () => { stopSong(); clearTimeout(nameIn); audio(); };
 const vor = k => () => baer && baer.on ? k : 'still'; // Vorleser ist nur der Teddy; ohne ihn bleibt es still
@@ -854,7 +856,7 @@ const nameLater = k => { clearTimeout(nameIn); nameIn = setTimeout(() => { if (!
 function tapSticker(k, when, id) { if (baer && baer.on && k !== 'teddy') baer.react(k, $('stickers').querySelector(`[data-k=${k}]`)); blink(k); hush(); if (k === 'stimme') roar(k, .9, 1); else if (id !== undefined && roars[k + '_lang'] && ringOn(id, k)); else if (HOW[k] === 'hit' || stir(k)) sounds[k](); else tone(500, 900, .09, .12); clearTimeout(nameIn); if (loop) { if (loop.rec) attach(k, when, id); return; } if (k !== 'stimme' && !rings.has(id)) nameLater(k); }
 
 /* ---------- Eigene Stimme: sechste Taste, bleibt nur auf diesem Gerät (localStorage) ---------- */
-const FASSUNG = 13; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
+const FASSUNG = 14; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
 const VKEY = 'schluckloch-stimme', RATE = 16000; let mic = null, noMic = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 function loadVoice() { // 16-Bit-Töne als Text gespeichert
   try { const t = atob(localStorage.getItem(VKEY) || ''), n = t.length >> 1; if (!n) return; const b = ac.createBuffer(1, n, RATE), d = b.getChannelData(0); for (let i = 0; i < n; i++) { const v = t.charCodeAt(2 * i) | t.charCodeAt(2 * i + 1) << 8; d[i] = (v > 32767 ? v - 65536 : v) / 32768; } roars.stimme = b; } catch (e) {}
