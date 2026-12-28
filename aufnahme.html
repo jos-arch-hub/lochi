@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Stimmen aufnehmen</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<style>
+:root{--ink:#2a2130;--rot:#e5382f}*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:#c98f52;color:var(--ink);font:500 17px/1.4 Fredoka,"Trebuchet MS",sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+main{max-width:520px;margin:auto;display:grid;gap:14px}h1{font-size:26px;line-height:1.15;margin:0;color:#fff8ea}
+section{background:#fff8ea;border-radius:22px;padding:18px;display:grid;gap:12px}
+#land{font-size:18px}#satz{font-size:36px;line-height:1.1;font-weight:700;overflow-wrap:anywhere}#sag,#info{margin:0}
+button{font:600 18px/1 Fredoka,"Trebuchet MS",sans-serif;color:var(--ink);border:0;border-radius:16px;min-height:52px;padding:0 16px;background:#efe1c6;cursor:pointer}
+button:focus-visible{outline:3px solid #2367d1;outline-offset:2px}button:disabled{opacity:.45;cursor:default}
+#auf{background:var(--rot);color:#fff;min-height:76px;font-size:22px}#auf.an{background:var(--ink)}
+.zwei{display:grid;grid-template-columns:1fr 1fr;gap:10px}#pegel{height:12px;border-radius:6px;background:#efe1c6;overflow:hidden}#pegel i{display:block;height:100%;width:0;background:#2ba860}
+ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px}ol button{width:100%;min-height:46px;padding:0}ol .da{background:#2ba860;color:#fff}ol [aria-current=true]{box-shadow:0 0 0 3px var(--ink)}
+#sichern{background:#ffc41f}
+</style></head><body><main><h1>Stimmen aufnehmen</h1>
+<section><div><div id="land"></div><div id="satz"></div></div><p id="sag"></p><button id="auf">Aufnahme starten</button><div id="pegel"><i></i></div>
+<div class="zwei"><button id="hoer" disabled>Anhören</button><button id="weiter">Nächster Satz</button></div><p id="info" role="status">Das Handy mit dem Gespräch danebenlegen und laut stellen.</p></section>
+<section><ol id="liste"></ol><button id="sichern" disabled>Alle Aufnahmen sichern</button></section></main>
+<script>
+const S = [['SH', 'Schleswig-Holstein', 'Moin!'], ['HH', 'Hamburg', 'Moin!'], ['HB', 'Bremen', 'Moin!'], ['NI', 'Niedersachsen', 'Moin, moin!'], ['MV', 'Mecklenburg-Vorpommern', 'Moinsen!'], ['BE', 'Berlin', 'Juten Tach!'], ['BB', 'Brandenburg', 'Tachchen!'], ['ST', 'Sachsen-Anhalt', 'Tach ooch!'], ['SN', 'Sachsen', 'Nu, guudn Daach!'], ['TH', 'Thüringen', 'Guden Doach!'], ['NW', 'Nordrhein-Westfalen', 'Tach zesamme!'], ['HE', 'Hessen', 'Ei Gude, wie?'], ['RP', 'Rheinland-Pfalz', 'Guude Morje!'], ['SL', 'Saarland', 'Unn?'], ['BW', 'Baden-Württemberg', 'Grüß Gottle!'], ['BY', 'Bayern', 'Servus!']];
+const $ = i => document.getElementById(i), A = {}; let n = 0, ac, rec, spielt, zuletzt = false; const sage = t => { $('info').textContent = t; };
+function mal() {
+  const [k, l, t] = S[n]; $('land').textContent = l; $('satz').textContent = t; $('sag').textContent = `Bitte mich im Gespräch: „Sag bitte ${t} wie in ${l}, ohne etwas davor oder danach.“`; $('hoer').disabled = !A[k] || !!rec; $('weiter').disabled = !!rec; $('auf').textContent = rec ? 'Stopp' : A[k] ? 'Noch einmal aufnehmen' : 'Aufnahme starten'; $('auf').classList.toggle('an', !!rec);
+  $('liste').innerHTML = S.map(([k, l], i) => `<li><button data-i="${i}" class="${A[k] ? 'da' : ''}" aria-current="${i === n}" aria-label="${l}${A[k] ? ', aufgenommen' : ''}" ${rec ? 'disabled' : ''}>${k}</button></li>`).join(''); const z = Object.keys(A).length; $('sichern').disabled = !z || !!rec; $('sichern').textContent = z ? `${z} von ${S.length} Aufnahmen sichern` : 'Alle Aufnahmen sichern';
+}
+async function auf() {
+  if (rec) return rec.stop(); if (spielt) spielt.stop(); $('auf').disabled = true;
+  try {
+    ac = ac || new (window.AudioContext || webkitAudioContext)(); await ac.resume();
+    const st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } }), teile = [], an = ac.createAnalyser(), q = ac.createMediaStreamSource(st), d = new Uint8Array(an.fftSize), k = S[n][0]; q.connect(an); let laut = 0;
+    rec = new MediaRecorder(st); rec.ondataavailable = e => teile.push(e.data); const uhr = setTimeout(() => rec && rec.stop(), 20000), typ = rec.mimeType;
+    const zeig = () => { if (!rec) { $('pegel').firstChild.style.width = 0; return; } an.getByteTimeDomainData(d); const v = Math.max(...d.map(x => Math.abs(x - 128))) / 128; laut = Math.max(laut, v); $('pegel').firstChild.style.width = Math.min(100, v * 130) + '%'; requestAnimationFrame(zeig); };
+    rec.onstop = async () => { clearTimeout(uhr); rec = null; q.disconnect(); st.getTracks().forEach(t => t.stop()); try { const b = await ac.decodeAudioData(await new Blob(teile, { type: typ }).arrayBuffer()); if (laut < .02) sage('Da war nichts zu hören. Stell das andere Handy lauter und versuch es noch einmal.'); else { A[k] = b; zuletzt = true; sage('Fertig! Hör es dir einmal an.'); } } catch (e) { sage('Das hat nicht geklappt. Versuch es noch einmal.'); } mal(); };
+    rec.start(); sage('Aufnahme läuft …'); zeig();
+  } catch (e) { rec = null; sage(e.name === 'NotAllowedError' ? 'Das Mikrofon ist gesperrt. Erlaube es im Browser für diese Seite.' : 'Hier finde ich kein freies Mikrofon. Nimm ein anderes Gerät als das für das Gespräch.'); }
+  $('auf').disabled = false; mal();
+}
+const wav = b => { const x = b.getChannelData(0), r = b.sampleRate, v = new DataView(new ArrayBuffer(44 + x.length * 2)), t = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0))); t(0, 'RIFF'); v.setUint32(4, 36 + x.length * 2, true); t(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, r, true); v.setUint32(28, r * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); t(36, 'data'); v.setUint32(40, x.length * 2, true); for (let i = 0; i < x.length; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x[i])) * 32767, true); return new Uint8Array(v.buffer); };
+const TAB = Uint32Array.from({ length: 256 }, (_, i) => { for (let k = 0; k < 8; k++) i = i & 1 ? i >>> 1 ^ 0xEDB88320 : i >>> 1; return i; }), crc = u => { let c = -1; for (const x of u) c = c >>> 8 ^ TAB[(c ^ x) & 255]; return ~c >>> 0; };
+function zip(D) { // ohne Verdichten: Kopf und Daten hintereinander, am Ende das Verzeichnis
+  const aus = [], ver = []; let o = 0, g = 0; for (const [name, u] of D) { const nm = new TextEncoder().encode(name), kopf = (z, l) => { const v = new DataView(new ArrayBuffer(l)); v.setUint32(0, z ? 0x02014b50 : 0x04034b50, true); const p = z ? 2 : 0; if (z) v.setUint16(4, 20, true); v.setUint16(4 + p, 20, true); v.setUint16(12 + p, 33, true); v.setUint32(14 + p, crc(u), true); v.setUint32(18 + p, u.length, true); v.setUint32(22 + p, u.length, true); v.setUint16(26 + p, nm.length, true); if (z) v.setUint32(42, o, true); return new Uint8Array(v.buffer); }; ver.push(kopf(1, 46), nm); g += 46 + nm.length; aus.push(kopf(0, 30), nm, u); o += 30 + nm.length + u.length; }
+  const e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, D.length, true); e.setUint16(10, D.length, true); e.setUint32(12, g, true); e.setUint32(16, o, true); return new Blob([...aus, ...ver, e.buffer], { type: 'application/zip' });
+}
+function sichern() { const b = zip(S.filter(([k]) => A[k]).map(([k]) => [k + '.wav', wav(A[k])])), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'aufnahmen.zip'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); zuletzt = false; sage('Gesichert als aufnahmen.zip. Diese Datei kannst du mir in den Chat laden.'); }
+$('auf').onclick = auf; $('weiter').onclick = () => { n = (n + 1) % S.length; mal(); }; $('sichern').onclick = sichern; $('liste').onclick = e => { const b = e.target.closest('button'); if (b) { n = +b.dataset.i; mal(); } };
+$('hoer').onclick = () => { if (spielt) spielt.stop(); spielt = ac.createBufferSource(); spielt.buffer = A[S[n][0]]; spielt.connect(ac.destination); spielt.start(); };
+addEventListener('beforeunload', e => { if (zuletzt) e.preventDefault(); }); mal();
+</script></body></html>
