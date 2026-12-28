@@ -24,13 +24,8 @@ window.Maerchen = function (X) {
   function groesse() { const r = el.getBoundingClientRect(); if (!r.width) return; B = r.width; Ho = r.height; const d = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(B * d); cv.height = Math.round(Ho * d); const quer = B > Ho; boden = Ho * (quer ? .74 : .68); G = Math.min(B / (quer ? 10 : 6.6), Ho / (quer ? 5.6 : 9)); }
   const male = (k, x, y, o = {}) => { const f = figur(k), g = G * (o.g || 1); c.save(); c.translate(x, y); if (o.flip) c.scale(-1, 1); if (o.dreh) { c.translate(0, -g * .5); c.rotate(o.dreh); c.translate(0, g * .5); } c.scale(1 / (o.platt || 1), o.platt || 1); if (o.a !== undefined) c.globalAlpha *= o.a; c.drawImage(f.c, -f.ox * g, -f.oy * g, f.w * g, f.h * g); c.restore(); };
   const schatten = (x, y, r) => { c.fillStyle = '#1b144040'; c.beginPath(); c.ellipse(x, y, r, r * .22, 0, 0, 7); c.fill(); };
-  /* Stimmen der Tiere, alle selbst erzeugt */
-  const RUF = {
-    esel: v => { for (const t of [0, .62]) { X.tone(420, 640, .24, .1 * v, 'sawtooth', t); X.noise(1500, 1900, .22, .05 * v, 'bandpass', t, 3); X.tone(250, 170, .34, .16 * v, 'sawtooth', t + .26); X.noise(500, 380, .3, .06 * v, 'bandpass', t + .26, 3); } return 1.3; },
-    hund: v => { for (const t of [0, .26, .62]) { X.tone(330, 170, .12, .22 * v, 'sawtooth', t); X.noise(900, 420, .1, .14 * v, 'bandpass', t, 2); } return .8; },
-    katze: v => { X.tone(520, 820, .22, .13 * v, 'triangle'); X.tone(820, 480, .5, .13 * v, 'triangle', .2); X.tone(1040, 1640, .22, .035 * v, 'sawtooth'); X.tone(1640, 960, .5, .035 * v, 'sawtooth', .2); return .75; },
-    hahn: v => { [[620, 700, .14, 0], [760, 820, .14, .17], [860, 980, .2, .34], [980, 620, .62, .56]].forEach(([a, b, l, t]) => { X.tone(a, b, l, .1 * v, 'sawtooth', t); X.tone(a * 2, b * 2, l, .04 * v, 'square', t); }); return 1.2; }
-  };
+  /* Stimmen der Tiere: echte Aufnahmen, Quellen stehen in der README */
+  const RUF = Object.fromEntries(['esel', 'hund', 'katze', 'hahn'].map(k => [k, v => X.laut(`tier_${k}.mp3`, v)]));
   const FARBE = { esel: '#8d5bd6', hund: '#ff8a2a', katze: '#ff5fa8', hahn: '#2ba860' };
   function ruf(k, v = 1) { if (zeit - tipps[k] < .35) return; tipps[k] = zeit; RUF[k](v); if (!klar && stelle[k]) for (let i = 0; i < 3; i++) noten.push({ x: stelle[k][0] + (i - 1) * 16, y: stelle[k][1] - G * .3, vx: (i - 1) * 26 + (Math.random() - .5) * 20, t: -i * .12, f: FARBE[k], n: i % 2 }); }
   const singt = k => { const t = zeit - tipps[k]; return t < 1.1 ? Math.sin(t * 20) * .09 * (1 - t / 1.1) : 0; };
@@ -52,7 +47,7 @@ window.Maerchen = function (X) {
   function kulisse(t) {
     const s = szene, x = B / 2, rollt = t * G * 1.2; const wald = (r, art) => { const w = B + G * 3; for (let i = 0; i < 6; i++) { const u = ((i * w / 6 - r * .8) % w + w) % w - G * 1.5; male(art || (i % 2 ? 'tanne' : 'baum'), u, boden - G * .16, { g: .78 + (i * 7 % 5) * .08 }); } };
     if (s < 4) { himmel(0); wald(klar ? 0 : rollt); const n = Math.min(B * .5 + s * G * .75, B - G * 1.5); if (s === 0) { const k = sanft(t / 2.4); tier('esel', zw(-G * 2, x, k), boden + G * .3, true); }
-      else { const k = sanft(t / 3), da = sanft((t - 3.2) / 1.6), neu = TIER[s], wo = Math.min(B - G * .9, n + G * 1.35); reihe(s, t, zw(n - G * 1, n, da) - G * .5); if (s === 3) { const zx = zw(wo + G * 2.4, wo, k) - da * 0; c.save(); c.globalAlpha = 1 - da; zaun(zx - G * .3); c.restore(); } const vx = zw(wo + G * 2.6, wo, k), hx = n - G * .5 - s * G * 1.55 + G * 0; const px = zw(vx, hx, da), py = boden + G * .3 - (s === 3 ? zw(G * 1.42, 0, da) : 0) - Math.sin(da * Math.PI) * G * 1.9; tier(neu, px, py, da >= 1, { flip: da < .5, oben: da < 1 && s === 3 }); if (!tipps['s' + s] && t > 1.6) { tipps['s' + s] = 1; ruf(neu, .55); } } return; }
+      else { const k = sanft(t / 3), da = sanft((t - 3.2) / 1.6), neu = TIER[s], wo = Math.min(B - G * .9, n + G * 1.35); reihe(s, t, zw(n - G * 1, n, da) - G * .5); if (s === 3) { const zx = zw(wo + G * 2.4, wo, k) - da * 0; c.save(); c.globalAlpha = 1 - da; zaun(zx - G * .3); c.restore(); } const vx = zw(wo + G * 2.6, wo, k), hx = n - G * .5 - s * G * 1.55 + G * 0; const px = zw(vx, hx, da), py = boden + G * .3 - (s === 3 ? zw(G * 1.42, 0, da) : 0) - Math.sin(da * Math.PI) * G * 1.9; tier(neu, px, py, da >= 1, { flip: da < .5, oben: da < 1 && s === 3 }); if (!tipps['s' + s] && t > 1.6) { tipps['s' + s] = 1; ruf(neu, .4); } } return; }
     const n = s === 8 ? 1 : 1; himmel(n); wald(0, 'tanne'); const hx = B - G * (B > Ho ? 2.6 : 1.75), sx_ = Math.min(hx - G * 2.4, B * .5 - G * .4), eng_ = B < Ho; const stx = eng_ ? G * 1.45 : sx_;
     if (s === 4) { haus(hx, false, 0); const k = sanft(t / 3.4); for (let i = 3; i >= 0; i--) tier(TIER[i], zw(-G * (1 + i * 1.5), stx - G * (eng_ ? i * .35 : i * 1.1) + (eng_ ? G * .3 : 0), k), boden + G * (.3 + (eng_ ? (3 - i) * .16 - .1 : 0)), k < 1, eng_ ? { g: .8 } : {}); }
     if (s === 5) { haus(hx, false, 0); stapel(stx, t / 4.6); }
@@ -67,7 +62,7 @@ window.Maerchen = function (X) {
   }
   function takt(dt) {
     offen = klar ? 1 : Math.min(1, offen + dt / 1.5); const t = zeit - ab; if (frei) return;
-    if (szene === 6 || szene === 8) { const n = Math.floor(t / (szene === 6 ? .42 : 1.1)); if (n !== takt.n && t > (szene === 6 ? .3 : 1.5)) { takt.n = n; ruf(TIER[n % 4], szene === 6 ? .55 : .3); } }
+    if (szene === 6 || szene === 8) { const n = Math.floor(t / (szene === 6 ? .42 : 1.1)); if (n !== takt.n && t > (szene === 6 ? .3 : 1.5)) { takt.n = n; ruf(TIER[n % 4], szene === 6 ? t < 3.8 ? .22 : .6 : .2); } }
     if (szene === 7 && !takt.weg) { takt.weg = true; X.tone(900, 1500, .3, .08, 'triangle'); for (let i = 0; i < 12; i++) X.noise(300, 160, .06, .13, 'lowpass', .5 + i * .16); }
     const d = X.dauer ? X.dauer(T_[szene]) : 0; if (t > Math.max(ZEIT[szene], d + 1.1)) { if (szene < 8) zeigen(szene + 1); else { frei = true; q('.neu').hidden = false; sag(9); [0, 4, 7, 12].forEach((n, i) => X.tone(523 * 2 ** (n / 12), 523 * 2 ** (n / 12), .2, .1, 'triangle', i * .1)); } }
   }
@@ -81,7 +76,7 @@ window.Maerchen = function (X) {
   el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.a === 'weg') return weg(); los(); });
   addEventListener('keydown', e => { if (el.hidden) return; e.stopPropagation(); if (e.code === 'Escape') weg(); }, true); addEventListener('resize', () => { if (!el.hidden) groesse(); });
   function los() { zeit = 0; for (const k in tipps) if (k[0] === 's') delete tipps[k]; for (const k of TIER) tipps[k] = -9; noten = []; frei = false; takt.weg = false; offen = 0; q('.neu').hidden = true; X.noise(500, 1300, 1.3, .07, 'bandpass', 0, 1); zeigen(0); letzt = performance.now(); }
-  function open() { if (!el.hidden) return; el.hidden = false; groesse(); for (const k in TEILE) figur(k); los(); if (!raf) raf = requestAnimationFrame(rahmen); q('.zur').focus({ preventScroll: true }); }
+  function open() { if (!el.hidden) return; el.hidden = false; groesse(); for (const k in TEILE) figur(k); for (const k in RUF) X.bereit(`tier_${k}.mp3`); los(); if (!raf) raf = requestAnimationFrame(rahmen); q('.zur').focus({ preventScroll: true }); }
   function weg() { if (el.hidden) return; X.hush(); el.hidden = true; cancelAnimationFrame(raf); raf = 0; X.ende(); }
   return { open, close: weg, get on() { return !el.hidden; }, saetze: T_, test: { zeigen, get st() { return { szene, frei, t: zeit - ab, stelle, tipps }; }, vor: s => { ab -= s; } } };
 };
