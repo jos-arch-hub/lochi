@@ -8,7 +8,7 @@ Spielen: https://jos-arch-hub.github.io/schluckloch/
 
 Im Lochspiel schluckt man Sachen. Alles, was einmal geschluckt wurde, liegt danach im **Sammelalbum**. Dort steckt das meiste: Fast jede Sache kann etwas, wenn man sie antippt.
 
-Alles zum Musikmachen liegt zusätzlich im **Musikstudio**: Instrumente, Aufnahme, Band und Mikrofon. Im Spiel führen oben rechts zwei Knöpfe direkt ins Album (Buch) und ins Musikstudio (Note). Oben auf jeder Seite geht es zur anderen.
+Alles zum Musikmachen liegt zusätzlich im **Musikstudio**: Instrumente, Aufnahme, Band und Mikrofon. Im Spiel führen oben rechts zwei Knöpfe direkt ins Album (Buch) und ins Musikstudio (Note). Oben auf jeder Seite geht es zur anderen. Ein Tipp auf das Mikrofon im Album springt direkt zum Mikrofon im Musikstudio.
 
 **Welten:** Zimmer (12 Level), Strand, Baustelle und Weltraum (je 6 Level). Allein oder zu zweit gegeneinander.
 
@@ -46,15 +46,15 @@ Alles zum Musikmachen liegt zusätzlich im **Musikstudio**: Instrumente, Aufnahm
 ### Auf dem Globus
 
 - **Land antippen:** Flagge und eine kleine Geschichte. Länder mit eigenem Bild sagen **Hallo in ihrer Sprache**. Noch einmal antippen, und das Hallo kommt wieder. Gleiche Sprache heißt nicht gleicher Gruß: Mexiko, Argentinien, Peru, Brasilien, die USA, Kanada und Australien haben ihren eigenen.
-- **Bundesländer und Bundesstaaten:** Deutschland oder die USA antippen, dann „Bundesländer ansehen“ oder „Bundesstaaten ansehen“. Weit heranzoomen geht auch. Jedes Land und jeder Staat hat einen Namen, einen kurzen Satz und ein passendes Bild (Sachsen: steile Felsen, Thüringen: Bratwurst). Die Bundesländer zeigen ihre eigene Fahne.
-- **New York:** Dort steht die Freiheitsstatue, genau auf Manhattan. Neben „Musik aus New York, A Tribe Called Quest“ ist ein Play-Knopf für „Bonita Applebum“.
+- **Bundesländer und Bundesstaaten:** Deutschland oder die USA antippen, dann „Bundesländer ansehen“ oder „Bundesstaaten ansehen“. Weit heranzoomen geht auch. Jedes Land und jeder Staat hat einen Namen, einen kurzen Satz und ein passendes Bild (Sachsen: steile Felsen, Thüringen: Bratwurst). Die Bundesländer zeigen ihre eigene Fahne und grüßen in ihrer Mundart („Moin!“, „Servus!“, „Ei Gude, wie?“).
+- **Freiheitsstatue:** Sie steht in der Mitte der USA. Sobald man die Bundesstaaten sieht, wandert sie nach New York City.
 - **Länder suchen:** oben umschalten, dann fünf Länder finden.
 - **Hawaii:** antippen und auf „Schau dir die Insel näher an!“ tippen, oder dort ganz nah heranzoomen. Man fliegt bis zum **Strand** und kann Sandburgen bauen, baggern und eine Welle rufen.
 - **Bermuda-Dreieck:** Das kleine Boot im Atlantik antippen. Es spielt ein Seemannslied, und am Ende verschluckt es das Meer. Aber nur kurz.
 - **Ghana:** antippen, dann spielt eine Tanzkapelle Highlife.
 - **Musik auf dem Globus:** In Ghana und beim Boot im Bermuda-Dreieck gibt es neben dem Namen einen Knopf für Play und Stopp. In Ghana fängt die Musik nach der Begrüßung auch von selbst an.
-- **Puerto Rico:** Neben „Musik von der Insel, Bad Bunny“ ist ein Play-Knopf für „DtMF“.
-- **Musik beim Weiterreisen:** Die Musik aus New York und Puerto Rico läuft weiter, während man den Globus dreht. Sie kommt aus einem kleinen Abspieler von Spotify oben am Rand (Hörprobe, mit Anmeldung das ganze Lied). Er wird erst beim Antippen geladen. Stopp hält an, das X schließt ihn.
+- **Musik aus aller Welt:** Diese Orte haben einen Play-Knopf über der Infokachel: New York (A Tribe Called Quest, „Bonita Applebum“), Kalifornien (Red Hot Chili Peppers, „Californication“), Georgia (Outkast, „Hey Ya!“), Puerto Rico (Bad Bunny, „DtMF“) und Madagaskar (Freddy Quinn, „Wir lagen vor Madagaskar“).
+- **Musik beim Weiterreisen:** Die Musik läuft weiter, während man den Globus dreht und andere Länder antippt. Sie kommt aus einem kleinen Abspieler von Spotify, der über der Infokachel schwebt (Hörprobe, mit Anmeldung das ganze Lied). Er wird erst beim Antippen geladen. Stopp hält an, das X schließt ihn.
 - **Tiere:** Ab und zu taucht im Meer ein kleiner Wal auf und spritzt, noch öfter springen zwei Delfine. In der Antarktis wohnen Pinguine, am Nordpol liegen Robben auf dem Eis. Antippen, und das Tier ruft.
 - **Meere und Seen:** Wasser antippen, dann leuchtet das Meer auf und sein Name erscheint, vom Pazifischen Ozean bis zu Nordsee, Ostsee und Schwarzem Meer. Auch die ganz großen Seen lassen sich antippen, zum Beispiel die Großen Seen, der Viktoriasee und der Baikalsee. Kleine Meere und Seen gehen am besten herangezoomt.
 - **Kleine Inseln und Länder** wie Malta oder Mallorca erscheinen erst beim Heranzoomen.
