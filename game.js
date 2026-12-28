@@ -265,6 +265,7 @@ const icons = {}, spot = {}; // spot: Bildpunkte auf der Karte für Stellen am K
     if (k === 'ukulele') { m.geometry = steh(merge(d.look('#e3a652', 'gitarre').map(part))); m.geometry.computeBoundingSphere(); const u = m.geometry.boundingSphere, r = u.radius * 3.75; c.position.set(u.center.x + r * .42, u.center.y + r * .45, u.center.z + r * .8); c.lookAt(u.center); gl.render(s, c); icons.gitarre = canvas.toDataURL(); } // Gitarre fürs Buch
     if (k === 'mondauto') extra('voll', true); // mit Astronaut, fürs Album
     if (k === 'piano') for (let v = 0; v < 6; v++) extra('taste' + v, v);
+    if (k === 'floete') for (let v = 0; v < 6; v++) extra('griff' + v, v);
     if (k === 'trompete') for (const v of ['1', '12', '13']) extra('ventil' + v, v);
     const px = (x, y, z) => { const v = new T.Vector3(x - d.com[0], y - d.com[1], z - d.com[2]).project(c); return [v.x * 33, -v.y * 33]; };
     if (k === 'kipper') spot[k] = { haufen: px(-2.55, .3, 0), klappe: px(-1.7, .95, 0), vor: px(1, 0, 0).map((v, i) => v - px(0, 0, 0)[i]) };
@@ -343,17 +344,17 @@ const winds = { floete: { c: 660.88, g: 830.69, base: 523.25, vol: .32 }, trompe
 function blow(k, when) { const w = winds[tileOf(k)], n = +k.slice(-1), s = n > 3 ? 'g' : 'c'; if (!w.c) return roar(tileOf(k) + '_' + n, w.vol, 1, when, true); return roar(tileOf(k) + '_' + s, w.vol, w.base * 2 ** (NOTE[n] / 12) / w[s], when, true); }
 // Trompete: gedrückte Ventile je Ton, wie beim echten Griff (C und G gehen ohne Ventil)
 const GRIP = ['', '13', '12', '1', '', '12']; const gripEnd = {};
-function valves(k, sec) { const t = tileOf(k), im = $('stickers').querySelector(`[data-k=${t}] img`); if (!im) return; clearTimeout(gripEnd[t]); const n = k.slice(t.length), v = !n ? '' : t === 'piano' ? 'taste' + n : GRIP[+n] && 'ventil' + GRIP[+n]; im.src = icons[v || t]; if (sec) gripEnd[t] = setTimeout(valves, sec * 1000, t); } // Trompete drückt Ventile, Piano Tasten
+function valves(k, sec) { const t = tileOf(k), im = $('stickers').querySelector(`[data-k=${t}] img`); if (!im) return; clearTimeout(gripEnd[t]); const n = k.slice(t.length), v = !n ? '' : t === 'piano' ? 'taste' + n : t === 'floete' ? 'griff' + n : GRIP[+n] && 'ventil' + GRIP[+n]; im.src = icons[v || t]; if (sec) gripEnd[t] = setTimeout(valves, Math.max(sec, t === 'floete' ? 1.6 : 0) * 1000, t); } // Trompete drückt Ventile, Piano Tasten
 const cut = (o, v, at, c) => { o.vol.setValueAtTime(v, at); o.vol.setTargetAtTime(0, at, c); o.stop(at + c * 7); };
 function tune(w) { if (!ac) return; [0, 2, 4].forEach((n, i) => { const t = ac.currentTime + .02 + i * .13, o = blow(w + n, t); if (o) cut(o, winds[w].vol, t + (i < 2 ? .11 : .3), .03); }); } // beim Schlucken: kleiner Tusch
 // Triangel, Becken und Hi-Hat klingen im Album, solange man drückt, und klingen von allein aus. Loslassen dämpft wie eine Hand;
 // der Hi-Hat ist gedrückt offen und klappt beim Loslassen hörbar zu
 const rings = new Map();
-function ringOn(id, k) { ringOff(id); const w = isWind(k), d = k === 'trommel', o = w ? blow(k) : d ? wirbel(ac && ac.currentTime) : roar(k + '_lang', .4, 1); if (!o) return false; if (w && /^[tp]/.test(k)) valves(k); rings.set(id, { o, k, t: ac.currentTime, v: w ? winds[tileOf(k)].vol : d ? .7 : .4, dance: d && !calm ? setTimeout(dance, WIRBEL * 1000, 1) : 0 }); return true; }
+function ringOn(id, k) { ringOff(id); const w = isWind(k), d = k === 'trommel', o = w ? blow(k) : d ? wirbel(ac && ac.currentTime) : roar(k + '_lang', .4, 1); if (!o) return false; if (w && /^[tpf]/.test(k)) valves(k); rings.set(id, { o, k, t: ac.currentTime, v: w ? winds[tileOf(k)].vol : d ? .7 : .4, dance: d && !calm ? setTimeout(dance, WIRBEL * 1000, 1) : 0 }); return true; }
 function wirbel(t) { const o = roar('trommel', .7, 1, t); return o && roar('trommel_lang', .7, 1, t + WIRBEL, true); } // erst der Schlag, dann der Wirbel
 const WIRBEL = .45, dance = on => { const b = $('stickers').querySelector('[data-k=trommel]'); if (b) b.classList.toggle('dance', !!on); };
 function ringOff(id) {
-  const x = rings.get(id); if (!x) return; rings.delete(id); if (isWind(x.k) && /^[tp]/.test(x.k)) valves(x.k, .2); if (x.k === 'trommel') { clearTimeout(x.dance); dance(0); } const n = ac.currentTime, drum = x.k === 'trommel', tap = n - x.t < (drum ? WIRBEL + .05 : .3), hat = x.k === 'hihat', w = isWind(x.k), at = tap && drum ? n : tap ? Math.max(hat || w ? n : 0, x.t + (hat ? .05 : w ? x.k[0] === 'u' ? 1.5 : x.k[0] === 'p' ? .55 : .24 : .55)) : n, c = hat ? .035 : w ? x.k[0] === 'u' ? tap ? .35 : .12 : x.k[0] === 'p' ? .11 : .045 : drum ? .03 : tap ? .16 : .06; if (hat && !tap) roar('hihat_zu', .35, 1);
+  const x = rings.get(id); if (!x) return; rings.delete(id); if (isWind(x.k) && /^[tpf]/.test(x.k)) valves(x.k, .2); if (x.k === 'trommel') { clearTimeout(x.dance); dance(0); } const n = ac.currentTime, drum = x.k === 'trommel', tap = n - x.t < (drum ? WIRBEL + .05 : .3), hat = x.k === 'hihat', w = isWind(x.k), at = tap && drum ? n : tap ? Math.max(hat || w ? n : 0, x.t + (hat ? .05 : w ? x.k[0] === 'u' ? 1.5 : x.k[0] === 'p' ? .55 : .24 : .55)) : n, c = hat ? .035 : w ? x.k[0] === 'u' ? tap ? .35 : .12 : x.k[0] === 'p' ? .11 : .045 : drum ? .03 : tap ? .16 : .06; if (hat && !tap) roar('hihat_zu', .35, 1);
   if (x.h && loop === x.loop) { loop.fresh[x.h] = Math.max(x.next, n); if (!tap && hits().some(h => baseOf(h) === x.h)) putHit(x.h, Math.max(drum ? 2 : 1, Math.min(14, steps(), Math.round((n - x.t) / HALF)))); }
   cut(x.o, x.v, at, c); if (!loop && !(band && band.on) && !$('v-album').hidden && (!w || x.name)) nameLater(tileOf(x.k));
 }
@@ -851,12 +852,12 @@ function toot(n, when, id, name) {
 }
 function attach(k, when, id) { const h = record(k, when ? Math.min(.3, Math.max(0, (performance.now() - when) / 1000)) : 0), x = rings.get(id); if (x && x.k === k) { x.h = h; x.loop = loop; x.next = loop.fresh[h]; loop.fresh[h] = Infinity; } }
 function flash(b) { if (!b) return; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); }
-const blink = k => { if (isWind(k)) { if (/^[tp]/.test(k)) valves(k, .28); if (tileOf(k) === wind) flash($('stickers').querySelector(`[data-n="${k.slice(-1)}"]`)); k = tileOf(k); } const b = $('stickers').querySelector(`[data-k=${k}]`); if (!b) return; b.classList.remove('tap'); void b.offsetWidth; b.classList.add('tap'); if (HOW[k] === 'hit') stir(k); };
+const blink = k => { if (isWind(k)) { if (/^[tpf]/.test(k)) valves(k, .28); if (tileOf(k) === wind) flash($('stickers').querySelector(`[data-n="${k.slice(-1)}"]`)); k = tileOf(k); } const b = $('stickers').querySelector(`[data-k=${k}]`); if (!b) return; b.classList.remove('tap'); void b.offsetWidth; b.classList.add('tap'); if (HOW[k] === 'hit') stir(k); };
 const nameLater = k => { clearTimeout(nameIn); nameIn = setTimeout(() => { if (!$('v-album').hidden) { if (tongue) { const w = k === 'wuerfel' ? Sprachen[tongue].zahl[rolled - 1] : wordOf(k); birdSay(w, k === 'wuerfel' ? WORDS[rolled - 1] : Toys[k].one); speak(w, Sprachen[tongue].id, .8); if (repeat-- > 0) speak('Sprich mir nach!', 'de-DE', .95, true, 'trex'); } else if (bird) speak(k === 'trex' ? ASK : 'Tippe erst auf eine Flagge!', 'de-DE', .95, false, 'trex'); } }, k === 'trex' ? 1700 : 1000); }; // erst zu Ende brüllen
 function tapSticker(k, when, id) { if (baer && baer.on && k !== 'teddy') baer.react(k, $('stickers').querySelector(`[data-k=${k}]`)); blink(k); hush(); if (k === 'stimme') roar(k, .9, 1); else if (id !== undefined && roars[k + '_lang'] && ringOn(id, k)); else if (HOW[k] === 'hit' || stir(k)) sounds[k](); else tone(500, 900, .09, .12); clearTimeout(nameIn); if (loop) { if (loop.rec) attach(k, when, id); return; } if (k !== 'stimme' && !rings.has(id)) nameLater(k); }
 
 /* ---------- Eigene Stimme: sechste Taste, bleibt nur auf diesem Gerät (localStorage) ---------- */
-const FASSUNG = 14; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
+const FASSUNG = 15; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
 const VKEY = 'schluckloch-stimme', RATE = 16000; let mic = null, noMic = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 function loadVoice() { // 16-Bit-Töne als Text gespeichert
   try { const t = atob(localStorage.getItem(VKEY) || ''), n = t.length >> 1; if (!n) return; const b = ac.createBuffer(1, n, RATE), d = b.getChannelData(0); for (let i = 0; i < n; i++) { const v = t.charCodeAt(2 * i) | t.charCodeAt(2 * i + 1) << 8; d[i] = (v > 32767 ? v - 65536 : v) / 32768; } roars.stimme = b; } catch (e) {}
@@ -921,7 +922,7 @@ function playHit(k, l, t) { if (isWind(k)) { const o = blow(k, t), v = winds[til
   const long = l && roars[k + '_lang'], o = long && k === 'trommel' ? wirbel(t) : roar(long ? k + '_lang' : k, loud[k], 1, t); if (!o || !roars[k + '_lang']) return;
   if (loop.ring[k]) mute1(loop.ring[k], t); loop.ring[k] = o; if (long) { const e = t + l * HALF; o.vol.setValueAtTime(loud[k], e); o.vol.setTargetAtTime(0, e, k === 'hihat' ? .035 : .06); o.stop(e + .45); if (k === 'hihat') o.zu = roar('hihat_zu', .35, 1, e); }
 }
-function glow(k, sec) { if (isWind(k) && /^[tp]/.test(k)) valves(k, sec - .04); const b = $('stickers').querySelector(`[data-k=${tileOf(k)}]`), me = loop; if (!b) return; b.classList.add('held'); const n = b.glow = (b.glow || 0) + 1; setTimeout(() => { if (loop === me && b.glow === n) b.classList.remove('held'); }, sec * 1000 - 40); }
+function glow(k, sec) { if (isWind(k) && /^[tpf]/.test(k)) valves(k, sec - .04); const b = $('stickers').querySelector(`[data-k=${tileOf(k)}]`), me = loop; if (!b) return; b.classList.add('held'); const n = b.glow = (b.glow || 0) + 1; setTimeout(() => { if (loop === me && b.glow === n) b.classList.remove('held'); }, sec * 1000 - 40); }
 function runLoop() {
   if (ac.state !== 'running') { loop.t0 = ac.currentTime + .1 - loop.next * HALF; return; }
   while (loop.t0 + loop.next * HALF < ac.currentTime + .12) {
