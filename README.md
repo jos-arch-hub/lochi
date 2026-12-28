@@ -52,7 +52,7 @@ Alles zum Musikmachen liegt zusätzlich im **Musikstudio**: Instrumente, Aufnahm
 - **Hawaii:** antippen und auf „Schau dir die Insel näher an!“ tippen, oder dort ganz nah heranzoomen. Man fliegt bis zum **Strand** und kann Sandburgen bauen, baggern und eine Welle rufen.
 - **San Francisco:** Sobald man die Bundesstaaten der USA sieht, leuchtet dort ein orangefarbener Stern. Da „wohnt“ Claude, die KI, die beim Bauen mitgeholfen hat. In der Infokachel malen sich kleine Freihandzeichnungen von selbst, immer wieder neu. „Denk dir was aus mit Claude!“ führt zu Claude (öffnet eine andere Seite oder App, Anmeldung nötig, für Erwachsene).
 - **Madagaskar:** Vor der Küste ankert ein Segelschiff, wie im Lied. Antippen zeigt Madagaskar mit dem Play-Knopf.
-- **Gelbes U-Boot:** Nah herangezoomt schwimmt es vor Liverpool. Ganz selten taucht es auch auf den Weltmeeren auf, viel seltener als Wale und Delfine. Antippen startet das Lied.
+- **Gelbes U-Boot:** Es ist auf den Weltmeeren unterwegs, taucht ab und zu auf, fährt ein Stück und taucht wieder ab. Antippen startet das Lied. Wer in Großbritannien auf Play drückt, sieht es vor Liverpool auftauchen, bis die Musik anhält.
 - **Bermuda-Dreieck:** Das kleine Boot im Atlantik antippen. Es spielt ein Seemannslied, und am Ende verschluckt es das Meer. Aber nur kurz.
 - **Ghana:** antippen, dann spielt eine Tanzkapelle Highlife.
 - **Musik auf dem Globus:** In Ghana und beim Boot im Bermuda-Dreieck gibt es neben dem Namen einen Knopf für Play und Stopp. In Ghana fängt die Musik nach der Begrüßung auch von selbst an.
