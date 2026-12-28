@@ -1,6 +1,7 @@
 // Lernen: Der T-Rex spricht die Kacheln in anderen Sprachen, dazu das ABC-Buch
 // Wörter mit Artikel: Englisch, Französisch, Spanisch, Italienisch
 window.Woerter = {
+  kochen: ["the chef's hat", 'la toque', 'el gorro de cocinero', 'il cappello da cuoco'],
   zahlen: ['the number cube', 'le cube à chiffres', 'el cubo de números', 'il cubo dei numeri'],
   murmel: ['the marble', 'la bille', 'la canica', 'la biglia'], wuerfel: ['the dice', 'le dé', 'el dado', 'il dado'], stein: ['the brick', 'la brique', 'el ladrillo', 'il mattoncino'], stift: ['the pencil', 'le crayon', 'el lápiz', 'la matita'], radierer: ['the eraser', 'la gomme', 'la goma', 'la gomma'],
   spray: ['the spray can', 'la bombe de peinture', 'el aerosol', 'la bomboletta'], kegel: ['the bowling pin', 'la quille', 'el bolo', 'il birillo'], ente: ['the duck', 'le canard', 'el pato', "l'anatra"], vogel: ['the super bird', 'le super oiseau', 'el superpájaro', 'il super uccello'], ball: ['the ball', 'le ballon', 'la pelota', 'la palla'],

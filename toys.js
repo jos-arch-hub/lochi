@@ -42,6 +42,8 @@
         const strich = (f, l, r = .062) => ['tube', WHT, l.map(p => [...f(p[0] * 1.15, p[1] * 1.15), r])], back = [(u, v) => [-u, v + .55, -.57], (u, v) => [-.57, v + .55, u]];
         return [['box', c, 1.1, 1.1, 1.1, 0, .55, 0, .13], ['box', RED, .88, .88, .06, 0, .55, .53, .03], ['box', BLU, .06, .88, .88, .53, .55, 0, .03], ['box', GRN, .88, .06, .88, 0, 1.08, 0, .03], ['box', ORA, .88, .88, .06, 0, .55, -.53, .03], ['box', PNK, .06, .88, .88, -.53, .55, 0, .03],
           ...Z.map((l, i) => strich(put[i], l)), strich(back[0], [[-.25, 0], [0, 0], [.25, 0]]), strich(back[0], [[0, -.25], [0, 0], [0, .25]]), strich(back[1], [[-.25, 0], [0, 0], [.25, 0]])]; } },
+    kochen: { one: 'Kochmütze', many: 'Kochmützen', art: 'eine', need: 1.02, density: .4, colors: [WHT], hit: [cyl(.55, .75, 0, .38, 0), cyl(.8, .6, 0, 1.05, 0)],
+      look: c => [['cyl', c, .56, .52, .72, 0, .36, 0], ['cyl', RED, .575, .565, .14, 0, .12, 0], ...Array.from({ length: 7 }, (_, i) => { const w = i / 7 * 6.283; return ['sph', c, .37, Math.cos(w) * .47, 1 + (i % 2) * .06, Math.sin(w) * .47]; }), ['sph', c, .56, 0, 1.18, 0, [1, .72, 1]]] },
     ball: { one: 'Ball', many: 'Bälle', need: 1, bounce: .6, roll: .9, density: .35, colors: [RED, BLU, ORA], hit: [sph(.85, 0, .85, 0)],
       look: c => [['beach', c, .85, 0, .85, 0]] },
     buch: { one: 'Buch', many: 'Bücher', need: 1.35, colors: [BLU, RED, GRN], hit: [box(2.2, .5, 1.6, 0, .25, 0)],
@@ -200,7 +202,7 @@
 
   // Im Zimmer kommt nach und nach Neues dazu: ab welchem Level es ein Ding gibt (alles andere von Anfang an)
   const AB = { radierer: 3, triangel: 3, floete: 4, kuhglocke: 4, trompete: 6, vogel: 6, ukulele: 7, bass: 7, spray: 7, piano: 8, becken: 8, globus: 8 };
-  root.Levels.forEach((l, i) => { if (i < 8 || i > 9) l.items.zahlen = 2; for (const k in l.items) if (AB[k] > i + 1) delete l.items[k]; else if (l.items[k] > 4) l.items[k] = Math.max(l.goal[k] || 0, Math.round(l.items[k] * .8)); });
+  root.Levels.forEach((l, i) => { if (i < 8 || i > 9) { l.items.zahlen = 2; l.items.kochen = 1; } for (const k in l.items) if (AB[k] > i + 1) delete l.items[k]; else if (l.items[k] > 4) l.items[k] = Math.max(l.goal[k] || 0, Math.round(l.items[k] * .8)); });
 
   const W = root.Worlds = {
     zimmer: { name: 'Zimmer', icon: 'teddy', levels: root.Levels },

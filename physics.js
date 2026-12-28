@@ -116,7 +116,7 @@
       let m = null, d = 1e9; for (const h of this.holes) { const e = Math.hypot(b.p[0] - h.x, b.p[2] - h.z) - h.r; if (e < d) { d = e; m = h; } }
       return b.h = m;
     }
-    constructor(arena) { this.arena = arena; this.bodies = []; this.g = 26; this.hole = this.addHole(0, 0, 1); this.onSwallow = null; this.trainSpeed = 1.8; this.dinoSpeed = 3.6; this.onHit = null; }
+    constructor(arena) { this.arena = arena; this.bodies = []; this.g = 26; this.hole = this.addHole(0, 0, 1); this.onSwallow = null; this.trainSpeed = 1.8; this.gaps = []; this.tv = {}; this.onBrake = null; this.dinoSpeed = 3.6; this.onHit = null; }
     contact(a, b, x, y, z, nx, ny, nz, pen, dt, fixed) {
       const c = { a, b, nx, ny, nz, jn: 0, j1: 0, j2: 0, wall: 0 };
       c.ra = [x - a.p[0], y - a.p[1], z - a.p[2]]; c.rb = b ? [x - b.p[0], y - b.p[1], z - b.p[2]] : null;
@@ -202,6 +202,14 @@
         if (probe(q, p.pw[i * 3], p.pw[i * 3 + 1], p.pw[i * 3 + 2], p.d.pts[i][3] + 0.04) !== null) return true;
       return false;
     }
+    // Fehlt vor oder unter dem Zug ein Stück Schiene oder steht dort ein anderer Zug, bremst er und bleibt stehen
+    trains(dt) {
+      const on = this.bodies.filter(b => b.rail && !b.gone), half = b => b.d.half || (b.d.half = Math.max(...b.d.pts.map(p => Math.abs(p[0])))), rest = x => { x %= 6.2832; return x < 0 ? x + 6.2832 : x; }, stop = {};
+      for (const b of on) { const t = b.rail, l = half(b), free = (ang, w) => { const d = rest(ang - t.ang) * t.r; return d > l + w + 0.55 && d < 6.2832 * t.r - l - w; }; // Abstand nach vorn, einmal herum
+        if (this.gaps.some(g => !free(g, 0.1)) || on.some(o => o.rail.train !== t.train && !free(o.rail.ang, half(o)))) stop[t.train] = true; }
+      for (const b of on) { const n = b.rail.train; if (n in stop) continue; stop[n] = false; }
+      for (const n in stop) { const v = this.tv[n] === undefined ? this.trainSpeed : this.tv[n]; if (stop[n] && v === this.trainSpeed && this.onBrake) this.onBrake(+n); this.tv[n] = stop[n] ? Math.max(0, v - this.trainSpeed / 0.45 * dt) : Math.min(this.trainSpeed, v + this.trainSpeed * dt); }
+    }
     // Zug: fährt im Kreis, bis das Loch einen Wagen holt; alles dahinter bleibt dann stehen
     drive(b, dt) {
       const h = this.pick(b), t = b.rail, d = Math.hypot(b.p[0] - h.x, b.p[2] - h.z);
@@ -209,8 +217,8 @@
         for (const o of this.bodies) if (o.rail && o.rail.train === t.train && o.rail.idx >= t.idx) { o.off = o.rail; if (o !== b) o.rail = null; }
         b.rail = null; return;
       }
-      t.ang += this.trainSpeed / t.r * dt; this.place(b);
-      const a = t.ang, s = this.trainSpeed;
+      const s = this.tv[t.train]; t.ang += s / t.r * dt; this.place(b);
+      const a = t.ang;
       b.v[0] = -Math.sin(a) * s; b.v[1] = 0; b.v[2] = Math.cos(a) * s; b.w[0] = b.w[2] = 0; b.w[1] = -s / t.r;
     }
     place(b) {
@@ -232,7 +240,7 @@
       if (this.onHop) this.onHop(b);
     }
     step(dt) {
-      const G = this.g, B = this.bodies; this.cs = [];
+      const G = this.g, B = this.bodies; this.cs = []; this.trains(dt);
       for (const b of B) {
         const h = b.gone ? b.h : this.pick(b);
         if (b.gone) { // schon geschluckt: fällt mit dem Loch weiter in die Tiefe
