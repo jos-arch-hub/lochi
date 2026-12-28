@@ -94,6 +94,12 @@ Alles zum Musikmachen liegt zusätzlich im **Musikstudio**: Instrumente, Aufnahm
 - **Miami, Erdpiste auf den Keys:** Auf der dritten Insel an der langen Straße, auf der kleinen Karte mit einem Flugzeug markiert. Vom Flughafen aus fliegt man in etwa 20 Sekunden hin. Dort stehen zwei weitere kleine Flugzeuge.
 - **Miami, Wasserflugzeug:** Eins liegt in der Bucht vor der Stadt, eins an der Westspitze von Key West. Es startet und landet auf dem Meer.
 - **Miami, Strand:** Breiter Sandstrand mit Brandung, dahinter ein Grünstreifen mit Palmen und die Straße mit den alten bunten Häusern. Im Norden stehen die ganz großen Hotels, am südlichen Ende ein Leuchtturm. Zwischen Strand und Stadt liegen kleine künstliche Inseln.
+- **Miami, Läden:** Viele kleine Häuser haben ein Schild: Café, Bar, Restaurant, Bäckerei, Mode, Spielzeug, Blumen, Bücher oder Musik. Hineingehen, dann erscheint links neben den anderen Knöpfen ein Bild (Teller, T-Shirt, Note, Buch), Taste F. Antippen, und die Kinder essen, trinken, lesen, spielen oder machen Musik. Auch in Wohnungen, Hotels und im Krankenhaus gibt es so einen Knopf.
+- **Miami, andere Kleider:** Im Laden mit dem Schild MODE auf das T-Shirt tippen. Es gibt neun Verkleidungen, zum Beispiel Pirat, Krone mit Umhang, Astronaut, Cowboy, Feuerwehr und Dino. Beim zehnten Mal kommen die eigenen Sachen zurück. Zu zweit zieht sich jeder selbst um.
+- **Miami, Seil am Hubschrauber:** In der Luft auf den Knopf mit dem Seil tippen, Taste C. Langsam über einen Menschen fliegen, dann klettert er hoch. Noch einmal tippen, und er wird wieder abgeseilt. Zu zweit wird das andere Kind abgeseilt oder aufgenommen.
+- **Miami, vom Dach springen:** Mit dem Aufzug aufs Dach und über den Rand gehen. Bei hohen Häusern geht der Fallschirm von allein auf, bei kleinen hüpft man einfach hinunter.
+- **Miami, Zebrastreifen:** Wer am Zebrastreifen steht, für den halten die Autos an.
+- **Miami, Schwimmbecken:** Im großen Becken und in den Teichen der Parks können die Kinder schwimmen. Autos kommen nicht hinein.
 - **Miami, zu Fuß:** Statt der Hupe gibt es eine Pfeife mit vier verschiedenen Pfiffen.
   - **Tiere fahren:** Zehn Tiere warten nacheinander, ein Pfeil am Rand zeigt den Weg. Mit jeder Fahrt wird es später, nachts leuchtet das Neon, nach der letzten gibt es Feuerwerk. Fußgänger springen immer zur Seite, verlieren kann man nicht.
   - **Umsteigen:** Der blaue Knopf rechts lässt die Kinder aussteigen und herumlaufen. Neben einem Auto, Bus, Eiswagen oder Boot blinkt er zum Einsteigen; der Fahrer leiht sein Auto gern her.
