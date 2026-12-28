@@ -46,7 +46,7 @@ function part([t, color, ...a]) {
   else if (t === 'form') { // flache Platte mit klaren Kanten, Umriss als Kurve durch Punkte (x, z); liegt auf Höhe y
     const s = new T.Shape(new T.SplineCurve([...a[0], a[0][0]].map(p => new T.Vector2(...p))).getPoints(56)); g = new T.ExtrudeGeometry(s, { depth: a[1], bevelEnabled: false }); g.rotateX(-Math.PI / 2); g.translate(0, a[2], 0);
   }
-  else if (t === 'lathe') g = new T.LatheGeometry(a[0].map(p => new T.Vector2(...p)), 24);
+  else if (t === 'lathe') { g = new T.LatheGeometry(a[0].map(p => new T.Vector2(...p)), a[1] ? 36 : 24); if (a[1]) g.scale(...a[1]); }
   else if (t === 'ring') { g = new T.TorusGeometry(a[0], a[1], 14, 32); g.rotateX(Math.PI / 2); g.translate(a[2], a[3], a[4]); }
   else if (t === 'tube') { // Schlauch mit wechselnder Dicke: Hals, Schwanz, Arme
     const q = a[0], n = 20, R = 14, cv = new T.CatmullRomCurve3(q.map(p => new T.Vector3(p[0], p[1], p[2]))), p = (g = new T.TubeGeometry(cv, n, 1, R)).attributes.position, o = new T.Vector3();
@@ -888,7 +888,7 @@ const nameLater = k => { clearTimeout(nameIn); nameIn = setTimeout(() => { if (!
 function tapSticker(k, when, id) { if (baer && baer.on && k !== 'teddy') baer.react(k, $('stickers').querySelector(`[data-k=${k}]`)); blink(k); hush(); if (k === 'stimme') roar(k, .9, 1); else if (id !== undefined && roars[k + '_lang'] && ringOn(id, k)); else if (HOW[k] === 'hit' || stir(k)) sounds[k](); else tone(500, 900, .09, .12); clearTimeout(nameIn); if (loop) { if (loop.rec) attach(k, when, id); return; } if (k !== 'stimme' && !rings.has(id)) nameLater(k); }
 
 /* ---------- Eigene Stimme: sechste Taste, bleibt nur auf diesem Gerät (localStorage) ---------- */
-const FASSUNG = 29; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
+const FASSUNG = 30; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
 const VKEY = 'schluckloch-stimme', RATE = 16000; let mic = null, noMic = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 function loadVoice() { // 16-Bit-Töne als Text gespeichert
   try { const t = atob(localStorage.getItem(VKEY) || ''), n = t.length >> 1; if (!n) return; const b = ac.createBuffer(1, n, RATE), d = b.getChannelData(0); for (let i = 0; i < n; i++) { const v = t.charCodeAt(2 * i) | t.charCodeAt(2 * i + 1) << 8; d[i] = (v > 32767 ? v - 65536 : v) / 32768; } roars.stimme = b; } catch (e) {}
