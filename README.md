@@ -47,7 +47,7 @@ Spielstand und Aufnahmen bleiben auf dem eigenen Gerät.
 - Schrift: Fredoka (Google Fonts)
 - Geräusche und Instrumente: CC0-Aufnahmen aus ESC-50/freesound.org, der Versilian Community Sample Library, VSCO 2 Community Edition und Kenney Casino Audio, einige selbst berechnet (einzeln aufgeführt in `game.js`)
 - Ukulele: Mateusz Dąbrowski, FreePats (CC0)
-- Stimmen: erzeugt mit Supertonic 3 (Supertone Inc.), Tonlage leicht verändert
+- Stimmen: erzeugt mit Supertonic 3 (Supertone Inc.), Tonlage leicht verändert; das chinesische Hallo mit Kokoro (Apache 2.0)
 - Kartendaten: Natural Earth (gemeinfrei) über world-atlas; Änderungen an den Grenzen stehen in `globus.js`
 
 Die Luftbilder von Hawaii sind selbst gerechnet und gemalt. Die Höhen stammen aus den freien [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (für Hawaii vor allem USGS 3DEP/SRTM und NOAA ETOPO1).
