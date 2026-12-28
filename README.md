@@ -105,6 +105,13 @@ Alles zum Musikmachen liegt zusätzlich im **Musikstudio**: Instrumente, Aufnahm
 - **Miami, Ringe in der Luft:** Im Osten über dem Meer, auf der kleinen Karte mit gelben Kreisen. Man sieht sie nur beim Fliegen. Hubschrauber, Propellerflugzeuge und Düsenflugzeuge haben jeweils eigene Ringe. Der gelbe Pfeil zeigt zum nächsten.
 - **Miami, Sprungschanzen für Boote:** Zu beiden Seiten vom Steinwall am Leuchtturm, an der südlichen Stadtbrücke und an zwei Brücken der Keys. Schnell darüberfahren, dann springt das Boot. Zu langsam fährt es einfach weiter, unter den Brücken hindurch.
 - **Miami, Zugbrücken und Segelboote:** Drei Segelboote fahren immer ihre Runde. Kommt eins an die Brücke, klingelt es, die Autos warten und die Brücke geht auf. Mit genug Tempo springt das eigene Auto hinüber. Beide Zugbrücken sind auf der kleinen Karte blau markiert.
+- **Miami, Sammelkarten:** 24 Karten drehen sich in der Stadt, einige draußen, einige in Häusern (dort schwebt eine kleine Karte vor der Tür), eine auf einem Hochhausdach. Hingehen oder hinfahren genügt. Der Knopf mit den Karten öffnet das Album. Bei fehlenden Karten zeigt eine Sonne „draußen“ und ein Haus „drinnen“. Das Album bleibt auf dem Gerät gespeichert.
+- **Miami, Schwimmbecken:** In jedes Becken geht es mit einem Kopfsprung, auch auf den Dächern der Hotels und kleinen Häuser: ins Haus gehen, mit dem Aufzug aufs Dach, ins Becken laufen. Andere Leute baden dort auch.
+- **Miami, flaches Wasser:** Am Ufer kann man erst durchs Wasser waten oder fahren, dabei spritzt es. Weiter draußen wird es tief.
+- **Miami, Motorräder:** Es gibt Motorrad, Rennmotorrad und Motocross. Rennmotorrad und Motocross stehen an der Strandstraße und bei der Rallye-Strecke. Aus dem Stand mit vollem Zug losfahren, dann geht das Vorderrad hoch. Auf Zweirädern tragen alle einen Helm.
+- **Miami, Rallye:** Jede Runde zählt wieder ab null. Die Zeit der letzten Runde steht kurz über dem Auto, eine neue Bestzeit leuchtet gelb.
+- **Miami, Badeshorts:** Im Modeladen so lange auf das T-Shirt drücken, bis sie an der Reihe sind.
+- **Miami, Bett:** In Häusern und Hotels auf das Bett drücken: erst ausruhen, beim nächsten Mal hüpfen.
 - **Miami, zu Fuß:** Statt der Hupe gibt es eine Pfeife mit vier verschiedenen Pfiffen.
   - **Tiere fahren:** Zehn Tiere warten nacheinander, ein Pfeil am Rand zeigt den Weg. Mit jeder Fahrt wird es später, nachts leuchtet das Neon, nach der letzten gibt es Feuerwerk. Fußgänger springen immer zur Seite, verlieren kann man nicht.
   - **Umsteigen:** Der blaue Knopf rechts lässt die Kinder aussteigen und herumlaufen. Neben einem Auto, Bus, Eiswagen oder Boot blinkt er zum Einsteigen; der Fahrer leiht sein Auto gern her.

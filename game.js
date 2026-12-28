@@ -691,7 +691,7 @@ const HAUL = { // haufen: [wächst ab, fertig, blasst ab, weg]
   bagger: { n: 32, T: 3900, film: [...seq(0, 23, 0, 1150), [0, 1200], ...seq(24, 31, 1300, 1750), [0, 3000]], fahrt: [[0, 0], [-10, 1200], [-10, 2050], [-130, 2800], [-130, 3100], [0, 3900]], stand: -10, haufen: [1500, 1850, 2800, 3050], e0: 1450 }
 };
 function drehGlobus(b) { if (calm) return; const pic = b.querySelector('.pic'), img = pic.querySelector('img'), t = document.createElement('span'); pic.querySelectorAll('.turn').forEach(x => x.remove()); t.className = 'turn'; t.style.backgroundImage = `url(${icons.globus_film})`; t.style.backgroundSize = 36 * 66 + 'px 66px'; pic.append(t); img.style.visibility = 'hidden';
-  const N = 72; t.animate(Array.from({ length: N + 1 }, (_, i) => ({ backgroundPosition: -(i % 36) * 66 + 'px 0', offset: 1 - Math.sqrt(1 - i / N * .999), easing: 'step-end' })), 2200).onfinish = () => { t.remove(); if (!pic.querySelector('.turn')) img.style.visibility = ''; }; } // zwei Runden, dann läuft er aus
+  const N = 108, M = N * .432; t.animate(Array.from({ length: N + 1 }, (_, i) => ({ backgroundPosition: -((36 - i % 36) % 36) * 66 + 'px 0', offset: i < M ? .432 * Math.sqrt(i / M) : 1 - .568 * Math.sqrt((N - i) / (N - M)), easing: 'step-end' })), 2200).onfinish = () => { t.remove(); if (!pic.querySelector('.turn')) img.style.visibility = ''; }; } // er dreht sich wie der große Globus und wird schneller, bis der aufgeht
 function haul(b, k) {
   const { n, T, film, fahrt, stand, haufen: [h0, h1, h2, h3], e0 } = HAUL[k], S = spot[k], slope = S.vor[1] / S.vor[0], hx = S.haufen[0] + stand, hy = S.haufen[1] + stand * slope, ex = S.klappe[0] + stand, ey = S.klappe[1] + stand * slope; noise(700, 260, .55, .3, 'lowpass', e0 / 1000); if (calm) return;
   const pic = b.querySelector('.pic'), img = pic.querySelector('img'); pic.querySelectorAll('.turn,.pile,.puff').forEach(x => x.remove());
@@ -953,7 +953,7 @@ const hell = st => `rgb(${[127, 208, 247].map(c => Math.round(255 - (255 - c) * 
 function tapSticker(k, when, id, st = 1) { if (baer && baer.on && k !== 'teddy') baer.react(k, $('stickers').querySelector(`[data-k=${k}]`)); blink(k, false, st); hush(); if (k === 'stimme') roar(k, .9, 1); else if (id !== undefined && roars[k + '_lang'] && ringOn(id, k, st)); else if (HOW[k] === 'hit' || stir(k)) sounds[k](st); else tone(500, 900, .09, .12); clearTimeout(nameIn); if (loop) { if (loop.rec) attach(k, when, id, st); return; } if (k !== 'stimme' && !rings.has(id)) nameLater(k); }
 
 /* ---------- Eigene Stimme: sechste Taste, bleibt nur auf diesem Gerät (localStorage) ---------- */
-const FASSUNG = 66; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
+const FASSUNG = 67; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
 const VKEY = 'schluckloch-stimme', RATE = 16000; let mic = null, noMic = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 function loadVoice() { // 16-Bit-Töne als Text gespeichert
   try { const t = atob(localStorage.getItem(VKEY) || ''), n = t.length >> 1; if (!n) return; const b = ac.createBuffer(1, n, RATE), d = b.getChannelData(0); for (let i = 0; i < n; i++) { const v = t.charCodeAt(2 * i) | t.charCodeAt(2 * i + 1) << 8; d[i] = (v > 32767 ? v - 65536 : v) / 32768; } roars.stimme = b; } catch (e) {}
