@@ -383,6 +383,7 @@ const sounds = {
   mikro: () => { [0, .14].forEach(t => noise(500, 200, .06, .5, 'lowpass', t)); tone(1500, 1700, .3, .05, 'sine', .3); },
   rakete: () => roar('rakete', .55, 1),
   haus: () => roar('haus', .55, 1),
+  zahlen: () => { roar('wuerfel', .35, .8); [0, 4, 7].forEach((n, i) => { const f = 523 * 2 ** (n / 12); tone(f, f, .12, .1, 'triangle', .1 + i * .1); }); },
   keks: () => crunch(2, 2600),
   apfel: () => roar('apfel', .6, 1),
   donut: munch,
@@ -548,12 +549,12 @@ const kiste = (k, who) => ({ tone, noise, hush, icons, calm, speak: (t, l, rate,
 const still = () => { stopSong(); clearTimeout(nameIn); audio(); };
 const vor = k => () => baer && baer.on ? k : 'still'; // Vorleser ist nur der Teddy; ohne ihn bleibt es still
 function openBook(from) { if (!book) book = ABC(kiste('buch', vor('teddy'))); if (baer && baer.on) Mund.load('teddy'); still(); book.open(from); } // ist der Teddy unterwegs, liest er vor
-let baer = null; const PACK = { haus: 'puppe', globus: 'welt' }, welten = {}; // Puppenhaus und Globus: erst beim ersten Antippen bauen
-function openWelt(k) { const F = { haus: window.Puppenhaus, globus: window.Globus }[k]; if (!F) return; if (!welten[k]) welten[k] = F(kiste(k, vor(PACK[k]))); if (baer && baer.on) Mund.load(PACK[k]); still(); welten[k].open(); }
+let baer = null; const PACK = { haus: 'puppe', globus: 'welt', zahlen: 'zahlen' }, welten = {}; // Puppenhaus und Globus: erst beim ersten Antippen bauen
+function openWelt(k) { const F = { haus: window.Puppenhaus, globus: window.Globus, zahlen: window.Zahlen }[k]; if (!F) return; if (!welten[k]) welten[k] = F(kiste(k, k === 'zahlen' ? l => baer && baer.on ? l === 'hundert' ? l : 'zahlen' : 'still' : vor(PACK[k]))); if (baer && baer.on) Mund.load(PACK[k]); still(); welten[k].open(); }
 function baerTap(b) { if (!window.Teddy) return; if (!baer) baer = Teddy(kiste('teddy', () => '')); if (baer.on) baer.stop(); else baer.start(b); }
 const view = v => { penUp(); for (const id of [...rings.keys()]) ringOff(id); if ($('scribble')) $('scribble').remove(); stopSong(); closeBird(); if (v !== 'album') { stopLoop(); stopMic(); } for (const s of ['main', 'album', 'who', 'team', 'nap']) $('v-' + s).hidden = s !== v; $('card').classList.toggle('album', v === 'album'); $('card').classList.remove('pause'); $('veil').scrollTop = 0; };
 function album() {
-  view('album'); const ks = Object.keys(Toys).sort((a, b) => kit.includes(b) - kit.includes(a) || Toys[a].need - Toys[b].need), n = ks.filter(k => save.album[k]).length; ks.splice(0, kit.length, ...kit); ks.splice(ks.indexOf('mondauto'), 1); ks.splice(ks.indexOf('astronaut') + 1, 0, 'mondauto'); const near = ['mikro', ...Object.keys(SONGS), 'trex', 'buch', 'haus', 'globus', 'teddy'].filter(k => Toys[k]); near.forEach(k => ks.splice(ks.indexOf(k), 1)); ks.splice(kit.length, 0, ...near); // Mikrofon, Karaoke-Lieder, T-Rex und Buch gleich unter den Instrumenten
+  view('album'); const ks = Object.keys(Toys).sort((a, b) => kit.includes(b) - kit.includes(a) || Toys[a].need - Toys[b].need), n = ks.filter(k => save.album[k]).length; ks.splice(0, kit.length, ...kit); ks.splice(ks.indexOf('mondauto'), 1); ks.splice(ks.indexOf('astronaut') + 1, 0, 'mondauto'); const near = ['mikro', ...Object.keys(SONGS), 'trex', 'buch', 'zahlen', 'haus', 'globus', 'teddy'].filter(k => Toys[k]); near.forEach(k => ks.splice(ks.indexOf(k), 1)); ks.splice(kit.length, 0, ...near); // Mikrofon, Karaoke-Lieder, T-Rex und Buch gleich unter den Instrumenten
   $('count').textContent = n === ks.length ? 'Alle Sticker gesammelt!' : `${n} von ${ks.length} Stickern. Schluck Neues, um es zu sammeln.`;
   const tile = k => { const c = save.album[k]; return `<button data-k="${k}" ${c ? '' : 'disabled'}${k === 'astronaut' && save.seat ? ' class="away"' : ''}><span class="pic">${c && k === 'wuerfel' ? DIE : `<img alt="" src="${k === 'mondauto' && save.seat ? icons.voll : icons[k]}"${c && inkCss(k) ? ` style="${inkCss(k)}"` : ''}>`}</span><span class="name">${c ? wordOf(k) : '?'}</span><small>${c ? c + '×' : ''}</small></button>`; };
   $('stickers').innerHTML = `<div id="kit">${kit.map(tile).join('')}${keyRow()}${kit.some(k => save.album[k]) || roars.stimme ? studio : ''}</div>` + ks.slice(kit.length).map(k => k === 'mikro' ? voiceTile() : tile(k)).join(''); pickWind(wind); showLoop(); if (baer && baer.mit && !baer.on) baer.start(kachel0('teddy'), true); // er war im Spiel dabei und kommt wieder mit
@@ -626,7 +627,7 @@ const MOVE = { still: [['none', 'none'], 60], rub: [['none', 'translate(-20px,6p
   spin: [['none', 'rotate(360deg)'], 800], rock: [['none', 'rotate(-14deg)', 'rotate(12deg)', 'rotate(-8deg)', 'none'], 1100], stomp: [['none', 'translateY(-12px) rotate(-8deg)', 'translateY(2px) scale(1.12)', 'translateY(-7px) rotate(7deg) scale(1.12)', 'none'], 800],
   fall: [['none', 'rotate(24deg)', 'rotate(82deg)', 'rotate(74deg)', 'rotate(82deg)', 'none'], 850], hit: [['none', 'scale(.9) rotate(-4deg)', 'scale(1.06) rotate(3deg)', 'none'], 190]
 };
-const HOW = {}; for (const [m, ks] of Object.entries({ fly: 'rakete', drive: 'auto waggon', rover: 'mondauto', puff: 'lok', hover: 'ufo satellit astronaut', hop: 'ball kokos alien teddy huetchen helm vogel', shake: 'krebs haus eimer spray kuhglocke', rub: 'radierer', haul: 'bagger kipper', spin: 'globus murmel planet seestern mondstein fass', still: 'buch', rock: 'boot', stomp: 'dino trex', fall: 'kegel stift rohr', hit: 'hihat trommel bass becken triangel stimme ukulele floete trompete piano' })) for (const k of ks.split(' ')) HOW[k] = m;
+const HOW = {}; for (const [m, ks] of Object.entries({ fly: 'rakete', drive: 'auto waggon', rover: 'mondauto', puff: 'lok', hover: 'ufo satellit astronaut', hop: 'ball kokos alien teddy huetchen helm vogel', shake: 'krebs zahlen haus eimer spray kuhglocke', rub: 'radierer', haul: 'bagger kipper', spin: 'globus murmel planet seestern mondstein fass', still: 'buch', rock: 'boot', stomp: 'dino trex', fall: 'kegel stift rohr', hit: 'hihat trommel bass becken triangel stimme ukulele floete trompete piano' })) for (const k of ks.split(' ')) HOW[k] = m;
 const FOOD = ['apfel', 'keks', 'donut', 'burger', 'torte'];
 function puff(b, x, y, dx, dy, size, delay, dur, col) {
   const c = document.createElement('i'); c.className = 'puff'; c.style.cssText = `left:calc(50% + ${x}px);top:calc(50% + ${y}px);width:${size}px;height:${size}px;margin:-${size / 2}px${col ? ';background:' + col : ''}`; b.querySelector('.pic').append(c);
@@ -820,7 +821,7 @@ function stir(k) {
   if (k === 'radierer') wipe();
   if (k === 'trex' && !loop) openBird();
   if (k === 'teddy' && !loop) baerTap(b);
-  if ((k === 'haus' || k === 'globus') && !loop && !bird) setTimeout(() => { if (!$('v-album').hidden && !(hop && hop.on)) openWelt(k); }, calm ? 0 : 420);
+  if ((k === 'haus' || k === 'globus' || k === 'zahlen') && !loop && !bird) setTimeout(() => { if (!$('v-album').hidden && !(hop && hop.on)) openWelt(k); }, calm ? 0 : 420);
   if (k === 'buch' && !loop && !bird) setTimeout(() => { if (!$('v-album').hidden && !(hop && hop.on)) openBook(b.querySelector('.pic')); }, 60); // Buch aufschlagen: ABC
   if (k === 'spray') { const c = tint(INK[ink.spray % INK.length]); for (let i = 0; i < 7; i++) puff(b, 12, -22, 14 + i * 5, (i % 3 - 1) * 12, 10, 380 + i * 55, 600, c); }
   if (k === 'lok') for (let i = 0; i < 4; i++) puff(b, 14, -20, -12 - i * 9, -15 - i * 2, 12, i * 130, 900); // Rauch aus dem Schornstein
@@ -841,7 +842,7 @@ const nameLater = k => { clearTimeout(nameIn); nameIn = setTimeout(() => { if (!
 function tapSticker(k, when, id) { if (baer && baer.on && k !== 'teddy') baer.react(k, $('stickers').querySelector(`[data-k=${k}]`)); blink(k); hush(); if (k === 'stimme') roar(k, .9, 1); else if (id !== undefined && roars[k + '_lang'] && ringOn(id, k)); else if (HOW[k] === 'hit' || stir(k)) sounds[k](); else tone(500, 900, .09, .12); clearTimeout(nameIn); if (loop) { if (loop.rec) attach(k, when, id); return; } if (k !== 'stimme' && !rings.has(id)) nameLater(k); }
 
 /* ---------- Eigene Stimme: sechste Taste, bleibt nur auf diesem Gerät (localStorage) ---------- */
-const FASSUNG = 2; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
+const FASSUNG = 3; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
 const VKEY = 'schluckloch-stimme', RATE = 16000; let mic = null, noMic = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 function loadVoice() { // 16-Bit-Töne als Text gespeichert
   try { const t = atob(localStorage.getItem(VKEY) || ''), n = t.length >> 1; if (!n) return; const b = ac.createBuffer(1, n, RATE), d = b.getChannelData(0); for (let i = 0; i < n; i++) { const v = t.charCodeAt(2 * i) | t.charCodeAt(2 * i + 1) << 8; d[i] = (v > 32767 ? v - 65536 : v) / 32768; } roars.stimme = b; } catch (e) {}

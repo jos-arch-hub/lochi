@@ -9,6 +9,7 @@ Spielen: https://jos-arch-hub.github.io/schluckloch/
 - **Lochspiel:** allein oder zu zweit gegeneinander, in verschiedenen Welten
 - **Album:** alle Spielsachen antippen, hören und ausprobieren. Auf den Instrumenten kann man spielen und sich aufnehmen
 - **ABC-Buch:** Buchstaben anhören, suchen und nachmalen
+- **Zahlenwürfel:** zählen, plus, minus, mal und geteilt, von 5 bis 100
 - **Puppenhaus:** Kinder passend anziehen
 - **Globus:** Länder entdecken und suchen
 - **Sprachen:** Wörter auf Englisch, Französisch, Spanisch und Italienisch
@@ -25,6 +26,7 @@ Das Spiel braucht keinen Build. `index.html` lädt diese Dateien:
 | `toys.js` | Spielsachen |
 | `hopser.js` | Krater-Hopser |
 | `lernen.js` | ABC-Buch und Sprachen |
+| `zahlen.js` | Rechnen mit dem Zahlenwürfel |
 | `stimmen.js` | Verzeichnis der Sätze in `stimme_*.mp3` |
 | `puppen.js` | Puppenhaus |
 | `globus.js` | Globus |

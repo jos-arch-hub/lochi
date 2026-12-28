@@ -37,6 +37,11 @@
         ...[-1, 0, 1].map(i => ['tube', [YEL, PNK, YEL][i + 1], [[i * .07, 2.42, -.08, .09], [i * .17, 2.62, -.14, .1], [i * .3, 2.78 - Math.abs(i) * .1, -.24, .03]]]),
         ...[-1, 1].flatMap(x => [['tube', c, [[x * .34, 1.42, 0, .16], [x * .72, 1.44, .02, .14], [x * 1.05, 1.66, .06, .12]]], ['sph', '#f3c19a', .15, x * 1.12, 1.76, .07], ...[0, 1, 2].map(i => ['tube', [YEL, ORA, PNK][i], [[x * (.52 + i * .2), 1.4 + i * .07, -.04, .1], [x * (.58 + i * .23), 1.12 + i * .1, -.07, .12], [x * (.6 + i * .27), .86 + i * .16, -.1, .04]]]), ['cyl', c, .17, .16, .5, x * .22, .5, 0], ['cyl', ORA, .2, .19, .22, x * .22, .26, 0], ['box', ORA, .32, .2, .5, x * .22, .1, .08, .08]]),
         ['box', PNK, .95, 1.15, .07, 0, .92, -.4, .03], ['box', PNK, .7, .16, .3, 0, 1.52, -.25, .06]] },
+    zahlen: { one: 'Zahlenwürfel', many: 'Zahlenwürfel', need: .92, colors: [WHT], hit: [box(1.1, 1.1, 1.1, 0, .55, 0)],
+      look: c => { const Z = [[[-.13, .15], [.04, .29], [.04, 0], [.04, -.29]], [[-.18, .15], [-.08, .28], [.09, .28], [.17, .13], [.04, -.06], [-.17, -.27], [0, -.27], [.19, -.27]], [[-.16, .25], [.03, .29], [.15, .16], [-.02, .02], [.17, -.12], [.03, -.29], [-.17, -.23]]], put = [(u, v) => [u, v + .55, .57], (u, v) => [.57, v + .55, -u], (u, v) => [u, 1.12, -v]];
+        const strich = (f, l, r = .062) => ['tube', WHT, l.map(p => [...f(p[0] * 1.15, p[1] * 1.15), r])], back = [(u, v) => [-u, v + .55, -.57], (u, v) => [-.57, v + .55, u]];
+        return [['box', c, 1.1, 1.1, 1.1, 0, .55, 0, .13], ['box', RED, .88, .88, .06, 0, .55, .53, .03], ['box', BLU, .06, .88, .88, .53, .55, 0, .03], ['box', GRN, .88, .06, .88, 0, 1.08, 0, .03], ['box', ORA, .88, .88, .06, 0, .55, -.53, .03], ['box', PNK, .06, .88, .88, -.53, .55, 0, .03],
+          ...Z.map((l, i) => strich(put[i], l)), strich(back[0], [[-.25, 0], [0, 0], [.25, 0]]), strich(back[0], [[0, -.25], [0, 0], [0, .25]]), strich(back[1], [[-.25, 0], [0, 0], [.25, 0]])]; } },
     ball: { one: 'Ball', many: 'Bälle', need: 1, bounce: .6, roll: .9, density: .35, colors: [RED, BLU, ORA], hit: [sph(.85, 0, .85, 0)],
       look: c => [['beach', c, .85, 0, .85, 0]] },
     buch: { one: 'Buch', many: 'Bücher', need: 1.35, colors: [BLU, RED, GRN], hit: [box(2.2, .5, 1.6, 0, .25, 0)],
@@ -195,7 +200,7 @@
 
   // Im Zimmer kommt nach und nach Neues dazu: ab welchem Level es ein Ding gibt (alles andere von Anfang an)
   const AB = { radierer: 3, triangel: 3, floete: 4, kuhglocke: 4, trompete: 6, vogel: 6, ukulele: 7, bass: 7, spray: 7, piano: 8, becken: 8, globus: 8 };
-  root.Levels.forEach((l, i) => { for (const k in l.items) if (AB[k] > i + 1) delete l.items[k]; else if (l.items[k] > 4) l.items[k] = Math.max(l.goal[k] || 0, Math.round(l.items[k] * .8)); });
+  root.Levels.forEach((l, i) => { if (i < 8 || i > 9) l.items.zahlen = 2; for (const k in l.items) if (AB[k] > i + 1) delete l.items[k]; else if (l.items[k] > 4) l.items[k] = Math.max(l.goal[k] || 0, Math.round(l.items[k] * .8)); });
 
   const W = root.Worlds = {
     zimmer: { name: 'Zimmer', icon: 'teddy', levels: root.Levels },
