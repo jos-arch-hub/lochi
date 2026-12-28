@@ -27,7 +27,7 @@ Im Lochspiel schluckt man Sachen. Alles, was einmal geschluckt wurde, liegt dana
 
 ### Die Wege im Einzelnen
 
-- **Kochen:** Kochmütze antippen, Gericht wählen. Es gibt gekochtes Ei, Spiegelei, Gemüsebraten, Fleischbraten und Pizza. Herausholen geht jederzeit: Zu früh ist das Ei noch flüssig und läuft aus, das Fleisch innen rot, der Teig roh (der Knopf „Weiter garen!“ schiebt es zurück, außer beim gekochten Ei). Im grünen Bereich gelingt ein weiches Frühstücksei. Bleibt das Ei länger drin, ist es hart gekocht, und das ist kein Fehler.
+- **Kochen:** Kochmütze antippen, Gericht wählen. Es gibt gekochtes Ei, Spiegelei, Gemüsebraten, Fleischbraten, Pizza und Kartoffeln mit Quark und Schnittlauch. Herausholen geht jederzeit: Zu früh ist das Ei noch flüssig und läuft aus, das Fleisch innen rot, der Teig roh (der Knopf „Weiter garen!“ schiebt es zurück, außer beim gekochten Ei). Im grünen Bereich gelingt ein weiches Frühstücksei. Bleibt das Ei länger drin, ist es hart gekocht, und das ist kein Fehler. Auch Kartoffeln dürfen länger kochen, zu früh sind sie noch hart.
 - **Rechnen:** Zahlenwürfel antippen. Zählen, plus, minus, mal und geteilt, von 5 bis 100.
 - **ABC-Buch:** Buch antippen. Buchstaben anhören, suchen und nachmalen.
 - **Teddy:** Teddy antippen, dann ist er unterwegs. Nur dann wird vorgelesen: im Buch, beim Rechnen, beim Kochen, im Puppenhaus, auf dem Globus und am Strand. Noch einmal antippen, und er geht wieder schlafen.
@@ -49,8 +49,8 @@ Im Lochspiel schluckt man Sachen. Alles, was einmal geschluckt wurde, liegt dana
 - **Bermuda-Dreieck:** Das kleine Boot im Atlantik antippen. Es spielt ein Seemannslied, und am Ende verschluckt es das Meer. Aber nur kurz.
 - **Ghana:** antippen, dann spielt eine Tanzkapelle Highlife.
 - **Musik auf dem Globus:** In Ghana und beim Boot im Bermuda-Dreieck gibt es neben dem Namen einen Knopf für Play und Stopp. In Ghana fängt die Musik nach der Begrüßung auch von selbst an.
-- **Puerto Rico:** Der Knopf „Musik von der Insel, Bad Bunny“ öffnet Spotify.
-- **Tiere:** Ab und zu taucht im Meer ein kleiner Wal auf und spritzt, oder zwei Delfine springen. In der Antarktis wohnen Pinguine, am Nordpol liegen Robben auf dem Eis. Antippen, und das Tier ruft.
+- **Puerto Rico:** Der Knopf „Musik von der Insel, Bad Bunny“ öffnet einen kleinen Abspieler von Tidal, direkt im Spiel (Hörprobe, mit Abo das ganze Lied). „Läuft nicht? Hier tippen!“ wechselt zum Abspieler von Spotify. Beide werden erst beim Antippen geladen.
+- **Tiere:** Ab und zu taucht im Meer ein kleiner Wal auf und spritzt, noch öfter springen zwei Delfine. In der Antarktis wohnen Pinguine, am Nordpol liegen Robben auf dem Eis. Antippen, und das Tier ruft.
 - **Meere und Seen:** Wasser antippen, dann leuchtet das Meer auf und sein Name erscheint, vom Pazifischen Ozean bis zu Nordsee, Ostsee und Schwarzem Meer. Auch die ganz großen Seen lassen sich antippen, zum Beispiel die Großen Seen, der Viktoriasee und der Baikalsee. Kleine Meere und Seen gehen am besten herangezoomt.
 - **Kleine Inseln und Länder** wie Malta oder Mallorca erscheinen erst beim Heranzoomen.
 
