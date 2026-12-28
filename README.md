@@ -50,10 +50,11 @@ Alles zum Musikmachen liegt zusätzlich im **Musikstudio**: Instrumente, Aufnahm
 - **Freiheitsstatue:** Sie steht in der Mitte der USA. Sobald man die Bundesstaaten sieht, wandert sie nach New York City.
 - **Länder suchen:** oben umschalten, dann fünf Länder finden.
 - **Hawaii:** antippen und auf „Schau dir die Insel näher an!“ tippen, oder dort ganz nah heranzoomen. Man fliegt bis zum **Strand** und kann Sandburgen bauen, baggern und eine Welle rufen.
+- **Madagaskar:** Vor der Küste ankert ein Segelschiff, wie im Lied. Antippen zeigt Madagaskar mit dem Play-Knopf.
 - **Bermuda-Dreieck:** Das kleine Boot im Atlantik antippen. Es spielt ein Seemannslied, und am Ende verschluckt es das Meer. Aber nur kurz.
 - **Ghana:** antippen, dann spielt eine Tanzkapelle Highlife.
 - **Musik auf dem Globus:** In Ghana und beim Boot im Bermuda-Dreieck gibt es neben dem Namen einen Knopf für Play und Stopp. In Ghana fängt die Musik nach der Begrüßung auch von selbst an.
-- **Musik aus aller Welt:** Diese Orte haben einen Play-Knopf über der Infokachel: New York (A Tribe Called Quest, „Oh My God“), Kalifornien (Red Hot Chili Peppers, „Californication“), Georgia (Outkast, „Hey Ya!“), Puerto Rico (Bad Bunny, „DtMF“) und Madagaskar (Freddy Quinn, „Wir lagen vor Madagaskar“).
+- **Musik aus aller Welt:** Diese Orte haben einen Play-Knopf über der Infokachel: New York (Frank Sinatra, „New York, New York“), Kalifornien (Red Hot Chili Peppers, „Californication“), Georgia (Outkast, „Hey Ya!“), Puerto Rico (Bad Bunny, „DtMF“) und Madagaskar (Freddy Quinn, „Wir lagen vor Madagaskar“).
 - **Musik beim Weiterreisen:** Die Musik läuft weiter, während man den Globus dreht und andere Länder antippt. Sie kommt aus einem kleinen Abspieler von Spotify, der über der Infokachel schwebt (Hörprobe, mit Anmeldung das ganze Lied). Er wird erst beim Antippen geladen. Stopp hält an, das X schließt ihn.
 - **Tiere:** Ab und zu taucht im Meer ein kleiner Wal auf und spritzt, noch öfter springen zwei Delfine. In der Antarktis wohnen Pinguine, am Nordpol liegen Robben auf dem Eis. Antippen, und das Tier ruft.
 - **Meere und Seen:** Wasser antippen, dann leuchtet das Meer auf und sein Name erscheint, vom Pazifischen Ozean bis zu Nordsee, Ostsee und Schwarzem Meer. Auch die ganz großen Seen lassen sich antippen, zum Beispiel die Großen Seen, der Viktoriasee und der Baikalsee. Kleine Meere und Seen gehen am besten herangezoomt.
