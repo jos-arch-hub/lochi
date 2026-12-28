@@ -37,7 +37,8 @@ Im Lochspiel schluckt man Sachen. Alles, was einmal geschluckt wurde, liegt dana
 - **Supervogel:** Gedrückt halten, dann spielt er ein Jazz-Solo.
 - **Buntstift und Sprühdose:** Aus der Karte herausziehen und über das Album malen. Der Radierer wischt alles weg.
 - **Kleine Lieder:** Zum Beispiel Supervogel, Ente, Lok, Boot, Rakete, Bagger, Langhals und Torte haben ein eigenes Lied. Das Mikrofon mit der eigenen Aufnahme darauf ziehen, dann singt die eigene Stimme.
-- **Musik aufnehmen:** Unter den Instrumenten auf Aufnehmen tippen und spielen. Gedrückt halten macht den Ton länger.
+- **Musik aufnehmen:** Unter den Instrumenten auf Aufnehmen tippen und spielen. Gedrückt halten macht den Ton länger. Das Antippen eines Instruments spielt den Ton, den man darauf zuletzt gespielt hat.
+- **Band zu zweit:** Der Knopf liegt unter den Instrumenten. Paul und Levi haben jeder eine eigene Bildschirmhälfte: hochkant oben und unten, quer links und rechts. Jeder wählt Schlagzeug, Piano, Ukulele, Flöte oder Trompete (was schon geschluckt wurde). Der runde Pfeil dreht die obere Hälfte um, wenn man sich gegenübersitzt.
 
 ### Auf dem Globus
 
@@ -65,6 +66,7 @@ Das Spiel braucht keinen Build. `index.html` lädt diese Dateien:
 | `puppen.js` | Puppenhaus |
 | `globus.js` | Globus |
 | `flaggen.js` | Flaggen der Länder ohne eigenes Bild |
+| `band.js` | Band zu zweit |
 | `teddy.js` | Teddy |
 | `game.js` | Lochspiel, Album und Töne |
 

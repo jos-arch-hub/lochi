@@ -354,7 +354,7 @@ const WIRBEL = .45, dance = on => { const b = $('stickers').querySelector('[data
 function ringOff(id) {
   const x = rings.get(id); if (!x) return; rings.delete(id); if (isWind(x.k) && /^[tp]/.test(x.k)) valves(x.k, .2); if (x.k === 'trommel') { clearTimeout(x.dance); dance(0); } const n = ac.currentTime, drum = x.k === 'trommel', tap = n - x.t < (drum ? WIRBEL + .05 : .3), hat = x.k === 'hihat', w = isWind(x.k), at = tap && drum ? n : tap ? Math.max(hat || w ? n : 0, x.t + (hat ? .05 : w ? x.k[0] === 'u' ? 1.5 : x.k[0] === 'p' ? .55 : .24 : .55)) : n, c = hat ? .035 : w ? x.k[0] === 'u' ? tap ? .35 : .12 : x.k[0] === 'p' ? .11 : .045 : drum ? .03 : tap ? .16 : .06; if (hat && !tap) roar('hihat_zu', .35, 1);
   if (x.h && loop === x.loop) { loop.fresh[x.h] = Math.max(x.next, n); if (!tap && hits().some(h => baseOf(h) === x.h)) putHit(x.h, Math.max(drum ? 2 : 1, Math.min(14, steps(), Math.round((n - x.t) / HALF)))); }
-  cut(x.o, x.v, at, c); if (!loop && !$('v-album').hidden && (!w || x.name)) nameLater(tileOf(x.k));
+  cut(x.o, x.v, at, c); if (!loop && !(band && band.on) && !$('v-album').hidden && (!w || x.name)) nameLater(tileOf(x.k));
 }
 const stomp = big => { tone(big ? 95 : 120, 38, .16, .3); noise(big ? 260 : 340, 90, .12, .5, 'lowpass'); };
 const crunch = (n, f) => { for (let i = 0; i < n; i++) noise(f, f * .6, .07, .5, 'bandpass', i * .11, 1.5); };
@@ -559,7 +559,12 @@ function album() {
   view('album'); const ks = Object.keys(Toys).sort((a, b) => kit.includes(b) - kit.includes(a) || Toys[a].need - Toys[b].need), n = ks.filter(k => save.album[k]).length; ks.splice(0, kit.length, ...kit); ks.splice(ks.indexOf('mondauto'), 1); ks.splice(ks.indexOf('astronaut') + 1, 0, 'mondauto'); const near = ['mikro', ...Object.keys(SONGS), 'trex', 'buch', 'zahlen', 'kochen', 'haus', 'globus', 'teddy'].filter(k => Toys[k]); near.forEach(k => ks.splice(ks.indexOf(k), 1)); ks.splice(kit.length, 0, ...near); // Mikrofon, Karaoke-Lieder, T-Rex und Buch gleich unter den Instrumenten
   $('count').textContent = n === ks.length ? 'Alle Sticker gesammelt!' : `${n} von ${ks.length} Stickern. Schluck Neues, um es zu sammeln.`;
   const tile = k => { const c = save.album[k]; return `<button data-k="${k}" ${c ? '' : 'disabled'}${k === 'astronaut' && save.seat ? ' class="away"' : ''}><span class="pic">${c && k === 'wuerfel' ? DIE : `<img alt="" src="${k === 'mondauto' && save.seat ? icons.voll : icons[k]}"${c && inkCss(k) ? ` style="${inkCss(k)}"` : ''}>`}</span><span class="name">${c ? wordOf(k) : '?'}</span><small>${c ? c + '×' : ''}</small></button>`; };
-  $('stickers').innerHTML = `<div id="kit">${kit.map(tile).join('')}${keyRow()}${kit.some(k => save.album[k]) || roars.stimme ? studio : ''}</div>` + ks.slice(kit.length).map(k => k === 'mikro' ? voiceTile() : tile(k)).join(''); pickWind(wind); showLoop(); if (baer && baer.mit && !baer.on) baer.start(kachel0('teddy'), true); // er war im Spiel dabei und kommt wieder mit
+  $('stickers').innerHTML = `<div id="kit">${kit.map(tile).join('')}${keyRow()}${kit.some(k => save.album[k]) || roars.stimme ? studio : ''}${window.Band && kit.some(k => save.album[k]) ? bandKnopf() : ''}</div>` + ks.slice(kit.length).map(k => k === 'mikro' ? voiceTile() : tile(k)).join(''); pickWind(wind); showLoop(); if (baer && baer.mit && !baer.on) baer.start(kachel0('teddy'), true); // er war im Spiel dabei und kommt wieder mit
+}
+const bandKnopf = () => { const h = kit.filter(k => save.album[k]), a = h.find(k => drums.includes(k)) || h[0], b = h.slice().reverse().find(k => k !== a) || a; return `<button id="bandan"><img alt="" src="${icons[a]}">Band zu zweit<img alt="" src="${icons[b]}"></button>`; };
+let band = null; function openBand() { // zwei Kinder, zwei Hälften, zwei Instrumente (band.js)
+  if (!band) band = Band({ icons, hat: k => !!save.album[k], wahl: () => save.band, merke: w => { save.band = w; store(); }, an: (id, k) => { if (isWind(k) || roars[k + '_lang'] ? !ringOn(id, k) : true) if (!isWind(k)) sounds[k](); }, aus: ringOff, ende: () => { const b = $('bandan'); if (b) b.focus({ preventScroll: true }); } });
+  audio(); if (mic) stopMic(); stopLoop(); still(); closeBird(); band.open();
 }
 const kachel0 = k => $('stickers').querySelector(`[data-k=${k}]`);
 function who() { state = 'who'; view('who'); $('veil').hidden = false; }
@@ -834,8 +839,9 @@ function stir(k) {
 const HUES = ['#e5382f', '#ff8a1f', '#ffd23a', '#2ba860', '#2f8de4', '#8a55cc'], haveWind = () => Object.keys(winds).filter(k => save.album[k]);
 const keyRow = () => haveWind().length ? `<div id="keys">${HUES.map((c, i) => `<button data-n="${i}" style="--c:${c}">${'CDEFGA'[i]}</button>`).join('')}</div>` : '';
 function pickWind(w) { const have = haveWind(); wind = have.includes(w) ? w : have[0] || wind; for (const k in winds) { const b = $('stickers').querySelector(`[data-k=${k}]`); if (b) b.classList.toggle('sel', k === wind && have.length > 0); } }
+const letzterTon = {}; // je Instrument der zuletzt gespielte Ton; das Antippen des Instruments spielt ihn wieder
 function toot(n, when, id, name) {
-  const k = wind + n; if (baer && baer.on) baer.react(k, $('stickers').querySelector(`[data-k=${wind}]`)); blink(k); hush(); clearTimeout(nameIn); if (!ringOn(id, k)) return; rings.get(id).name = name; if (loop && loop.rec) attach(k, when, id);
+  const k = wind + n; letzterTon[wind] = n; if (baer && baer.on) baer.react(k, $('stickers').querySelector(`[data-k=${wind}]`)); blink(k); hush(); clearTimeout(nameIn); if (!ringOn(id, k)) return; rings.get(id).name = name; if (loop && loop.rec) attach(k, when, id);
 }
 function attach(k, when, id) { const h = record(k, when ? Math.min(.3, Math.max(0, (performance.now() - when) / 1000)) : 0), x = rings.get(id); if (x && x.k === k) { x.h = h; x.loop = loop; x.next = loop.fresh[h]; loop.fresh[h] = Infinity; } }
 function flash(b) { if (!b) return; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); }
@@ -844,7 +850,7 @@ const nameLater = k => { clearTimeout(nameIn); nameIn = setTimeout(() => { if (!
 function tapSticker(k, when, id) { if (baer && baer.on && k !== 'teddy') baer.react(k, $('stickers').querySelector(`[data-k=${k}]`)); blink(k); hush(); if (k === 'stimme') roar(k, .9, 1); else if (id !== undefined && roars[k + '_lang'] && ringOn(id, k)); else if (HOW[k] === 'hit' || stir(k)) sounds[k](); else tone(500, 900, .09, .12); clearTimeout(nameIn); if (loop) { if (loop.rec) attach(k, when, id); return; } if (k !== 'stimme' && !rings.has(id)) nameLater(k); }
 
 /* ---------- Eigene Stimme: sechste Taste, bleibt nur auf diesem Gerät (localStorage) ---------- */
-const FASSUNG = 9; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
+const FASSUNG = 10; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
 const VKEY = 'schluckloch-stimme', RATE = 16000; let mic = null, noMic = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 function loadVoice() { // 16-Bit-Töne als Text gespeichert
   try { const t = atob(localStorage.getItem(VKEY) || ''), n = t.length >> 1; if (!n) return; const b = ac.createBuffer(1, n, RATE), d = b.getChannelData(0); for (let i = 0; i < n; i++) { const v = t.charCodeAt(2 * i) | t.charCodeAt(2 * i + 1) << 8; d[i] = (v > 32767 ? v - 65536 : v) / 32768; } roars.stimme = b; } catch (e) {}
@@ -935,12 +941,12 @@ function loopButton(l) {
 }
 const noteAt = (x, y) => { const e = document.elementFromPoint(x, y), b = e && e.closest('#keys button'); return b ? +b.dataset.n : -1; };
 $('stickers').addEventListener('pointerdown', e => {
-  const n = e.target.closest('#keys button'), w = e.target.closest('button[data-k]:not(:disabled)'); if (n) { audio(); toot(+n.dataset.n, e.timeStamp, e.pointerId); const x = rings.get(e.pointerId); if (x) x.slide = +n.dataset.n; } else if (w && winds[w.dataset.k]) { audio(); pickWind(w.dataset.k); toot(0, e.timeStamp, e.pointerId, true); }
+  const n = e.target.closest('#keys button'), w = e.target.closest('button[data-k]:not(:disabled)'); if (n) { audio(); toot(+n.dataset.n, e.timeStamp, e.pointerId); const x = rings.get(e.pointerId); if (x) x.slide = +n.dataset.n; } else if (w && winds[w.dataset.k]) { audio(); pickWind(w.dataset.k); toot(letzterTon[wind] || 0, e.timeStamp, e.pointerId, true); }
 });
 addEventListener('pointermove', e => { const x = rings.get(e.pointerId); if (!x || x.slide === undefined) return; const n = noteAt(e.clientX, e.clientY); if (n >= 0 && n !== x.slide) { toot(n, e.timeStamp, e.pointerId); const y = rings.get(e.pointerId); if (y) y.slide = n; } }); // über die Tasten wischen
 $('stickers').addEventListener('pointerdown', e => { const b = e.target.closest('button[data-k]:not(:disabled)'); if (b && (drums.includes(b.dataset.k) || b.dataset.k === 'stimme' && roars.stimme && !mic && loop && loop.rec)) { const w = e.timeStamp; audio(); tapSticker(b.dataset.k, w, e.pointerId); } });
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => ringOff(e.pointerId));
-$('stickers').onclick = e => { const nk = e.target.closest('#keys button'), wk = e.target.closest('button[data-k]'); if (nk || wk && winds[wk.dataset.k]) { if (!e.detail) { audio(); if (!nk) pickWind(wk.dataset.k); toot(nk ? +nk.dataset.n : 0, 0, 'key'); ringOff('key'); } return; } const l = e.target.closest('[data-l]'); if (l) return l.dataset.l === 'neu' ? listen() : loopButton(l.dataset.l); const b = e.target.closest('button[data-k]'); if (b && b.dataset.k === 'stimme') { if (mic) stopMic(); else if (bird) { blink('stimme'); audio(); sounds.mikro(); nameLater('mikro'); } else if (roars.stimme) { if (!e.detail || !(loop && loop.rec)) tapSticker('stimme'); } else if (noMic) { blink('stimme'); audio(); sounds.mikro(); } else listen(); return; } if (b && !(drums.includes(b.dataset.k) && e.detail)) tapSticker(b.dataset.k); };
+$('stickers').onclick = e => { if (e.target.closest('#bandan')) return openBand(); const nk = e.target.closest('#keys button'), wk = e.target.closest('button[data-k]'); if (nk || wk && winds[wk.dataset.k]) { if (!e.detail) { audio(); if (!nk) pickWind(wk.dataset.k); toot(nk ? +nk.dataset.n : letzterTon[wind] || 0, 0, 'key'); ringOff('key'); } return; } const l = e.target.closest('[data-l]'); if (l) return l.dataset.l === 'neu' ? listen() : loopButton(l.dataset.l); const b = e.target.closest('button[data-k]'); if (b && b.dataset.k === 'stimme') { if (mic) stopMic(); else if (bird) { blink('stimme'); audio(); sounds.mikro(); nameLater('mikro'); } else if (roars.stimme) { if (!e.detail || !(loop && loop.rec)) tapSticker('stimme'); } else if (noMic) { blink('stimme'); audio(); sounds.mikro(); } else listen(); return; } if (b && !(drums.includes(b.dataset.k) && e.detail)) tapSticker(b.dataset.k); };
 $('goals').onclick = e => { const b = e.target.closest('button'); if (!b) return; sounds[b.dataset.k](); };
 // Aufwecken: drei Sekunden halten, damit es nicht aus Versehen passiert
 let hold = 0; const letGo = () => { clearTimeout(hold); hold = 0; $('wake').classList.remove('on'); };

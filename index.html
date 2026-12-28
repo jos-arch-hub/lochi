@@ -124,7 +124,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .puff{position:absolute;border-radius:50%;background:#aaa3b3;pointer-events:none}.art{position:absolute;left:50%;top:0;width:84px;height:66px;margin-left:-42px;fill:none;stroke:var(--red);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}#stickers .art~img{position:relative}#stickers .face{position:absolute;inset:0;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:4px;border-radius:6px;background:#fffdf6;border:1px solid #d9ccb4;backface-visibility:hidden}.face .dot{margin:1px;border-radius:50%;background:var(--ink)}
 #stickers button{touch-action:manipulation;-webkit-touch-callout:none}#stickers img{pointer-events:none}#stickers button:not(:disabled):active{transform:scale(.94);background:var(--sky)}#stickers button:focus{outline:none}#stickers button:focus-visible{outline:3px solid var(--ink)}#stickers .tap{animation:tap .45s ease-out}#loop{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 52px;gap:8px;align-items:center}
 #dots{grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:9px;height:26px}#dots i{width:14px;height:14px;border-radius:50%;background:#fff8ea;border:3px solid #a87400}#dots .one{width:20px;height:20px}#dots .has{background:var(--red)}#dots .now{border-color:var(--ink);transform:scale(1.3)}
-#loop [data-l=bin]{width:100%}#loop svg{width:26px;height:26px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#loop .b2,#loop .back .b1{display:none}#loop .back .b2{display:inline}
+#stickers #kit #bandan{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;border-radius:18px;background:linear-gradient(90deg,#8a55cc 50%,#e0661a 50%);color:#fff;font-size:21px;font-weight:700;box-shadow:0 4px 0 #0003;text-shadow:0 1px 3px #0008}#bandan img{width:44px;height:44px;object-fit:contain}#loop [data-l=bin]{width:100%}#loop svg{width:26px;height:26px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#loop .b2,#loop .back .b1{display:none}#loop .back .b2{display:inline}
 #stickers #loop button{display:flex;align-items:center;justify-content:center;gap:7px;padding:0 4px;min-height:48px;font-size:14px;background:#fff}#stickers #loop button:disabled{opacity:.5}
 #loop [data-l=rec] i{flex:none;width:16px;height:16px;border-radius:50%;background:var(--red)}#stickers #loop [data-l=rec].on{background:var(--red);color:#fff}#loop [data-l=rec].on i{background:#fff}
 #loop [data-l=play] i{flex:none;border:8px solid transparent;border-left:13px solid var(--ink);border-right:0}#loop [data-l=play].on i{border:0;width:14px;height:14px;background:var(--ink)}
@@ -177,6 +177,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 <script src="strand.js"></script>
 <script src="flaggen.js"></script>
 <script src="globus.js"></script>
+<script src="band.js"></script>
 <script src="teddy.js"></script>
 <script src="game.js"></script>
 </body>

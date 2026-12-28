@@ -287,7 +287,7 @@ window.Teddy = function (X) {
     if (same || !seen) return run(me, ...(same ? after : tail)); run(go(to), me, ...after); }
 
   /* ---------- Unterspiele: zuschauen und harmloser Schabernack am Rand ---------- */
-  const OV = ['strand', 'zahlen', 'kochen', 'globus', 'puppen', 'hop', 'abc', 'sing', 'lang'], TAPS = 'button,a,input,select,label,[role=button],[role=slider],[draggable=true]';
+  const OV = ['band', 'strand', 'zahlen', 'kochen', 'globus', 'puppen', 'hop', 'abc', 'sing', 'lang'], TAPS = 'button,a,input,select,label,[role=button],[role=slider],[draggable=true]';
   function panelOf(r) { let b = r; for (let n = 0; n < 3; n++) { const q = b.getBoundingClientRect(); if (q.width * q.height < innerWidth * innerHeight * .97) return b; const k = [...b.children].find(z => { if (z.tagName === 'STYLE' || z.tagName === 'CANVAS' || z.matches(TAPS)) return false; const h = z.getBoundingClientRect().height; return h > innerHeight * .3 && h < innerHeight * .97; }); if (!k) return null; b = k; } return b === r ? null : b; }
   function free(q) { // nichts Bedienbares unter dem Kasten?
     const o = ov.el, big = [q[0] - 4, q[1] - 4, q[2] + 4, q[3] + 4]; for (const b of o.querySelectorAll(TAPS)) if (cross(big, rc(b)) && b.getClientRects().length && getComputedStyle(b).visibility !== 'hidden') return false;
