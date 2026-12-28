@@ -321,6 +321,11 @@ function noise(f, f2, len, vol, type, at, q) {
   b.frequency.setValueAtTime(f, t); b.frequency.exponentialRampToValueAtTime(f2, t + len); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
   o.connect(b).connect(g).connect(bus()); o.start(t); o.stop(t + len);
 }
+// Motor: läuft durch, bis aus() kommt. Zwei Wellen, ein Filter und ein Tuckern
+const motorTon = () => {
+  if (!ac || mute || ac.state !== 'running') return null; const o = ac.createOscillator(), o2 = ac.createOscillator(), lf = ac.createOscillator(), tg = ac.createGain(), am = ac.createGain(), b = ac.createBiquadFilter(), g = ac.createGain(); b.type = 'lowpass'; b.Q.value = 1.2; g.gain.value = 0; tg.gain.value = 0; lf.type = 'triangle'; o.connect(b); o2.connect(b); b.connect(am).connect(g).connect(bus()); lf.connect(tg).connect(am.gain); for (const x of [o, o2, lf]) x.start();
+  return { setz(w, f, t, p, v) { const n = ac.currentTime, z = (q, x, k = .07) => q.setTargetAtTime(x, n, k); if (o.type !== w) o.type = o2.type = w; z(o.frequency, f); z(o2.frequency, f * 2.02); z(lf.frequency, f / 4); z(b.frequency, t); z(tg.gain, p * .5, .1); z(am.gain, 1 - p * .5, .1); z(g.gain, mute ? 0 : v, .09); }, aus() { const n = ac.currentTime; g.gain.setTargetAtTime(0, n, .06); for (const x of [o, o2, lf]) x.stop(n + .4); } };
+};
 // Stimme: Sägezahn durch ein Formantfilter; fs = Tonhöhenverlauf
 function voice(fs, len, vol, form, at, wob) {
   if (!ac || mute || ac.state !== 'running') return; const t = ac.currentTime + (at || 0), o = ac.createOscillator(), b = ac.createBiquadFilter(), g = ac.createGain();
@@ -574,7 +579,7 @@ const musik = (datei, warte, melde = () => {}, direkt) => {
   }
   return () => { aus = true; uhren.forEach(clearTimeout); weg(); if (ton) sp.pause(); }; };
 document.addEventListener('visibilitychange', () => { if (document.hidden && spieler && !spieler.paused) { spieler.pause(); if (spieler.onended) spieler.onended(); } }); // andere App offen: Musik aus
-const kiste = (k, who) => ({ helfer: (...a) => baer && baer.on && baer.koche(...a), hilf: (...a) => baer && baer.on && baer.hilf(...a), tone, noise, musik, bereit: datei => { if (ac) stueck(datei).catch(() => {}); }, hush, icons, calm, speak: (t, l, rate, more) => { const w = who(l); speak(t, l, rate, more, w); if (w !== 'still' && w !== 'radio' && baer && baer.on) baer.talk(Mund.dauer(w, t)); },
+const kiste = (k, who) => ({ helfer: (...a) => baer && baer.on && baer.koche(...a), hilf: (...a) => baer && baer.on && baer.hilf(...a), tone, noise, motor: motorTon, musik, bereit: datei => { if (ac) stueck(datei).catch(() => {}); }, hush, icons, calm, speak: (t, l, rate, more) => { const w = who(l); speak(t, l, rate, more, w); if (w !== 'still' && w !== 'radio' && baer && baer.on) baer.talk(Mund.dauer(w, t)); },
   shot: (...a) => { const r = shot(...a); size(); gl.render(scene, cam); return r; }, ende: () => { const b = $('stickers').querySelector(`[data-k=${k}]`); if (b) b.focus({ preventScroll: true }); } });
 const still = () => { stopSong(); clearTimeout(nameIn); audio(); };
 const vor = k => () => baer && baer.on ? k : 'still'; // Vorleser ist nur der Teddy; ohne ihn bleibt es still
@@ -948,7 +953,7 @@ const hell = st => `rgb(${[127, 208, 247].map(c => Math.round(255 - (255 - c) * 
 function tapSticker(k, when, id, st = 1) { if (baer && baer.on && k !== 'teddy') baer.react(k, $('stickers').querySelector(`[data-k=${k}]`)); blink(k, false, st); hush(); if (k === 'stimme') roar(k, .9, 1); else if (id !== undefined && roars[k + '_lang'] && ringOn(id, k, st)); else if (HOW[k] === 'hit' || stir(k)) sounds[k](st); else tone(500, 900, .09, .12); clearTimeout(nameIn); if (loop) { if (loop.rec) attach(k, when, id, st); return; } if (k !== 'stimme' && !rings.has(id)) nameLater(k); }
 
 /* ---------- Eigene Stimme: sechste Taste, bleibt nur auf diesem Gerät (localStorage) ---------- */
-const FASSUNG = 54; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
+const FASSUNG = 55; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
 const VKEY = 'schluckloch-stimme', RATE = 16000; let mic = null, noMic = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 function loadVoice() { // 16-Bit-Töne als Text gespeichert
   try { const t = atob(localStorage.getItem(VKEY) || ''), n = t.length >> 1; if (!n) return; const b = ac.createBuffer(1, n, RATE), d = b.getChannelData(0); for (let i = 0; i < n; i++) { const v = t.charCodeAt(2 * i) | t.charCodeAt(2 * i + 1) << 8; d[i] = (v > 32767 ? v - 65536 : v) / 32768; } roars.stimme = b; } catch (e) {}
