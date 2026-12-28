@@ -100,6 +100,11 @@ Alles zum Musikmachen liegt zusätzlich im **Musikstudio**: Instrumente, Aufnahm
 - **Miami, vom Dach springen:** Mit dem Aufzug aufs Dach und über den Rand gehen. Bei hohen Häusern geht der Fallschirm von allein auf, bei kleinen hüpft man einfach hinunter.
 - **Miami, Zebrastreifen:** Wer am Zebrastreifen steht, für den halten die Autos an.
 - **Miami, Schwimmbecken:** Im großen Becken und in den Teichen der Parks können die Kinder schwimmen. Autos kommen nicht hinein.
+- **Miami, Logo:** Beim Anflug vom Globus erscheint ein eigenes Logo mit Paul und Levi im Cabrio.
+- **Miami, Hüte:** Im Modeladen gibt es neben dem T-Shirt einen Knopf mit Hut. Er wechselt nur den Hut, so lässt sich alles mischen.
+- **Miami, Ringe in der Luft:** Im Osten über dem Meer, auf der kleinen Karte mit gelben Kreisen. Man sieht sie nur beim Fliegen. Hubschrauber, Propellerflugzeuge und Düsenflugzeuge haben jeweils eigene Ringe. Der gelbe Pfeil zeigt zum nächsten.
+- **Miami, Sprungschanzen für Boote:** Zu beiden Seiten vom Steinwall am Leuchtturm, an der südlichen Stadtbrücke und an zwei Brücken der Keys. Schnell darüberfahren, dann springt das Boot. Zu langsam fährt es einfach weiter, unter den Brücken hindurch.
+- **Miami, Zugbrücken und Segelboote:** Drei Segelboote fahren immer ihre Runde. Kommt eins an die Brücke, klingelt es, die Autos warten und die Brücke geht auf. Mit genug Tempo springt das eigene Auto hinüber. Beide Zugbrücken sind auf der kleinen Karte blau markiert.
 - **Miami, zu Fuß:** Statt der Hupe gibt es eine Pfeife mit vier verschiedenen Pfiffen.
   - **Tiere fahren:** Zehn Tiere warten nacheinander, ein Pfeil am Rand zeigt den Weg. Mit jeder Fahrt wird es später, nachts leuchtet das Neon, nach der letzten gibt es Feuerwerk. Fußgänger springen immer zur Seite, verlieren kann man nicht.
   - **Umsteigen:** Der blaue Knopf rechts lässt die Kinder aussteigen und herumlaufen. Neben einem Auto, Bus, Eiswagen oder Boot blinkt er zum Einsteigen; der Fahrer leiht sein Auto gern her.
