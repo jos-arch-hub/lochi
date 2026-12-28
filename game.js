@@ -818,15 +818,15 @@ function seat(on) { save.seat = on; store(); const q = k => $('stickers').queryS
 // Supervogel gedrückt halten: eigenes, jedes Mal neu gewürfeltes Jazz-Solo auf unseren Instrumenten
 function solo(stim = { was: 'rennt' }) { // stim.was: was der Mann ohne Kostüm gerade tut, das Schlagzeug reagiert darauf
   if (!ac) return null; stopLoop(); stopSong(); const E = 60 / 172 / 3, any = a => a[Math.floor(Math.random() * a.length)], live = [], lit = []; let n = 0, t = ac.currentTime + .05, fill = null; // E = Achteltriole
-  const hit = (k, v, rate, at, show) => { const o = roar(k, v, rate, at, true); if (o) { live.push([o, at]); if (live.length > 40) live.shift(); } if (show) lit.push(setTimeout(blink, Math.max(0, (at - ac.currentTime) * 1000), k)); };
+  const hit = (k, v, rate, at, show) => { const o = roar(k, v, rate, at, true); if (o) { live.push([o, at]); if (live.length > 40) live.shift(); } if (show) lit.push(setTimeout(blink, Math.max(0, (at - ac.currentTime) * 1000), k.replace('_zu', ''), show === 'sacht')); };
   const FILLS = ['s.ss.sh.hm.mL..', 'sss...hhh...mmL', 's..h..m..s.hm.L', 'ssshhhmmmLLLb.b', 'b.sb.sb.hb.mb.L'], DRUM = { s: ['trommel', .5, 1], h: ['bass', .5, 2.3], m: ['bass', .6, 1.85], L: ['bass', .7, 1.45], b: ['bass', .85, 1] }; // s kleine Trommel, h m L Toms, b Basstrommel
-  stim.hau = (k, v, rate = 1) => hit(k, v, rate, ac.currentTime + .01, v > .3); let vorher = stim.was; // sofortiger Schlag zu einer Bewegung
+  stim.hau = (k, v, rate = 1) => hit(k, v, rate, ac.currentTime + .01, v > .3 || 'sacht'); let vorher = stim.was; // sofortiger Schlag zu einer Bewegung
   const step = () => {
     if (stim.was !== vorher) { vorher = stim.was; n = 0; fill = null; } const f = Math.random, i = n % 12, bar = Math.floor(n / 12), beat = i % 3 === 0;
     if (stim.was !== 'rennt' && stim.was !== 'vogel') { // leise Zwischenspiele
-      if (stim.was === 'kratz') { if (i % 3 !== 1 || f() < .5) hit('trommel', .07 + f() * .07, 1.25, t); } // Kratzen auf der kleinen Trommel
-      else if (stim.was === 'feuer') { hit('trommel', Math.min(.75, .12 + n * .028), 1 + n * .008, t); if (beat) hit('bass', Math.min(.8, .2 + n * .03), 1, t); } // Wirbel, der bis zum Einschlag anschwillt
-      else if (stim.was === 'schwebt') { if (i === 0 && bar % 2 === 0) hit('becken', .13, .8, t); if (i === 6 && bar % 2) hit('triangel', .13, bar % 4 === 1 ? 1 : 1.19, t); if (i === 3 || i === 9) hit('hihat_zu', .1, 1, t); if (i % 3 === 2 && f() < .25) hit('bass', .14, [2.3, 1.85, 1.45][Math.floor(f() * 3)], t); } // ruhig, fast nur Luft
+      if (stim.was === 'kratz') { if (i % 3 !== 1 || f() < .5) hit('trommel', .07 + f() * .07, 1.25, t, beat && 'sacht'); } // Kratzen auf der kleinen Trommel
+      else if (stim.was === 'feuer') { hit('trommel', Math.min(.75, .12 + n * .028), 1 + n * .008, t, i % 6 === 0); if (beat) hit('bass', Math.min(.8, .2 + n * .03), 1, t, i % 6 === 3); } // Wirbel, der bis zum Einschlag anschwillt
+      else if (stim.was === 'schwebt') { if (i === 0 && bar % 2 === 0) hit('becken', .13, .8, t, 'sacht'); if (i === 6 && bar % 2) hit('triangel', .13, bar % 4 === 1 ? 1 : 1.19, t, 'sacht'); if (i === 3 || i === 9) hit('hihat_zu', .1, 1, t, 'sacht'); if (i % 3 === 2 && f() < .25) hit('bass', .14, [2.3, 1.85, 1.45][Math.floor(f() * 3)], t, 'sacht'); } // ruhig, fast nur Luft
       n++; t += E; return; }
     if (i === 0) fill = bar % 4 === 3 || bar === 0 || stim.was === 'vogel' && bar === 1 ? any(FILLS) : null;
     const at = t + (f() - .5) * .008;
@@ -940,12 +940,12 @@ function toot(n, when, id, name) {
 }
 function attach(k, when, id) { const h = record(k, when ? Math.min(.3, Math.max(0, (performance.now() - when) / 1000)) : 0), x = rings.get(id); if (x && x.k === k) { x.h = h; x.loop = loop; x.next = loop.fresh[h]; loop.fresh[h] = Infinity; } }
 function flash(b) { if (!b) return; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); }
-const blink = k => { if (isWind(k)) { if (/^[tpf]/.test(k)) valves(k, .28); if (tileOf(k) === wind) flash($('stickers').querySelector(`[data-n="${k.slice(-1)}"]`)); k = tileOf(k); } const b = $('stickers').querySelector(`[data-k=${k}]`); if (!b) return; b.classList.remove('tap'); void b.offsetWidth; b.classList.add('tap'); if (HOW[k] === 'hit') stir(k); };
+const blink = (k, sacht) => { if (isWind(k)) { if (/^[tpf]/.test(k)) valves(k, .28); if (tileOf(k) === wind) flash($('stickers').querySelector(`[data-n="${k.slice(-1)}"]`)); k = tileOf(k); } const b = $('stickers').querySelector(`[data-k=${k}]`); if (!b) return; b.classList.remove('tap', 'sacht'); void b.offsetWidth; b.classList.add('tap'); if (sacht) b.classList.add('sacht'); if (HOW[k] === 'hit') stir(k); }; // sacht: leise angeschlagen, leuchtet zarter
 const nameLater = k => { clearTimeout(nameIn); nameIn = setTimeout(() => { if (!$('v-album').hidden) { if (tongue) { const w = k === 'wuerfel' ? Sprachen[tongue].zahl[rolled - 1] : wordOf(k); birdSay(w, k === 'wuerfel' ? WORDS[rolled - 1] : Toys[k].one); speak(w, Sprachen[tongue].id, .8); if (repeat-- > 0) speak('Sprich mir nach!', 'de-DE', .95, true, 'trex'); } else if (bird) speak(k === 'trex' ? ASK : 'Tippe erst auf eine Flagge!', 'de-DE', .95, false, 'trex'); } }, k === 'trex' ? 1700 : 1000); }; // erst zu Ende brüllen
 function tapSticker(k, when, id) { if (baer && baer.on && k !== 'teddy') baer.react(k, $('stickers').querySelector(`[data-k=${k}]`)); blink(k); hush(); if (k === 'stimme') roar(k, .9, 1); else if (id !== undefined && roars[k + '_lang'] && ringOn(id, k)); else if (HOW[k] === 'hit' || stir(k)) sounds[k](); else tone(500, 900, .09, .12); clearTimeout(nameIn); if (loop) { if (loop.rec) attach(k, when, id); return; } if (k !== 'stimme' && !rings.has(id)) nameLater(k); }
 
 /* ---------- Eigene Stimme: sechste Taste, bleibt nur auf diesem Gerät (localStorage) ---------- */
-const FASSUNG = 34; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
+const FASSUNG = 35; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
 const VKEY = 'schluckloch-stimme', RATE = 16000; let mic = null, noMic = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 function loadVoice() { // 16-Bit-Töne als Text gespeichert
   try { const t = atob(localStorage.getItem(VKEY) || ''), n = t.length >> 1; if (!n) return; const b = ac.createBuffer(1, n, RATE), d = b.getChannelData(0); for (let i = 0; i < n; i++) { const v = t.charCodeAt(2 * i) | t.charCodeAt(2 * i + 1) << 8; d[i] = (v > 32767 ? v - 65536 : v) / 32768; } roars.stimme = b; } catch (e) {}
