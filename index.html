@@ -95,7 +95,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 @media(max-height:560px) and (min-width:600px){#zahlen{padding:6px}#zahlen .box{width:min(860px,100%);padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:0 12px}#zahlen .arten{grid-column:1/-1}#zahlen .arten button{height:44px;display:flex;align-items:center;justify-content:center;gap:6px}#zahlen .feld{margin:8px 0 0}#zahlen .cards button{height:66px;font-size:38px}#zahlen .stars{margin:6px 0}#zahlen .bis button{height:40px}#zahlen .frage{margin:6px 0 4px}}
 #strand{position:fixed;inset:0;z-index:84;overflow:hidden;user-select:none;-webkit-user-select:none;color:var(--ink)}#strand[hidden],#strand [hidden]{display:none!important}#strand canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer}#strand button{min-height:0;padding:0}#strand svg{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 #strand .zur{position:absolute;left:12px;top:12px;width:52px;height:52px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 3px #fff8ea}#strand .zur svg{width:28px;height:28px}#strand p{position:absolute;left:76px;right:12px;top:12px;margin:0 auto;width:fit-content;max-width:430px;min-height:52px;padding:8px 18px;border-radius:26px;display:grid;place-items:center;text-align:center;background:#fff8ea;font-size:18px;line-height:1.2;font-weight:600}
-#strand .ran{position:absolute;left:50%;bottom:max(26px,env(safe-area-inset-bottom));transform:translateX(-50%);height:64px;padding:0 26px 0 18px;border-radius:32px;background:var(--yel);display:flex;align-items:center;gap:10px;font-size:22px;white-space:nowrap}#strand .ran svg{width:34px;height:34px}#strand.da .ran{display:none}
+#strand .musik{position:absolute;right:12px;top:88px;display:flex;gap:8px;padding:6px;border-radius:31px;background:#fff8ea}#strand .musik button{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;box-shadow:none;background:#f0e2c6}#strand .musik svg{width:27px;height:27px}#strand .musik [aria-pressed=true]{background:var(--yel);box-shadow:inset 0 0 0 3px var(--ink)}#strand .musik [data-a=halt]{background:#2ba860}#strand .musik [data-a=halt].spielt{background:#e5382f}#strand .musik [data-a=halt] svg{fill:#fff;stroke:#fff;stroke-width:2}#strand .musik .aus,#strand .musik .spielt .an{display:none}#strand .musik .spielt .aus{display:block}@media(orientation:landscape){#strand .musik{top:8px}#strand p{max-width:min(430px,calc(100vw - 300px))}}#strand .ran{position:absolute;left:50%;bottom:max(26px,env(safe-area-inset-bottom));transform:translateX(-50%);height:64px;padding:0 26px 0 18px;border-radius:32px;background:var(--yel);display:flex;align-items:center;gap:10px;font-size:22px;white-space:nowrap}#strand .ran svg{width:34px;height:34px}#strand.da .ran{display:none}
 #strand .leiste{display:none;position:absolute;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));margin:auto;max-width:760px;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:8px;border-radius:22px;background:#fff8ea}#strand.da .leiste{display:grid}#strand .leiste button{display:grid;justify-items:center;align-content:center;gap:1px;height:64px;border-radius:14px;background:#f0e2c6;box-shadow:none;font-size:12.5px;line-height:1.1}#strand .leiste img{width:40px;height:40px;object-fit:contain}#strand .leiste [aria-pressed=true]{background:var(--yel);box-shadow:inset 0 0 0 3px var(--ink)}
 @media(min-width:600px){#strand .leiste{grid-template-columns:repeat(10,minmax(0,1fr))}}@media(max-height:480px){#strand .leiste button{height:54px}#strand .leiste img{width:32px;height:32px}#strand .leiste{padding:5px}}
 #kochen{position:fixed;inset:0;z-index:80;display:grid;place-items:safe center;padding:12px;background:#2a2130b0;overflow:auto;user-select:none;-webkit-user-select:none}#kochen[hidden],#kochen [hidden]{display:none!important}#kochen button{min-height:0;padding:0}
@@ -167,21 +167,21 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
   <div id="v-nap" hidden><svg viewBox="0 0 210 130" aria-hidden="true"><ellipse cx="105" cy="92" rx="88" ry="32" fill="#fff8ea" stroke="#2a2130" stroke-width="4"/><ellipse cx="105" cy="93" rx="78" ry="25" fill="#3b1c63"/><g stroke="#2a2130" stroke-width="4" stroke-linecap="round"><circle cx="80" cy="50" r="23" fill="#8a55cc"/><circle cx="130" cy="50" r="23" fill="#8a55cc"/><path d="M64 54q16 13 32 0M114 54q16 13 32 0" fill="none"/></g><path d="M166 34h14l-14 16h14M186 8h10l-10 12h10" fill="none" stroke="#2a2130" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><h1>Das Loch ist satt und schläft jetzt</h1><p>Zeit für eine Pause. Gute Nacht!</p><button id="wake"><span>Für Eltern: 3 Sekunden halten zum Aufwecken</span></button></div>
 </section></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="physics.js?v=37"></script>
-<script src="toys.js?v=37"></script>
-<script src="hopser.js?v=37"></script>
-<script src="lernen.js?v=37"></script>
-<script src="zahlen.js?v=37"></script>
-<script src="kochen.js?v=37"></script>
-<script src="stimmen.js?v=37"></script>
-<script src="puppen.js?v=37"></script>
-<script src="strand.js?v=37"></script>
-<script src="flaggen.js?v=37"></script>
-<script src="laender.js?v=37"></script>
-<script src="landbilder.js?v=37"></script>
-<script src="globus.js?v=37"></script>
-<script src="band.js?v=37"></script>
-<script src="teddy.js?v=37"></script>
-<script src="game.js?v=37"></script>
+<script src="physics.js?v=38"></script>
+<script src="toys.js?v=38"></script>
+<script src="hopser.js?v=38"></script>
+<script src="lernen.js?v=38"></script>
+<script src="zahlen.js?v=38"></script>
+<script src="kochen.js?v=38"></script>
+<script src="stimmen.js?v=38"></script>
+<script src="puppen.js?v=38"></script>
+<script src="strand.js?v=38"></script>
+<script src="flaggen.js?v=38"></script>
+<script src="laender.js?v=38"></script>
+<script src="landbilder.js?v=38"></script>
+<script src="globus.js?v=38"></script>
+<script src="band.js?v=38"></script>
+<script src="teddy.js?v=38"></script>
+<script src="game.js?v=38"></script>
 </body>
 </html>
