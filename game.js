@@ -259,9 +259,9 @@ const icons = {}, spot = {}; // spot: Bildpunkte auf der Karte für Stellen am K
   for (const k in Toys) { const d = Toys[k], m = new T.Mesh(geo(d, d.colors[0]), mat); s.add(m); const steh = g => g.rotateX(Math.PI / 2 - .12).rotateZ(1.05).rotateY(.3); /* schräg, Saiten nach vorn */ if (k === 'ukulele') m.geometry = steh(m.geometry.clone()); m.geometry.computeBoundingSphere(); const b = m.geometry.boundingSphere, q = b.radius * (k === 'trompete' ? 4.8 : k === 'floete' ? 4.4 : k === 'ukulele' ? 3.75 : 4.1);
     c.position.set(b.center.x + q * .42, b.center.y + q * .45, b.center.z + q * .8); c.lookAt(b.center); gl.render(s, c); icons[k] = canvas.toDataURL();
     const extra = (key, arg) => { const g = merge(d.look(d.colors[0], arg).map(part)); g.translate(-d.com[0], -d.com[1], -d.com[2]); m.geometry = g; gl.render(s, c); icons[key] = canvas.toDataURL(); };
-    if (k === 'vogel') { extra('unterhose', { geste: 'jubel' }); // beim Jazz-Solo: 8 Bilder rennen, 4 Bilder ratlos stehen
-      const N = 200, e = document.createElement('canvas'), x = e.getContext('2d'); e.width = 12 * N; e.height = N; gl.setSize(N, N, false); c.position.sub(b.center).multiplyScalar(1.1).add(b.center);
-      for (let i = 0; i < 12; i++) { m.rotation.y = i < 8 ? 1.25 : .5; extra('unterhose_', i < 8 ? { lauf: i / 8 * Math.PI * 2, kopf: -.25 } : [{ kopf: .8 }, { kopf: -.8 }, { geste: 'kratz', kopf: -.3 }, { geste: 'ratlos', kopf: .15 }][i - 8]); x.drawImage(canvas, i * N, 0, N, N); }
+    if (k === 'vogel') { extra('unterhose', { geste: 'jubel' }); // beim Jazz-Solo: 8 Bilder rennen, 4 Bilder ratlos stehen, Einfall, Schneidersitz, wieder Vogel
+      const N = 200, e = document.createElement('canvas'), x = e.getContext('2d'); e.width = 15 * N; e.height = N; gl.setSize(N, N, false); c.position.sub(b.center).multiplyScalar(1.1).add(b.center);
+      for (let i = 0; i < 15; i++) { m.rotation.y = i < 8 ? 1.25 : .5; extra('unterhose_', i < 8 ? { lauf: i / 8 * Math.PI * 2, kopf: -.25 } : [{ kopf: .8 }, { kopf: -.8 }, { geste: 'kratz', kopf: -.3 }, { geste: 'ratlos', kopf: .15 }, { geste: 'aha' }, { geste: 'lotus' }, undefined][i - 8]); x.drawImage(canvas, i * N, 0, N, N); }
       icons.rennt = e.toDataURL(); delete icons.unterhose_; m.rotation.y = 0; gl.setSize(160, 160, false); }
     if (k === 'astronaut') { // 16 Bilder: er schwebt
       const strip = document.createElement('canvas'), x = strip.getContext('2d'); strip.width = 16 * 160; strip.height = 160; c.position.sub(b.center).multiplyScalar(1.22).add(b.center);
@@ -742,21 +742,54 @@ function penDown(e) {
   pen = { id: e.pointerId, x: e.clientX, y: e.clientY, b, k: b.dataset.k, was: b.dataset.k === 'stimme' && loop ? [...hits()] : null, spray: b.dataset.k === 'spray', mouse: e.pointerType === 'mouse', up: e.pointerType === 'mouse' ? 0 : 16, timer: setTimeout(penOut, ['astronaut', 'stimme'].includes(b.dataset.k) ? 200 : 320) };
 }
 const kostuem = (b, k) => { const i = b.querySelector('.pic img'); if (i) i.src = icons[k]; }; // Supervogel: beim Solo ohne Kostüm
+// Feuerschweif über dem ganzen Bildschirm: Glutbälle, die von Gelb über Orange zu Rauch werden
+function feuerschweif(G) {
+  let c = null, x = null, an = false, letzt = 0, ring = null, kopf = null; const P = [], f = Math.random, k = Math.min(2, devicePixelRatio || 1) * .6, ball = (r, g, b) => { const e = document.createElement('canvas'), z = e.getContext('2d'), v = z.createRadialGradient(32, 32, 0, 32, 32, 32); e.width = e.height = 64; [[0, 1], [.6, .85], [1, 0]].forEach(([o, a]) => v.addColorStop(o, `rgba(${r},${g},${b},${a})`)); z.fillStyle = v; z.fillRect(0, 0, 64, 64); return e; };
+  let F = null; const start = () => { if (an) return; F = F || [ball(110, 92, 92), ball(206, 38, 20), ball(247, 92, 12), ball(255, 158, 20), ball(255, 222, 70)]; c = document.createElement('canvas'); c.className = 'planlos'; c.style.cssText = 'width:100%;height:100%;z-index:59;filter:none'; c.width = innerWidth * k; c.height = innerHeight * k; x = c.getContext('2d'); document.body.append(c); an = true; letzt = performance.now(); };
+  const aus = () => { an = false; P.length = 0; ring = null; if (c) c.remove(); c = null; };
+  const mal = t => { if (!an) return; const dt = Math.min(.05, (t - letzt) / 1000); letzt = t; x.setTransform(k, 0, 0, k, 0, 0); x.clearRect(0, 0, innerWidth, innerHeight);
+    for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; p.t += dt / p.l; if (p.t >= 1) { P.splice(i, 1); continue; } p.x += p.vx * dt; p.y += p.vy * dt; }
+    for (let s = 0; s < 5; s++) for (const p of P) { const n = p.t < .1 ? 4 : p.t < .28 ? 3 : p.t < .56 ? 2 : p.t < .82 ? 1 : 0; if (n !== s) continue; const g = p.g * (1.1 - p.t * .75); x.globalAlpha = n ? .9 : .4 * (1 - p.t) / .18; x.drawImage(F[n], p.x - g, p.y - g, g * 2, g * 2); }
+    if (kopf) { const h = G * kopf[2]; [[1, 1], [2, .82], [3, .62], [4, .42]].forEach(([n, w]) => { const e = h * w * (1 + f() * .12); x.globalAlpha = .95; x.drawImage(F[n], kopf[0] - e, kopf[1] - e, e * 2, e * 2); }); kopf = null; }
+    if (ring) { ring.t += dt / .6; if (ring.t < 1) { x.globalAlpha = (1 - ring.t) * .8; x.strokeStyle = '#ffb52e'; x.lineWidth = G * .16 * (1 - ring.t); x.beginPath(); x.ellipse(ring.x, ring.y, G * 2.2 * ring.t, G * 1.3 * ring.t, 0, 0, 7); x.stroke(); } else ring = null; }
+    x.globalAlpha = 1; if (!P.length && !ring) aus(); };
+  const nach = (px, py, st, n) => { start(); for (let i = 0; i < n && P.length < 520; i++) P.push({ x: px + (f() - .5) * G * .4 * st, y: py + (f() - .5) * G * .4 * st, vx: (f() - .5) * 60, vy: -20 - f() * 50, g: G * (.24 + f() * .26) * st, l: .55 + f() * .75, t: 0 }); };
+  return { nach, aus, mal, kopf(px, py, st) { start(); kopf = [px, py, st]; }, knall(px, py) { nach(px, py, 1.2, 6); for (let i = 0; i < 46; i++) { const a = f() * 6.3, v = G * (1 + f() * 3.2); P.push({ x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .7, g: G * (.12 + f() * .24), l: .4 + f() * .6, t: 0 }); } ring = { x: px, y: py + G * .3, t: 0 }; } };
+}
 // ... und eilt planlos über den Bildschirm: rennen, abrupt stehen, umschauen, am Kopf kratzen, woandershin
-function planlos(b) {
+function planlos(b, stim) { const hau = (...a) => { if (an && stim.hau) stim.hau(...a); }; let bildNr = -1, gross = 1;
   document.querySelectorAll('.planlos').forEach(d => d.remove()); const pic = b.querySelector('.pic'), G = Math.min(130, innerWidth * .32), d = document.createElement('div'), mitte = () => { const r = pic.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
   d.className = 'planlos'; d.setAttribute('aria-hidden', 'true'); d.style.cssText = `width:${G}px;height:${G}px;margin:${-G / 2}px 0 0 ${-G / 2}px;background-image:url(${icons.rennt})`; document.body.append(d); pic.style.opacity = 0;
   let [x, y] = mitte(), zx = x, zy = y, weg = 0, steh = 0, mode = 0, sieht = 1, letzt = performance.now(), an = true, rast = 0; const f = Math.random;
   const ziel = () => { const m = G * .45, W = innerWidth, H = innerHeight; for (let i = 0; i < 9; i++) { zx = m + f() * (W - 2 * m); zy = m + f() * (H - 2 * m); if (Math.hypot(zx - x, zy - y) > 110) break; } rast = f() < .3 ? .3 + f() * .4 : 0; if (rast) { zx = x + (zx - x) * rast; zy = y + (zy - y) * rast; } }; // manchmal kehrt er schon unterwegs um
-  const zeig = i => { d.style.backgroundPositionX = -i * G + 'px'; d.style.transform = `translate(${x}px,${y}px) scaleX(${sieht})`; };
-  const lauf = t => { if (!an) return; const dt = Math.min(.05, (t - letzt) / 1000); letzt = t;
-    if (t < steh) { zeig(mode === 0 ? 8 + (Math.floor((steh - t) / 230) & 1) : 9 + mode); }
-    else { const dx = zx - x, dy = zy - y, w = Math.hypot(dx, dy), s = Math.min(w, dt * (innerWidth > 700 ? 420 : 300)); if (w < 4) { if (!rast && f() < .55) { mode = Math.floor(f() * 3); steh = t + 480 + f() * 520; } ziel(); } else { x += dx / w * s; y += dy / w * s; weg += s; if (Math.abs(dx) > 3) sieht = dx > 0 ? 1 : -1; } zeig(Math.floor(weg / 13) % 8); }
-    requestAnimationFrame(lauf); }; ziel(); zeig(0); requestAnimationFrame(lauf);
-  return () => { an = false; const [hx, hy] = mitte(), a = d.animate([{ transform: `translate(${x}px,${y}px) scaleX(${sieht})` }, { transform: `translate(${hx}px,${hy}px) scaleX(${sieht}) scale(.55)` }], { duration: 240, easing: 'ease-in' }); fertig = () => { if (d.isConnected) { d.remove(); if (!document.querySelector('.planlos')) pic.style.opacity = ''; } }; a.onfinish = a.oncancel = fertig; setTimeout(fertig, 450); }; // zurück ins Album
+  const zeig = i => { if (i !== bildNr) { if (i === 8 || i === 9) hau('bass', .42, i === 8 ? 2.3 : 1.7); bildNr = i; } d.style.backgroundPositionX = -i * G + 'px'; d.style.transform = `translate(${x}px,${y}px) scale(${sieht * gross},${gross})`; };
+  // Nach 15 Sekunden geht ihm ein Licht auf: Er schwebt im Schneidersitz, wo er gerade ist. 5 Sekunden später wird er zum Feuerball,
+  // steigt in den Himmel und kracht mit langem Feuerschweif auf seinen Platz. Dort steht dann wieder der Supervogel.
+  let teil = 0, seit = 0, sx = 0, sy = 0, q0 = 0, alt = null; const los = performance.now(), weiter = t => { teil++; seit = t; }, feuer = feuerschweif(G);
+  const lauf = t => { if (!an) return; const dt = Math.min(.05, (t - letzt) / 1000); letzt = t; const [hx, hy] = mitte();
+    if (!teil && t - los > 15000) { weiter(t); stim.was = 'aha'; roar('triangel', .4, 1); sieht = 1; d.animate([{ translate: '0 0' }, { translate: '0 -18px' }, { translate: '0 0' }], { duration: 380, easing: 'ease-out' }); }
+    const q = t - seit;
+    if (teil === 1) { zeig(12); if (q > 1100) { weiter(t); stim.was = 'schwebt'; sx = x; sy = y; } }
+    else if (teil === 2) { const e = Math.min(1, q / 1300), w = q > 3900 ? (q - 3900) / 1100 : 0, oben = Math.min(G * .4, Math.max(0, sy - G * .55)); y = sy - oben * e * e * (3 - 2 * e) + Math.sin(q / 480) * 6 * e; x = sx + (w ? Math.sin(q / 17) * 5 * w : 0); zeig(13); // zum Schluss zittert und glüht er
+      if (w) { d.style.filter = `brightness(${1 + w * .1}) sepia(${w * .7}) saturate(${1 + w * 3}) hue-rotate(${-28 * w}deg)`; feuer.nach(x, y + G * .25, w * .7, 1); }
+      if (q > 5000) { weiter(t); stim.was = 'feuer'; sx = x; sy = y; noise(300, 2600, 1, .35, 'lowpass'); noise(2400, 250, 1.5, .5, 'lowpass', 1.15); tone(1500, 90, 1.45, .1, 'sawtooth', 1.2); } }
+    else if (teil === 3) { // 1 Sekunde hinauf, kurz weg, dann schräg herunter
+      const W = innerWidth, seite = hx > W / 2 ? -1 : 1, ax = hx + seite * Math.max(W * .62, 260), ay = -G * 1.2;
+      const ort = z => { if (z < 1000) { const u = Math.max(0, z / 1000); return [sx + (ax - sx) * u * u * .5, sy + (ay - G - sy) * u * u, .75]; } if (z < 1400) return null; const v = Math.min(1, (z - 1400) / 1250) ** 1.7; return [ax + (hx - ax) * v, ay + (hy - ay) * v, 1.1]; };
+      for (let z = q0; z <= q; z += 4) { const o = ort(z); if (o && (!alt || Math.hypot(o[0] - alt[0], o[1] - alt[1]) > G * .1)) { feuer.nach(o[0], o[1], o[2], 2); alt = o; } } q0 = q; // lückenlos, egal wie schnell das Gerät zeichnet
+      const o = ort(q); if (o) { x = o[0]; y = o[1]; if (q < 2650) feuer.kopf(x, y, o[2] * .95); }
+      zeig(13); if (q > 2650) { weiter(t); stim.was = 'vogel'; x = hx; y = hy; d.style.filter = ''; zeig(14); feuer.knall(x, y);
+        hau('becken', 1, .8); hau('bass', 1, .8); hau('trommel', .8, .8); noise(900, 50, 1.1, .8, 'lowpass'); tone(120, 32, .7, .5); [523, 659, 784, 1047].forEach((h, i) => tone(h, h, .18, .1, 'triangle', .45 + i * .08));
+        const c = $('card'), s = G / 14; if (c) c.animate([0, 1, -1, .7, -.6, .3, 0].map((k, i) => ({ translate: `${k * s * (i & 1 ? 1 : -.6)}px ${k * s}px` })), { duration: 520 });
+        const da = `translate(${hx}px,${hy}px) scale`; d.animate([{ transform: da + '(1.5,.3)', filter: 'brightness(1.3)' }, { transform: da + '(.85,1.25)', offset: .45 }, { transform: da + '(1.08,.94)', offset: .75 }, { transform: da + '(1,1)', filter: 'none' }], { duration: 800, easing: 'ease-out' }); } }
+    else if (teil === 4) { const e = Math.max(0, Math.min(1, (q - 1500) / 700)); x = hx; y = hy; gross = 1 - .4 * e * e * (3 - 2 * e); zeig(14); } // steht wieder auf seinem Platz
+    else if (t < steh) { zeig(mode === 0 ? 8 + (Math.floor((steh - t) / 230) & 1) : 9 + mode); }
+    else { stim.was = 'rennt'; const dx = zx - x, dy = zy - y, w = Math.hypot(dx, dy), s = Math.min(w, dt * (innerWidth > 700 ? 420 : 300)); if (w < 4) { if (!rast && f() < .55) { mode = Math.floor(f() * 3); steh = t + 480 + f() * 520; hau('trommel', .6); hau('becken', .22, 1.3); stim.was = ['schaut', 'kratz', 'ratlos'][mode]; if (mode === 2) setTimeout(() => hau('bass', .6, 1.45), 170); } else hau('trommel', .5, 1.1); ziel(); } else { x += dx / w * s; y += dy / w * s; weg += s; if (Math.abs(dx) > 3) sieht = dx > 0 ? 1 : -1; } zeig(Math.floor(weg / 13) % 8); }
+    feuer.mal(t); requestAnimationFrame(lauf); }; ziel(); zeig(0); requestAnimationFrame(lauf);
+  return () => { an = false; feuer.aus(); d.style.filter = ''; const [hx, hy] = mitte(), a = d.animate([{ transform: `translate(${x}px,${y}px) scale(${sieht * gross},${gross})` }, { transform: `translate(${hx}px,${hy}px) scaleX(${sieht}) scale(.55)` }], { duration: 240, easing: 'ease-in' }), fertig = () => { if (d.isConnected) { d.remove(); if (!document.querySelector('.planlos')) pic.style.opacity = ''; } }; a.onfinish = a.oncancel = fertig; setTimeout(fertig, 450); }; // zurück ins Album
 }
 function penOut() {
-  if (pen.k === 'vogel') { pen.out = true; clearTimeout(nameIn); pen.solo = solo(); kostuem(pen.b, 'unterhose'); if (!calm) pen.heim = planlos(pen.b); return; }
+  if (pen.k === 'vogel') { pen.out = true; clearTimeout(nameIn); const stim = { was: 'rennt' }; pen.solo = solo(stim); kostuem(pen.b, 'unterhose'); if (!calm) pen.heim = planlos(pen.b, stim); return; }
   if (DROP[pen.k]) return carry();
   const p = pen, deg = INK[ink[p.k]++ % INK.length], pic = p.b.querySelector('.pic'); p.out = true; clearTimeout(nameIn); pic.style.opacity = .15;
   let s = $('scribble'); if (!s) { $('card').insertAdjacentHTML('beforeend', '<svg id="scribble" class="scribble" aria-hidden="true"></svg>'); s = $('scribble'); }
@@ -783,12 +816,19 @@ function carry() {
 function over(p) { const at = y => { const e = document.elementFromPoint(p.x, Math.min(innerHeight - 2, y)); return e && e.closest(`:is(${DROP[p.k]}):not(:disabled)`); }, b = at(p.y) || at(p.y + 45); if (b !== p.car) { if (p.car) p.car.classList.remove('held'); if (b) b.classList.add('held'); p.car = b; } }
 function seat(on) { save.seat = on; store(); const q = k => $('stickers').querySelector(`[data-k=${k}]`), a = q('astronaut'), m = q('mondauto'); if (a) a.classList.toggle('away', !!on); if (m && !m.disabled) m.querySelector('img').src = on ? icons.voll : icons.mondauto; }
 // Supervogel gedrückt halten: eigenes, jedes Mal neu gewürfeltes Jazz-Solo auf unseren Instrumenten
-function solo() {
+function solo(stim = { was: 'rennt' }) { // stim.was: was der Mann ohne Kostüm gerade tut, das Schlagzeug reagiert darauf
   if (!ac) return null; stopLoop(); stopSong(); const E = 60 / 172 / 3, any = a => a[Math.floor(Math.random() * a.length)], live = [], lit = []; let n = 0, t = ac.currentTime + .05, fill = null; // E = Achteltriole
   const hit = (k, v, rate, at, show) => { const o = roar(k, v, rate, at, true); if (o) { live.push([o, at]); if (live.length > 40) live.shift(); } if (show) lit.push(setTimeout(blink, Math.max(0, (at - ac.currentTime) * 1000), k)); };
   const FILLS = ['s.ss.sh.hm.mL..', 'sss...hhh...mmL', 's..h..m..s.hm.L', 'ssshhhmmmLLLb.b', 'b.sb.sb.hb.mb.L'], DRUM = { s: ['trommel', .5, 1], h: ['bass', .5, 2.3], m: ['bass', .6, 1.85], L: ['bass', .7, 1.45], b: ['bass', .85, 1] }; // s kleine Trommel, h m L Toms, b Basstrommel
+  stim.hau = (k, v, rate = 1) => hit(k, v, rate, ac.currentTime + .01, v > .3); let vorher = stim.was; // sofortiger Schlag zu einer Bewegung
   const step = () => {
-    const i = n % 12, bar = Math.floor(n / 12), beat = i % 3 === 0, f = Math.random; if (i === 0) fill = bar % 4 === 3 || bar === 0 ? any(FILLS) : null;
+    if (stim.was !== vorher) { vorher = stim.was; n = 0; fill = null; } const f = Math.random, i = n % 12, bar = Math.floor(n / 12), beat = i % 3 === 0;
+    if (stim.was !== 'rennt' && stim.was !== 'vogel') { // leise Zwischenspiele
+      if (stim.was === 'kratz') { if (i % 3 !== 1 || f() < .5) hit('trommel', .07 + f() * .07, 1.25, t); } // Kratzen auf der kleinen Trommel
+      else if (stim.was === 'feuer') { hit('trommel', Math.min(.75, .12 + n * .028), 1 + n * .008, t); if (beat) hit('bass', Math.min(.8, .2 + n * .03), 1, t); } // Wirbel, der bis zum Einschlag anschwillt
+      else if (stim.was === 'schwebt') { if (i === 0 && bar % 2 === 0) hit('becken', .13, .8, t); if (i === 6 && bar % 2) hit('triangel', .13, bar % 4 === 1 ? 1 : 1.19, t); if (i === 3 || i === 9) hit('hihat_zu', .1, 1, t); if (i % 3 === 2 && f() < .25) hit('bass', .14, [2.3, 1.85, 1.45][Math.floor(f() * 3)], t); } // ruhig, fast nur Luft
+      n++; t += E; return; }
+    if (i === 0) fill = bar % 4 === 3 || bar === 0 || stim.was === 'vogel' && bar === 1 ? any(FILLS) : null;
     const at = t + (f() - .5) * .008;
     if (fill) { const d = DRUM[fill[i]]; if (d) hit(d[0], d[1] * (beat ? 1 : .75), d[2], at, beat); }
     else {
@@ -799,7 +839,7 @@ function solo() {
       if (bar % 8 === 6 && i === 6) hit('triangel', .2, 1, at, true);
     } n++; t += E;
   };
-  const run = () => { if (t < ac.currentTime) t = ac.currentTime + .02; while (t < ac.currentTime + .4) step(); }; run(); const timer = setInterval(run, 40);
+  const run = () => { if (t < ac.currentTime) t = ac.currentTime + .02; while (t < ac.currentTime + .2) step(); }; run(); const timer = setInterval(run, 40);
   return { off() { clearInterval(timer); lit.forEach(clearTimeout); const e = ac.currentTime; for (const [o, at] of live) if (at > e) o.stop(0); roar('bass', .85, 1, e + .02, true); roar('becken', .36, 1, e + .02, true); } }; // Schlussschlag beim Loslassen
 }
 function penTo(x, y) {
@@ -905,7 +945,7 @@ const nameLater = k => { clearTimeout(nameIn); nameIn = setTimeout(() => { if (!
 function tapSticker(k, when, id) { if (baer && baer.on && k !== 'teddy') baer.react(k, $('stickers').querySelector(`[data-k=${k}]`)); blink(k); hush(); if (k === 'stimme') roar(k, .9, 1); else if (id !== undefined && roars[k + '_lang'] && ringOn(id, k)); else if (HOW[k] === 'hit' || stir(k)) sounds[k](); else tone(500, 900, .09, .12); clearTimeout(nameIn); if (loop) { if (loop.rec) attach(k, when, id); return; } if (k !== 'stimme' && !rings.has(id)) nameLater(k); }
 
 /* ---------- Eigene Stimme: sechste Taste, bleibt nur auf diesem Gerät (localStorage) ---------- */
-const FASSUNG = 31; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
+const FASSUNG = 32; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
 const VKEY = 'schluckloch-stimme', RATE = 16000; let mic = null, noMic = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 function loadVoice() { // 16-Bit-Töne als Text gespeichert
   try { const t = atob(localStorage.getItem(VKEY) || ''), n = t.length >> 1; if (!n) return; const b = ac.createBuffer(1, n, RATE), d = b.getChannelData(0); for (let i = 0; i < n; i++) { const v = t.charCodeAt(2 * i) | t.charCodeAt(2 * i + 1) << 8; d[i] = (v > 32767 ? v - 65536 : v) / 32768; } roars.stimme = b; } catch (e) {}
