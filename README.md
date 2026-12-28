@@ -121,6 +121,8 @@ Alles zum Musikmachen liegt zusätzlich im **Musikstudio**: Instrumente, Aufnahm
 - **Miami, im Wasser:** Wer nicht schwimmt, steht aufrecht im Wasser. Das Herz (zurück an Land) kommt erst im tieferen Wasser.
 - **Miami, auf Dächer springen:** Mit der Sprungfeder auf ein Gebäude springen. Zu Fuß und mit dem Auto landet man auf dem Dach, kann dort herumlaufen oder fahren und über die Kante wieder hinunter.
 - **Miami, Boote:** Sie dürfen viel weiter aufs Meer und gleiten am Ufer entlang.
+- **Miami, Fallschirm von Dach zu Dach:** Mit dem Aufzug auf ein hohes Haus fahren, über den Rand gehen und mit dem Finger zu einem niedrigeren Dach lenken. Jedes Haus hat seine eigene Höhe: Auf niedrigeren Dächern landet man, an höheren Häusern gleitet man vorbei. Das geht auch beim Absprung aus dem Flugzeug.
+- **Hawaii, Wellen:** Was schon im Meer schwimmt (Bälle, Ente, Boot), schaukelt vor dem Strand. Bei jeder neuen Welle schwimmen einige Sachen mit zum Strand und wieder zurück, die anderen bleiben draußen.
 - **Miami, zu Fuß:** Statt der Hupe gibt es eine Pfeife mit vier verschiedenen Pfiffen.
   - **Tiere fahren:** Zehn Tiere warten nacheinander, ein Pfeil am Rand zeigt den Weg. Mit jeder Fahrt wird es später, nachts leuchtet das Neon, nach der letzten gibt es Feuerwerk. Fußgänger springen immer zur Seite, verlieren kann man nicht.
   - **Umsteigen:** Der blaue Knopf rechts lässt die Kinder aussteigen und herumlaufen. Neben einem Auto, Bus, Eiswagen oder Boot blinkt er zum Einsteigen; der Fahrer leiht sein Auto gern her.
