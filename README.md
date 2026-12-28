@@ -48,7 +48,8 @@ Im Lochspiel schluckt man Sachen. Alles, was einmal geschluckt wurde, liegt dana
 - **Hawaii:** antippen und auf „Schau dir die Insel näher an!“ tippen, oder dort ganz nah heranzoomen. Man fliegt bis zum **Strand** und kann Sandburgen bauen, baggern und eine Welle rufen.
 - **Bermuda-Dreieck:** Das kleine Boot im Atlantik antippen. Es spielt ein Seemannslied, und am Ende verschluckt es das Meer. Aber nur kurz.
 - **Ghana:** antippen, dann spielt eine Tanzkapelle Highlife.
-- **Puerto Rico:** Zwei Knöpfe öffnen Musik von dort bei Spotify oder Tidal.
+- **Musik auf dem Globus:** In Ghana und beim Boot im Bermuda-Dreieck gibt es neben dem Namen einen Knopf für Play und Stopp. In Ghana fängt die Musik nach der Begrüßung auch von selbst an.
+- **Puerto Rico:** Der Knopf „Musik von der Insel, Bad Bunny“ öffnet Spotify.
 - **Tiere:** Ab und zu taucht im Meer ein kleiner Wal auf und spritzt, oder zwei Delfine springen. In der Antarktis wohnen Pinguine, am Nordpol liegen Robben auf dem Eis. Antippen, und das Tier ruft.
 - **Meere und Seen:** Wasser antippen, dann leuchtet das Meer auf und sein Name erscheint, vom Pazifischen Ozean bis zu Nordsee, Ostsee und Schwarzem Meer. Auch die ganz großen Seen lassen sich antippen, zum Beispiel die Großen Seen, der Viktoriasee und der Baikalsee. Kleine Meere und Seen gehen am besten herangezoomt.
 - **Kleine Inseln und Länder** wie Malta oder Mallorca erscheinen erst beim Heranzoomen.

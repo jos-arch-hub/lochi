@@ -550,9 +550,22 @@ function setTongue(n) { // nur die Namen tauschen, alles andere bleibt, wie es i
 // Was jedes Unterspiel vom Hauptspiel bekommt; who = eigene Stimme
 // Ganzes Lied aus einer Datei; gibt eine Funktion zum Anhalten zurück
 const stuecke = {}, stueck = datei => stuecke[datei] = stuecke[datei] || fetch(datei + V).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(d => new Promise((ok, no) => ac.decodeAudioData(d, ok, no))).catch(e => { delete stuecke[datei]; throw e; });
-const musik = (datei, warte) => { let aus = false, q = null, g = null; audio(); if (!ac || mute) return () => {}; const los = ac.currentTime + (warte || 0) / 1000;
-  stueck(datei).then(b => { if (aus || mute) return; q = ac.createBufferSource(); g = ac.createGain(); q.buffer = b; g.gain.value = .75; q.connect(g).connect(bus()); const v = ac.currentTime - los; q.start(Math.max(los, ac.currentTime), Math.max(0, v)); }).catch(() => {});
-  return () => { aus = true; if (q) { try { g.gain.setTargetAtTime(0, ac.currentTime, .06); q.stop(ac.currentTime + .35); } catch (e) {} q = null; } }; };
+// Zwei Wege: zuerst über den Klangbaukasten; lädt der nicht oder bleibt er stumm (auf manchen Handys bei langen Stücken), spielt ein gewöhnlicher Abspieler.
+// melde('wartet' | 'spielt' | 'ende' | 'zu') sagt dem Knopf, was los ist; 'zu' = der Browser will erst einen Fingertipp. direkt = gleich der gewöhnliche Abspieler (Play-Knopf).
+let spieler = null, spielerFrei = false; const STILLE = 'data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQgAAACAgICAgICAgA==';
+const musik = (datei, warte, melde = () => {}, direkt) => {
+  let aus = false, q = null, g = null, ton = false; const uhren = []; audio(); if (mute) { melde('ende'); return () => {}; } if (!spieler) spieler = new Audio(); const sp = spieler; sp.onended = sp.onerror = null;
+  const spaeter = (f, ms) => uhren.push(setTimeout(() => { if (!aus) f(); }, ms)), weg = () => { if (q) { try { g.gain.setTargetAtTime(0, ac.currentTime, .06); q.onended = null; q.stop(ac.currentTime + .35); } catch (e) {} q = null; } }, ende = () => { if (!aus) { aus = true; melde('ende'); } };
+  const zwei = () => { if (ton || aus) return; ton = true; weg(); sp.src = datei + V; sp.volume = .8; sp.onended = ende; sp.onerror = () => { if (!aus) { aus = true; melde('zu'); } }; const p = sp.play(); if (p) p.then(() => { if (aus) sp.pause(); else melde('spielt'); }).catch(() => { if (!aus) { aus = true; melde('zu'); } }); else melde('spielt'); };
+  melde('wartet');
+  if (direkt || !ac) zwei(); else {
+    if (!spielerFrei) { sp.src = STILLE; const p = sp.play(); if (p) p.then(() => { spielerFrei = true; }).catch(() => {}); } // im Fingertipp einmal kurz anspielen, dann darf er später von selbst loslegen
+    const los = ac.currentTime + (warte || 0) / 1000; spaeter(() => { if (!q) zwei(); }, (warte || 0) + 1800);
+    stueck(datei).then(b => { if (aus || ton || mute) return; q = ac.createBufferSource(); g = ac.createGain(); q.buffer = b; g.gain.value = .85; q.connect(g).connect(bus()); const o = ac.createAnalyser(), d = new Uint8Array(2048); g.connect(o); q.onended = ende; const n = ac.currentTime, v = n - los; q.start(Math.max(los, n), Math.max(0, v)); const da = Math.max(0, los - n) * 1000; spaeter(() => { if (q) melde('spielt'); }, da);
+      let laut = false; for (let k = 1; k < 9; k++) spaeter(() => { o.getByteTimeDomainData(d); if (d.some(x => x !== 128)) laut = true; if (k === 8 && !laut) zwei(); }, da + k * 180); }).catch(() => spaeter(zwei, Math.max(0, (los - ac.currentTime) * 1000)));
+  }
+  return () => { aus = true; uhren.forEach(clearTimeout); weg(); if (ton) sp.pause(); }; };
+document.addEventListener('visibilitychange', () => { if (document.hidden && spieler && !spieler.paused) { spieler.pause(); if (spieler.onended) spieler.onended(); } }); // andere App offen: Musik aus
 const kiste = (k, who) => ({ tone, noise, musik, bereit: datei => { if (ac) stueck(datei).catch(() => {}); }, hush, icons, calm, speak: (t, l, rate, more) => { const w = who(l); speak(t, l, rate, more, w); if (w !== 'still' && baer && baer.on) baer.talk(Mund.dauer(w, t)); },
   shot: (...a) => { const r = shot(...a); size(); gl.render(scene, cam); return r; }, ende: () => { const b = $('stickers').querySelector(`[data-k=${k}]`); if (b) b.focus({ preventScroll: true }); } });
 const still = () => { stopSong(); clearTimeout(nameIn); audio(); };
@@ -857,7 +870,7 @@ const nameLater = k => { clearTimeout(nameIn); nameIn = setTimeout(() => { if (!
 function tapSticker(k, when, id) { if (baer && baer.on && k !== 'teddy') baer.react(k, $('stickers').querySelector(`[data-k=${k}]`)); blink(k); hush(); if (k === 'stimme') roar(k, .9, 1); else if (id !== undefined && roars[k + '_lang'] && ringOn(id, k)); else if (HOW[k] === 'hit' || stir(k)) sounds[k](); else tone(500, 900, .09, .12); clearTimeout(nameIn); if (loop) { if (loop.rec) attach(k, when, id); return; } if (k !== 'stimme' && !rings.has(id)) nameLater(k); }
 
 /* ---------- Eigene Stimme: sechste Taste, bleibt nur auf diesem Gerät (localStorage) ---------- */
-const FASSUNG = 16; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
+const FASSUNG = 17; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
 const VKEY = 'schluckloch-stimme', RATE = 16000; let mic = null, noMic = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 function loadVoice() { // 16-Bit-Töne als Text gespeichert
   try { const t = atob(localStorage.getItem(VKEY) || ''), n = t.length >> 1; if (!n) return; const b = ac.createBuffer(1, n, RATE), d = b.getChannelData(0); for (let i = 0; i < n; i++) { const v = t.charCodeAt(2 * i) | t.charCodeAt(2 * i + 1) << 8; d[i] = (v > 32767 ? v - 65536 : v) / 32768; } roars.stimme = b; } catch (e) {}
