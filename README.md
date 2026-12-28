@@ -42,11 +42,13 @@ Im Lochspiel schluckt man Sachen. Alles, was einmal geschluckt wurde, liegt dana
 
 ### Auf dem Globus
 
-- **Land antippen:** Flagge und eine kleine Geschichte. Länder mit eigenem Bild sagen **Hallo in ihrer Sprache**. Noch einmal antippen, und das Hallo kommt wieder.
+- **Land antippen:** Flagge und eine kleine Geschichte. Länder mit eigenem Bild sagen **Hallo in ihrer Sprache**. Noch einmal antippen, und das Hallo kommt wieder. Gleiche Sprache heißt nicht gleicher Gruß: Mexiko, Argentinien, Peru, Brasilien, die USA, Kanada und Australien haben ihren eigenen.
 - **Länder suchen:** oben umschalten, dann fünf Länder finden.
 - **Hawaii:** antippen und auf „Schau dir die Insel näher an!“ tippen, oder dort ganz nah heranzoomen. Man fliegt bis zum **Strand** und kann Sandburgen bauen, baggern und eine Welle rufen.
 - **Bermuda-Dreieck:** Das kleine Boot im Atlantik antippen. Es spielt ein Seemannslied, und am Ende verschluckt es das Meer. Aber nur kurz.
-- **Puerto Rico:** Ein Knopf öffnet Musik von dort bei Spotify.
+- **Ghana:** antippen, dann spielt eine Tanzkapelle Highlife.
+- **Puerto Rico:** Zwei Knöpfe öffnen Musik von dort bei Spotify oder Tidal.
+- **Tiere:** Ab und zu taucht im Meer ein kleiner Wal auf und spritzt, oder zwei Delfine springen. In der Antarktis wohnen Pinguine, am Nordpol liegen Robben auf dem Eis.
 - **Kleine Inseln und Länder** wie Malta oder Mallorca erscheinen erst beim Heranzoomen.
 
 ## Technik
@@ -79,8 +81,9 @@ Spielstand und Aufnahmen bleiben auf dem eigenen Gerät.
 - 3D: three.js r128
 - Schrift: Fredoka (Google Fonts)
 - Geräusche und Instrumente: CC0-Aufnahmen aus ESC-50/freesound.org, der Versilian Community Sample Library, VSCO 2 Community Edition und Kenney Casino Audio, einige selbst berechnet (einzeln aufgeführt in `game.js`)
+- Seemannslied und Highlife (`lied_*.mp3`): eigene Stücke, gespielt mit den Instrumenten aus FluidR3 GM, Copyright (c) 2000-2002, 2008 Frank Wen, MIT-Lizenz
 - Ukulele: Mateusz Dąbrowski, FreePats (CC0)
-- Stimmen: erzeugt mit Supertonic 3 (Supertone Inc.), Tonlage leicht verändert; das chinesische Hallo mit Kokoro (Apache 2.0); einige Grüße ohne Teddy mit Piper-Stimmen: Thorsten, Cori, Talesyntese, Gosia und Pim (CC0 oder gemeinfrei), SIWIS (CC BY 4.0), Lada (Apache 2.0)
+- Stimmen: erzeugt mit Supertonic 3 (Supertone Inc.), Tonlage leicht verändert; das chinesische Hallo mit Kokoro (Apache 2.0); einige Grüße ohne Teddy mit Piper-Stimmen: Thorsten, Cori, Talesyntese, Gosia, Pim, Kristin, Joe, NST und Cadu (CC0 oder gemeinfrei), SIWIS (CC BY 4.0), VCTK (Universität Edinburgh, CC BY 4.0, auch als Vorlage für Teddys Hallo in Großbritannien und Australien), Lada (Apache 2.0)
 - Flaggen in `flaggen.js`: flag-icons, Copyright (c) 2013 Panayiotis Lipiridis, MIT-Lizenz (https://github.com/lipis/flag-icons)
 - Kartendaten: Natural Earth (gemeinfrei) über world-atlas; Änderungen an den Grenzen stehen in `globus.js`
 

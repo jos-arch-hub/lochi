@@ -546,7 +546,11 @@ function setTongue(n) { // nur die Namen tauschen, alles andere bleibt, wie es i
   if (bird) for (const b of bird.querySelectorAll('[data-s]')) { const on = +b.dataset.s === n; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
 }
 // Was jedes Unterspiel vom Hauptspiel bekommt; who = eigene Stimme
-const kiste = (k, who) => ({ tone, noise, hush, icons, calm, speak: (t, l, rate, more) => { const w = who(l); speak(t, l, rate, more, w); if (w !== 'still' && baer && baer.on) baer.talk(Mund.dauer(w, t)); },
+// Ganzes Lied aus einer Datei; gibt eine Funktion zum Anhalten zurück
+const stuecke = {}, musik = (datei, warte) => { let aus = false, q = null, g = null; audio(); if (!ac || mute) return () => {}; const los = ac.currentTime + (warte || 0) / 1000;
+  (stuecke[datei] = stuecke[datei] || fetch(datei).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(d => new Promise((ok, no) => ac.decodeAudioData(d, ok, no)))).then(b => { if (aus || mute) return; q = ac.createBufferSource(); g = ac.createGain(); q.buffer = b; g.gain.value = .75; q.connect(g).connect(bus()); const v = ac.currentTime - los; q.start(Math.max(los, ac.currentTime), Math.max(0, v)); }).catch(() => { delete stuecke[datei]; });
+  return () => { aus = true; if (q) { try { g.gain.setTargetAtTime(0, ac.currentTime, .06); q.stop(ac.currentTime + .35); } catch (e) {} q = null; } }; };
+const kiste = (k, who) => ({ tone, noise, musik, hush, icons, calm, speak: (t, l, rate, more) => { const w = who(l); speak(t, l, rate, more, w); if (w !== 'still' && baer && baer.on) baer.talk(Mund.dauer(w, t)); },
   shot: (...a) => { const r = shot(...a); size(); gl.render(scene, cam); return r; }, ende: () => { const b = $('stickers').querySelector(`[data-k=${k}]`); if (b) b.focus({ preventScroll: true }); } });
 const still = () => { stopSong(); clearTimeout(nameIn); audio(); };
 const vor = k => () => baer && baer.on ? k : 'still'; // Vorleser ist nur der Teddy; ohne ihn bleibt es still
@@ -850,7 +854,7 @@ const nameLater = k => { clearTimeout(nameIn); nameIn = setTimeout(() => { if (!
 function tapSticker(k, when, id) { if (baer && baer.on && k !== 'teddy') baer.react(k, $('stickers').querySelector(`[data-k=${k}]`)); blink(k); hush(); if (k === 'stimme') roar(k, .9, 1); else if (id !== undefined && roars[k + '_lang'] && ringOn(id, k)); else if (HOW[k] === 'hit' || stir(k)) sounds[k](); else tone(500, 900, .09, .12); clearTimeout(nameIn); if (loop) { if (loop.rec) attach(k, when, id); return; } if (k !== 'stimme' && !rings.has(id)) nameLater(k); }
 
 /* ---------- Eigene Stimme: sechste Taste, bleibt nur auf diesem Gerät (localStorage) ---------- */
-const FASSUNG = 11; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
+const FASSUNG = 12; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
 const VKEY = 'schluckloch-stimme', RATE = 16000; let mic = null, noMic = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 function loadVoice() { // 16-Bit-Töne als Text gespeichert
   try { const t = atob(localStorage.getItem(VKEY) || ''), n = t.length >> 1; if (!n) return; const b = ac.createBuffer(1, n, RATE), d = b.getChannelData(0); for (let i = 0; i < n; i++) { const v = t.charCodeAt(2 * i) | t.charCodeAt(2 * i + 1) << 8; d[i] = (v > 32767 ? v - 65536 : v) / 32768; } roars.stimme = b; } catch (e) {}
