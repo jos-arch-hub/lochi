@@ -49,7 +49,8 @@ Im Lochspiel schluckt man Sachen. Alles, was einmal geschluckt wurde, liegt dana
 - **Bermuda-Dreieck:** Das kleine Boot im Atlantik antippen. Es spielt ein Seemannslied, und am Ende verschluckt es das Meer. Aber nur kurz.
 - **Ghana:** antippen, dann spielt eine Tanzkapelle Highlife.
 - **Puerto Rico:** Zwei Knöpfe öffnen Musik von dort bei Spotify oder Tidal.
-- **Tiere:** Ab und zu taucht im Meer ein kleiner Wal auf und spritzt, oder zwei Delfine springen. In der Antarktis wohnen Pinguine, am Nordpol liegen Robben auf dem Eis.
+- **Tiere:** Ab und zu taucht im Meer ein kleiner Wal auf und spritzt, oder zwei Delfine springen. In der Antarktis wohnen Pinguine, am Nordpol liegen Robben auf dem Eis. Antippen, und das Tier ruft.
+- **Meere und Seen:** Wasser antippen, dann leuchtet das Meer auf und sein Name erscheint, vom Pazifischen Ozean bis zu Nordsee, Ostsee und Schwarzem Meer. Auch die ganz großen Seen lassen sich antippen, zum Beispiel die Großen Seen, der Viktoriasee und der Baikalsee. Kleine Meere und Seen gehen am besten herangezoomt.
 - **Kleine Inseln und Länder** wie Malta oder Mallorca erscheinen erst beim Heranzoomen.
 
 ## Technik
@@ -86,6 +87,8 @@ Spielstand und Aufnahmen bleiben auf dem eigenen Gerät.
 - Ukulele: Mateusz Dąbrowski, FreePats (CC0)
 - Stimmen: erzeugt mit Supertonic 3 (Supertone Inc.), Tonlage leicht verändert; das chinesische Hallo mit Kokoro (Apache 2.0); einige Grüße ohne Teddy mit Piper-Stimmen: Thorsten, Cori, Talesyntese, Gosia, Pim, Kristin, Joe, NST und Cadu (CC0 oder gemeinfrei), SIWIS (CC BY 4.0), VCTK (Universität Edinburgh, CC BY 4.0, auch als Vorlage für Teddys Hallo in Großbritannien und Australien), Lada (Apache 2.0)
 - Flaggen in `flaggen.js`: flag-icons, Copyright (c) 2013 Panayiotis Lipiridis, MIT-Lizenz (https://github.com/lipis/flag-icons)
+- Tierrufe `tier_wal.mp3`, `tier_delfin.mp3` und `tier_robbe.mp3` (ein Seelöwe): SanctSound, NOAA Office of National Marine Sanctuaries und U.S. Navy, 2021 (https://doi.org/10.25921/saca-sp25), geschnitten und entrauscht; `tier_pinguin.mp3` ist selbst berechnet
+- Große Seen: Natural Earth (gemeinfrei)
 - Kartendaten: Natural Earth (gemeinfrei) über world-atlas; Änderungen an den Grenzen stehen in `globus.js`
 
 Die Luftbilder von Hawaii sind selbst gerechnet und gemalt. Die Höhen stammen aus den freien [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (für Hawaii vor allem USGS 3DEP/SRTM und NOAA ETOPO1).
