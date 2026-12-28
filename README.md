@@ -46,14 +46,15 @@ Alles zum Musikmachen liegt zusätzlich im **Musikstudio**: Instrumente, Aufnahm
 ### Auf dem Globus
 
 - **Land antippen:** Flagge und eine kleine Geschichte. Länder mit eigenem Bild sagen **Hallo in ihrer Sprache**. Noch einmal antippen, und das Hallo kommt wieder. Gleiche Sprache heißt nicht gleicher Gruß: Mexiko, Argentinien, Peru, Brasilien, die USA, Kanada und Australien haben ihren eigenen.
-- **Bundesländer und Bundesstaaten:** Deutschland oder die USA antippen, dann „Bundesländer ansehen“ oder „Bundesstaaten ansehen“. Weit heranzoomen geht auch. Jedes Land und jeder Staat hat einen Namen und einen kurzen Satz.
-- **New York:** Dort steht die Freiheitsstatue. Der Knopf „Musik aus New York, A Tribe Called Quest“ öffnet den kleinen Abspieler mit „Can I Kick It?“.
+- **Bundesländer und Bundesstaaten:** Deutschland oder die USA antippen, dann „Bundesländer ansehen“ oder „Bundesstaaten ansehen“. Weit heranzoomen geht auch. Jedes Land und jeder Staat hat einen Namen, einen kurzen Satz und ein passendes Bild (Sachsen: steile Felsen, Thüringen: Bratwurst). Die Bundesländer zeigen ihre eigene Fahne.
+- **New York:** Dort steht die Freiheitsstatue, genau auf Manhattan. Neben „Musik aus New York, A Tribe Called Quest“ ist ein Play-Knopf für „Bonita Applebum“.
 - **Länder suchen:** oben umschalten, dann fünf Länder finden.
 - **Hawaii:** antippen und auf „Schau dir die Insel näher an!“ tippen, oder dort ganz nah heranzoomen. Man fliegt bis zum **Strand** und kann Sandburgen bauen, baggern und eine Welle rufen.
 - **Bermuda-Dreieck:** Das kleine Boot im Atlantik antippen. Es spielt ein Seemannslied, und am Ende verschluckt es das Meer. Aber nur kurz.
 - **Ghana:** antippen, dann spielt eine Tanzkapelle Highlife.
 - **Musik auf dem Globus:** In Ghana und beim Boot im Bermuda-Dreieck gibt es neben dem Namen einen Knopf für Play und Stopp. In Ghana fängt die Musik nach der Begrüßung auch von selbst an.
-- **Puerto Rico:** Der Knopf „Musik von der Insel, Bad Bunny“ öffnet einen kleinen Abspieler von Tidal, direkt im Spiel (Hörprobe, mit Abo das ganze Lied). „Läuft nicht? Hier tippen!“ wechselt zum Abspieler von Spotify. Beide werden erst beim Antippen geladen.
+- **Puerto Rico:** Neben „Musik von der Insel, Bad Bunny“ ist ein Play-Knopf für „DtMF“.
+- **Musik beim Weiterreisen:** Die Musik aus New York und Puerto Rico läuft weiter, während man den Globus dreht. Sie kommt aus einem kleinen Abspieler von Spotify oben am Rand (Hörprobe, mit Anmeldung das ganze Lied). Er wird erst beim Antippen geladen. Stopp hält an, das X schließt ihn.
 - **Tiere:** Ab und zu taucht im Meer ein kleiner Wal auf und spritzt, noch öfter springen zwei Delfine. In der Antarktis wohnen Pinguine, am Nordpol liegen Robben auf dem Eis. Antippen, und das Tier ruft.
 - **Meere und Seen:** Wasser antippen, dann leuchtet das Meer auf und sein Name erscheint, vom Pazifischen Ozean bis zu Nordsee, Ostsee und Schwarzem Meer. Auch die ganz großen Seen lassen sich antippen, zum Beispiel die Großen Seen, der Viktoriasee und der Baikalsee. Kleine Meere und Seen gehen am besten herangezoomt.
 - **Kleine Inseln und Länder** wie Malta oder Mallorca erscheinen erst beim Heranzoomen.
@@ -74,6 +75,7 @@ Das Spiel braucht keinen Build. `index.html` lädt diese Dateien:
 | `stimmen.js` | Verzeichnis der Sätze in `stimme_*.mp3` |
 | `puppen.js` | Puppenhaus |
 | `globus.js` | Globus |
+| `landbilder.js` | Bilder der Bundesländer und Bundesstaaten, Fahnen der Bundesländer |
 | `laender.js` | Umrisse und Sätze der Bundesländer und Bundesstaaten (Natural Earth, gemeinfrei) |
 | `flaggen.js` | Flaggen der Länder ohne eigenes Bild |
 | `band.js` | Band zu zweit |
