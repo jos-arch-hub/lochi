@@ -8,6 +8,8 @@ Spielen: https://jos-arch-hub.github.io/schluckloch/
 
 Im Lochspiel schluckt man Sachen. Alles, was einmal geschluckt wurde, liegt danach im **Sammelalbum**. Dort steckt das meiste: Fast jede Sache kann etwas, wenn man sie antippt.
 
+Alles zum Musikmachen liegt zusätzlich im **Musikstudio**: Instrumente, Aufnahme, Band und Mikrofon. Im Spiel führen oben rechts zwei Knöpfe direkt ins Album (Buch) und ins Musikstudio (Note). Oben auf jeder Seite geht es zur anderen.
+
 **Welten:** Zimmer (12 Level), Strand, Baustelle und Weltraum (je 6 Level). Allein oder zu zweit gegeneinander.
 
 ### Wo finde ich was?
@@ -27,7 +29,7 @@ Im Lochspiel schluckt man Sachen. Alles, was einmal geschluckt wurde, liegt dana
 
 ### Die Wege im Einzelnen
 
-- **Kochen:** Kochmütze antippen, Gericht wählen. Es gibt gekochtes Ei, Spiegelei, Gemüsebraten, Fleischbraten, Pizza und Kartoffeln mit Quark und Schnittlauch. Herausholen geht jederzeit: Zu früh ist das Ei noch flüssig und läuft aus, das Fleisch innen rot, der Teig roh (der Knopf „Weiter garen!“ schiebt es zurück, außer beim gekochten Ei). Im grünen Bereich gelingt ein weiches Frühstücksei. Bleibt das Ei länger drin, ist es hart gekocht, und das ist kein Fehler. Auch Kartoffeln dürfen länger kochen, zu früh sind sie noch hart.
+- **Kochen:** Kochmütze antippen, Gericht wählen. Ist der Teddy draußen, kocht er mit und trägt eine Kochmütze. Es gibt gekochtes Ei, Spiegelei, Gemüsebraten, Fleischbraten, Pizza und Kartoffeln mit Quark und Schnittlauch. Herausholen geht jederzeit: Zu früh ist das Ei noch flüssig und läuft aus, das Fleisch innen rot, der Teig roh (der Knopf „Weiter garen!“ schiebt es zurück, außer beim gekochten Ei). Im grünen Bereich gelingt ein weiches Frühstücksei. Bleibt das Ei länger drin, ist es hart gekocht, und das ist kein Fehler. Auch Kartoffeln dürfen länger kochen, zu früh sind sie noch hart.
 - **Rechnen:** Zahlenwürfel antippen. Zählen, plus, minus, mal und geteilt, von 5 bis 100.
 - **ABC-Buch:** Buch antippen. Buchstaben anhören, suchen und nachmalen.
 - **Teddy:** Teddy antippen, dann ist er unterwegs. Nur dann wird vorgelesen: im Buch, beim Rechnen, beim Kochen, im Puppenhaus, auf dem Globus und am Strand. Noch einmal antippen, und er geht wieder schlafen.
@@ -36,9 +38,9 @@ Im Lochspiel schluckt man Sachen. Alles, was einmal geschluckt wurde, liegt dana
 - **Mondstein:** Antippen, und alles im Album schwebt.
 - **Supervogel:** Gedrückt halten, dann spielt er ein Jazz-Solo.
 - **Buntstift und Sprühdose:** Aus der Karte herausziehen und über das Album malen. Der Radierer wischt alles weg.
-- **Kleine Lieder:** Zum Beispiel Supervogel, Ente, Lok, Boot, Rakete, Bagger, Langhals und Torte haben ein eigenes Lied. Das Mikrofon mit der eigenen Aufnahme darauf ziehen, dann singt die eigene Stimme.
+- **Kleine Lieder:** Zum Beispiel Supervogel, Ente, Lok, Boot, Rakete, Bagger, Langhals und Torte haben ein eigenes Lied. Im Musikstudio das Mikrofon mit der eigenen Aufnahme darauf ziehen, dann singt die eigene Stimme.
 - **Musik aufnehmen:** Unter den Instrumenten auf Aufnehmen tippen und spielen. Gedrückt halten macht den Ton länger. Das Antippen eines Instruments spielt den Ton, den man darauf zuletzt gespielt hat.
-- **Band zu zweit:** Der Knopf liegt unter den Instrumenten. Paul und Levi haben jeder eine eigene Bildschirmhälfte: hochkant oben und unten, quer links und rechts. Jeder wählt Schlagzeug, Piano, Ukulele, Flöte oder Trompete (was schon geschluckt wurde). Hochkant steht die obere Hälfte auf dem Kopf, damit man sich gegenübersitzen kann. Der runde Pfeil dreht sie zurück.
+- **Band zu zweit:** Der Knopf liegt im Musikstudio unter den Instrumenten. Paul und Levi haben jeder eine eigene Bildschirmhälfte: hochkant oben und unten, quer links und rechts. Jeder wählt Schlagzeug, Piano, Ukulele, Flöte oder Trompete (was schon geschluckt wurde). Hochkant steht die obere Hälfte auf dem Kopf, damit man sich gegenübersitzen kann. Der runde Pfeil dreht sie zurück.
 - **Griffe auf der Flöte:** Flöte antippen und einen Ton spielen, im Album oder in der Band. Die zugehaltenen Löcher leuchten in der Farbe des Tons: beim C alle, beim A nur noch zwei.
 
 ### Auf dem Globus

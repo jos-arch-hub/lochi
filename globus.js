@@ -478,7 +478,7 @@
     function close() { filmzu(); if (el.hidden) return; ruhe(); X.hush(); el.hidden = true; cancelAnimationFrame(raf); raf = 0; quiz = fahrt = blinkt = auswahl = null; finger.clear(); vx = vy = 0; X.noise(260, 120, .12, .4, 'lowpass'); X.ende(); }
     return { open, close, get on() { return !el.hidden; }, test: { gewaesser, seen, NASS, dasIst, wasser, get nass() { return nass; }, foto, flag, tier, tiere, besuch: () => { gastZeit = 0; }, tippe, treffer, VON, L, get quiz() { return quiz; }, get wahl() { return auswahl; }, get sicht() { return { lon, lat, zoom, cx, cy, R0, vx, vy, fahrt: !!fahrt }; }, set sicht(s) { ({ lon, lat, zoom } = { lon, lat, zoom, ...s }); fahrt = null; vx = vy = 0; dirty = true; }, bild: () => bild(jetzt()), ort: l => { const b = ansicht(), p = auf(b, l.v); return [cx + p[0] * b.r, cy - p[1] * b.r, p[2]]; } } };
   };
-  window.Globus.parts = teile;
+  window.Globus.parts = teile; window.Globus.fest = fuss.length + 9;
   // Alle gesprochenen Sätze, für die Aufnahmen
   window.Globus.saetze = { de: [...new Set([...Object.values(T_), ...LAND.flatMap(l => [l.das, l.fakt, l.wo]), ...Object.values(TEIL).map(t => t[0]), ...Object.values(NAME).map(n => n.das), ...Object.values(ZU).map(z => z[0]), ...STUECK.flatMap(([, n, t]) => [`Das ist ${n}!`, t]), ...Object.values(GRUSS).map(g => g[1]), ...Object.keys(NASS).flatMap(k => [dasIst(k), NASS[k][2]]), ...Object.values(window.Staaten || {}).flat().flatMap(([, n, f, , d]) => [`Das ist ${d || n}!`, f])])] };
 })();

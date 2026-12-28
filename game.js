@@ -263,6 +263,10 @@ const icons = {}, spot = {}; // spot: Bildpunkte auf der Karte für Stellen am K
       for (let i = 0; i < 16; i++) { extra('float', i / 16 * Math.PI * 2); x.drawImage(canvas, i * 160, 0, 160, 160); } icons.float = strip.toDataURL();
     }
     if (k === 'ukulele') { m.geometry = steh(merge(d.look('#e3a652', 'gitarre').map(part))); m.geometry.computeBoundingSphere(); const u = m.geometry.boundingSphere, r = u.radius * 3.75; c.position.set(u.center.x + r * .42, u.center.y + r * .45, u.center.z + r * .8); c.lookAt(u.center); gl.render(s, c); icons.gitarre = canvas.toDataURL(); } // Gitarre fürs Buch
+    const strip = (key, n, f) => { const e = document.createElement('canvas'), x = e.getContext('2d'); e.width = n * 160; e.height = 160; for (let i = 0; i < n; i++) { f(i); x.drawImage(canvas, i * 160, 0, 160, 160); } icons[key] = e.toDataURL(); };
+    if (k === 'globus') { // 36 Bilder: nur die Kugel dreht sich um ihre schräge Achse, der Ständer steht still
+      const t = d.look(), n = window.Globus.fest, bau = (ps, y) => { const g = merge(ps.map(part)); g.translate(0, -y, 0); return g; }, kugel = new T.Mesh(bau(t.slice(n), 1.4), mat), achse = new T.Vector3(Math.sin(.41), Math.cos(.41), 0); m.geometry = bau(t.slice(0, n), 0).translate(-d.com[0], -d.com[1], -d.com[2]); kugel.position.set(-d.com[0], 1.4 - d.com[1], -d.com[2]); s.add(kugel);
+      strip('globus_film', 36, i => { kugel.quaternion.setFromAxisAngle(achse, i / 36 * Math.PI * 2); gl.render(s, c); }); s.remove(kugel); }
     if (k === 'mondauto') extra('voll', true); // mit Astronaut, fürs Album
     if (k === 'piano') for (let v = 0; v < 6; v++) extra('taste' + v, v);
     if (k === 'floete') for (let v = 0; v < 6; v++) extra('griff' + v, v);
@@ -270,7 +274,6 @@ const icons = {}, spot = {}; // spot: Bildpunkte auf der Karte für Stellen am K
     const px = (x, y, z) => { const v = new T.Vector3(x - d.com[0], y - d.com[1], z - d.com[2]).project(c); return [v.x * 33, -v.y * 33]; };
     if (k === 'kipper') spot[k] = { haufen: px(-2.55, .3, 0), klappe: px(-1.7, .95, 0), vor: px(1, 0, 0).map((v, i) => v - px(0, 0, 0)[i]) };
     if (k === 'bagger') spot[k] = { haufen: px(3.05, .25, -.25), klappe: px(2.75, 1.2, -.3), vor: px(1, 0, 0).map((v, i) => v - px(0, 0, 0)[i]) };
-    const strip = (key, n, f) => { const e = document.createElement('canvas'), x = e.getContext('2d'); e.width = n * 160; e.height = 160; for (let i = 0; i < n; i++) { f(i); x.drawImage(canvas, i * 160, 0, 160, 160); } icons[key] = e.toDataURL(); };
     if (k === 'bagger') strip('bagger_film', 32, i => { // 24 Bilder rundherum, dann Schaufel auskippen
       if (i > 23) { m.rotation.y = 0; m.position.set(0, 0, 0); const f = (i - 23) / 8; const g = merge(d.look(d.colors[0], f * 1.75, Math.max(0, f * 1.6 - .6)).map(part)); g.translate(-d.com[0], -d.com[1], -d.com[2]); m.geometry = g; return gl.render(s, c); }
       m.rotation.y = i / 24 * Math.PI * 2; m.position.copy(b.center).sub(b.center.clone().applyAxisAngle(new T.Vector3(0, 1, 0), m.rotation.y)); gl.render(s, c);
@@ -566,7 +569,7 @@ const musik = (datei, warte, melde = () => {}, direkt) => {
   }
   return () => { aus = true; uhren.forEach(clearTimeout); weg(); if (ton) sp.pause(); }; };
 document.addEventListener('visibilitychange', () => { if (document.hidden && spieler && !spieler.paused) { spieler.pause(); if (spieler.onended) spieler.onended(); } }); // andere App offen: Musik aus
-const kiste = (k, who) => ({ tone, noise, musik, bereit: datei => { if (ac) stueck(datei).catch(() => {}); }, hush, icons, calm, speak: (t, l, rate, more) => { const w = who(l); speak(t, l, rate, more, w); if (w !== 'still' && baer && baer.on) baer.talk(Mund.dauer(w, t)); },
+const kiste = (k, who) => ({ helfer: (...a) => baer && baer.on && baer.koche(...a), hilf: (...a) => baer && baer.on && baer.hilf(...a), tone, noise, musik, bereit: datei => { if (ac) stueck(datei).catch(() => {}); }, hush, icons, calm, speak: (t, l, rate, more) => { const w = who(l); speak(t, l, rate, more, w); if (w !== 'still' && baer && baer.on) baer.talk(Mund.dauer(w, t)); },
   shot: (...a) => { const r = shot(...a); size(); gl.render(scene, cam); return r; }, ende: () => { const b = $('stickers').querySelector(`[data-k=${k}]`); if (b) b.focus({ preventScroll: true }); } });
 const still = () => { stopSong(); clearTimeout(nameIn); audio(); };
 const vor = k => () => baer && baer.on ? k : 'still'; // Vorleser ist nur der Teddy; ohne ihn bleibt es still
@@ -575,11 +578,20 @@ let baer = null; const PACK = { haus: 'puppe', globus: 'welt', zahlen: 'zahlen',
 function openWelt(k) { const F = { haus: window.Puppenhaus, globus: window.Globus, zahlen: window.Zahlen, kochen: window.Kochen }[k]; if (!F) return; if (!welten[k]) welten[k] = F(kiste(k, k === 'zahlen' ? l => baer && baer.on ? l === 'hundert' ? l : 'zahlen' : 'still' : k === 'globus' ? l => baer && baer.on ? l === 'strand' ? l : 'welt' : l === 'gruss' ? l : 'still' : vor(PACK[k]))); if (baer && baer.on) Mund.load(PACK[k]); still(); welten[k].open(); }
 function baerTap(b) { if (!window.Teddy) return; if (!baer) baer = Teddy(kiste('teddy', () => '')); if (baer.on) baer.stop(); else baer.start(b); }
 const view = v => { penUp(); for (const id of [...rings.keys()]) ringOff(id); if ($('scribble')) $('scribble').remove(); stopSong(); closeBird(); if (v !== 'album') { stopLoop(); stopMic(); } for (const s of ['main', 'album', 'who', 'team', 'nap']) $('v-' + s).hidden = s !== v; $('card').classList.toggle('album', v === 'album'); $('card').classList.remove('pause'); $('veil').scrollTop = 0; };
-function album() {
-  view('album'); const ks = Object.keys(Toys).sort((a, b) => kit.includes(b) - kit.includes(a) || Toys[a].need - Toys[b].need), n = ks.filter(k => save.album[k]).length; ks.splice(0, kit.length, ...kit); ks.splice(ks.indexOf('mondauto'), 1); ks.splice(ks.indexOf('astronaut') + 1, 0, 'mondauto'); const near = ['mikro', ...Object.keys(SONGS), 'trex', 'buch', 'zahlen', 'kochen', 'haus', 'globus', 'teddy'].filter(k => Toys[k]); near.forEach(k => ks.splice(ks.indexOf(k), 1)); ks.splice(kit.length, 0, ...near); // Mikrofon, Karaoke-Lieder, T-Rex und Buch gleich unter den Instrumenten
-  $('count').textContent = n === ks.length ? 'Alle Sticker gesammelt!' : `${n} von ${ks.length} Stickern. Schluck Neues, um es zu sammeln.`;
-  const tile = k => { const c = save.album[k]; return `<button data-k="${k}" ${c ? '' : 'disabled'}${k === 'astronaut' && save.seat ? ' class="away"' : ''}><span class="pic">${c && k === 'wuerfel' ? DIE : `<img alt="" src="${k === 'mondauto' && save.seat ? icons.voll : icons[k]}"${c && inkCss(k) ? ` style="${inkCss(k)}"` : ''}>`}</span><span class="name">${c ? wordOf(k) : '?'}</span><small>${c ? c + '×' : ''}</small></button>`; };
-  $('stickers').innerHTML = `<div id="kit">${kit.map(tile).join('')}${keyRow()}${kit.some(k => save.album[k]) || roars.stimme ? studio : ''}${window.Band && kit.some(k => save.album[k]) ? bandKnopf() : ''}</div>` + ks.slice(kit.length).map(k => k === 'mikro' ? voiceTile() : tile(k)).join(''); pickWind(wind); showLoop(); if (baer && baer.mit && !baer.on) baer.start(kachel0('teddy'), true); // er war im Spiel dabei und kommt wieder mit
+let musikAn = false; // Musikstudio statt Sammelalbum
+const kachelHtml = (k, zahl) => { const c = save.album[k]; return `<button data-k="${k}" ${c ? '' : 'disabled'}${k === 'astronaut' && save.seat ? ' class="away"' : ''}><span class="pic">${c && k === 'wuerfel' ? DIE : `<img alt="" src="${k === 'mondauto' && save.seat ? icons.voll : icons[k]}"${c && inkCss(k) ? ` style="${inkCss(k)}"` : ''}>`}</span><span class="name">${c ? wordOf(k) : '?'}</span>${zahl ? `<small>${c ? c + '×' : ''}</small>` : ''}</button>`; };
+function album(musik) { // das Musikstudio zeigt nur, was klingt, und zählt nicht; im Album liegt alles
+  const mit = baer && baer.mit; if (baer && baer.on) baer.stop(true); stopLoop(); stopMic(); view('album'); musikAn = !!musik; $('albh').textContent = musikAn ? 'Musikstudio' : 'Sammelalbum'; $('wmus').hidden = musikAn; $('walb').hidden = !musikAn; $('v-album').classList.toggle('musik', musikAn);
+  if (musikAn) {
+    const hat = kit.some(k => save.album[k]), rest = [...Object.keys(SONGS), 'kuhglocke', 'teddy'].filter(k => Toys[k]);
+    $('count').textContent = save.album.mikro ? 'Zieh das Mikrofon auf ein Bild, dann kommt ein Lied.' : hat ? 'Tippt auf die Instrumente!' : 'Schluckt im Spiel Instrumente, dann könnt ihr sie hier spielen.';
+    $('stickers').innerHTML = `<div id="kit">${kit.map(k => kachelHtml(k)).join('')}${keyRow()}${hat || roars.stimme ? studio : ''}${window.Band && hat ? bandKnopf() : ''}</div>` + voiceTile() + rest.map(k => kachelHtml(k)).join(''); pickWind(wind); showLoop();
+  } else {
+    const vorn = ['trex', 'buch', 'zahlen', 'kochen', 'haus', 'globus', 'teddy', ...kit, 'mikro', ...Object.keys(SONGS)].filter(k => Toys[k]), ks = [...vorn, ...Object.keys(Toys).filter(k => !vorn.includes(k)).sort((a, b) => Toys[a].need - Toys[b].need)], n = ks.filter(k => save.album[k]).length; // Spiele zuerst, dann Instrumente und Lieder
+    ks.splice(ks.indexOf('mondauto'), 1); ks.splice(ks.indexOf('astronaut') + 1, 0, 'mondauto');
+    $('count').textContent = n === ks.length ? 'Alle Sticker gesammelt!' : `${n} von ${ks.length} Stickern. Schluck Neues, um es zu sammeln.`; $('stickers').innerHTML = ks.map(k => kachelHtml(k, true)).join('');
+  }
+  if (mit) baer.start(kachel0('teddy'), true); // er war dabei und kommt wieder mit
 }
 const bandKnopf = () => { const h = kit.filter(k => save.album[k]), a = h.find(k => drums.includes(k)) || h[0], b = h.slice().reverse().find(k => k !== a) || a; return `<button id="bandan"><img alt="" src="${icons[a]}">Band zu zweit<img alt="" src="${icons[b]}"></button>`; };
 let band = null; function openBand() { // zwei Kinder, zwei Hälften, zwei Instrumente (band.js)
@@ -620,7 +632,7 @@ $('team').onclick = chooseTeam;
 $('v-team').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.p) { save.play = b.dataset.p; store(); start(Math.min(lv, isOpen() - 1)); } };
 $('worlds').onclick = e => { const b = e.target.closest('button'); if (b) { save.world = b.dataset.w; store(); start(isOpen() - 1); } };
 $('mode').onclick = who; $('kid').onclick = () => pickMode(true); $('big').onclick = () => pickMode(false);
-let direkt = false; $('alb').onclick = () => { direkt = false; album(); }; $('alb2').onclick = () => { audio(); if (state !== 'play') return; pause(); direkt = true; album(); }; // vom Spiel direkt ins Album und genauso zurück
+let direkt = false; for (const [id, m] of [['alb', false], ['mus', true]]) { $(id).onclick = () => { audio(); direkt = false; album(m); }; $(id + '2').onclick = () => { audio(); if (state !== 'play') return; pause(); direkt = true; album(m); }; } for (const [id, m] of [['walb', false], ['wmus', true]]) $(id).onclick = () => { audio(); album(m); $('v-album').querySelector('.wechsel:not([hidden])').focus({ preventScroll: true }); }; // vom Spiel direkt ins Album und genauso zurück
 $('back').onclick = () => { if (!direkt) return view('main'); direkt = false; view('main'); resume(); };
 // Instrumente klingen schon beim Aufsetzen des Fingers, auch schnell und mit zwei Fingern; der Name kommt erst, wenn kurz Ruhe ist
 const drums = ['hihat', 'trommel', 'bass', 'becken', 'triangel'], kit = [...drums, 'ukulele', 'floete', 'trompete', 'piano']; let nameIn = 0, wind = 'floete';
@@ -654,7 +666,7 @@ const MOVE = { still: [['none', 'none'], 60], rub: [['none', 'translate(-20px,6p
   spin: [['none', 'rotate(360deg)'], 800], rock: [['none', 'rotate(-14deg)', 'rotate(12deg)', 'rotate(-8deg)', 'none'], 1100], stomp: [['none', 'translateY(-12px) rotate(-8deg)', 'translateY(2px) scale(1.12)', 'translateY(-7px) rotate(7deg) scale(1.12)', 'none'], 800],
   fall: [['none', 'rotate(24deg)', 'rotate(82deg)', 'rotate(74deg)', 'rotate(82deg)', 'none'], 850], hit: [['none', 'scale(.9) rotate(-4deg)', 'scale(1.06) rotate(3deg)', 'none'], 190]
 };
-const HOW = {}; for (const [m, ks] of Object.entries({ fly: 'rakete', drive: 'auto waggon', rover: 'mondauto', puff: 'lok', hover: 'ufo satellit astronaut', hop: 'ball kokos alien teddy huetchen helm vogel', shake: 'krebs zahlen kochen haus eimer spray kuhglocke', rub: 'radierer', haul: 'bagger kipper', spin: 'globus murmel planet seestern mondstein fass', still: 'buch', rock: 'boot', stomp: 'dino trex', fall: 'kegel stift rohr', hit: 'hihat trommel bass becken triangel stimme ukulele floete trompete piano' })) for (const k of ks.split(' ')) HOW[k] = m;
+const HOW = {}; for (const [m, ks] of Object.entries({ fly: 'rakete', drive: 'auto waggon', rover: 'mondauto', puff: 'lok', hover: 'ufo satellit astronaut', hop: 'ball kokos alien teddy huetchen helm vogel', shake: 'krebs zahlen kochen haus eimer spray kuhglocke', rub: 'radierer', haul: 'bagger kipper', spin: 'murmel planet seestern mondstein fass', still: 'buch', rock: 'boot', stomp: 'dino trex', fall: 'kegel stift rohr', hit: 'hihat trommel bass becken triangel stimme ukulele floete trompete piano' })) for (const k of ks.split(' ')) HOW[k] = m;
 const FOOD = ['apfel', 'keks', 'donut', 'burger', 'torte'];
 function puff(b, x, y, dx, dy, size, delay, dur, col) {
   const c = document.createElement('i'); c.className = 'puff'; c.style.cssText = `left:calc(50% + ${x}px);top:calc(50% + ${y}px);width:${size}px;height:${size}px;margin:-${size / 2}px${col ? ';background:' + col : ''}`; b.querySelector('.pic').append(c);
@@ -666,6 +678,8 @@ const HAUL = { // haufen: [wächst ab, fertig, blasst ab, weg]
   kipper: { n: 20, T: 3300, film: [...seq(0, 14, 250, 1250), ...seq(15, 19, 1350, 1700), [0, 2500]], fahrt: [[0, 0], [15, 250], [15, 1750], [130, 2450], [-130, 2451], [-130, 2600], [0, 3300]], stand: 15, haufen: [800, 1250, 2250, 2500], e0: 750 },
   bagger: { n: 32, T: 3900, film: [...seq(0, 23, 0, 1150), [0, 1200], ...seq(24, 31, 1300, 1750), [0, 3000]], fahrt: [[0, 0], [-10, 1200], [-10, 2050], [-130, 2800], [-130, 3100], [0, 3900]], stand: -10, haufen: [1500, 1850, 2800, 3050], e0: 1450 }
 };
+function drehGlobus(b) { if (calm) return; const pic = b.querySelector('.pic'), img = pic.querySelector('img'), t = document.createElement('span'); pic.querySelectorAll('.turn').forEach(x => x.remove()); t.className = 'turn'; t.style.backgroundImage = `url(${icons.globus_film})`; t.style.backgroundSize = 36 * 66 + 'px 66px'; pic.append(t); img.style.visibility = 'hidden';
+  const N = 72; t.animate(Array.from({ length: N + 1 }, (_, i) => ({ backgroundPosition: -(i % 36) * 66 + 'px 0', offset: 1 - Math.sqrt(1 - i / N * .999), easing: 'step-end' })), 2200).onfinish = () => { t.remove(); if (!pic.querySelector('.turn')) img.style.visibility = ''; }; } // zwei Runden, dann läuft er aus
 function haul(b, k) {
   const { n, T, film, fahrt, stand, haufen: [h0, h1, h2, h3], e0 } = HAUL[k], S = spot[k], slope = S.vor[1] / S.vor[0], hx = S.haufen[0] + stand, hy = S.haufen[1] + stand * slope, ex = S.klappe[0] + stand, ey = S.klappe[1] + stand * slope; noise(700, 260, .55, .3, 'lowpass', e0 / 1000); if (calm) return;
   const pic = b.querySelector('.pic'), img = pic.querySelector('img'); pic.querySelectorAll('.turn,.pile,.puff').forEach(x => x.remove());
@@ -836,8 +850,8 @@ function schweben(b) { // Mondstein: leuchtet, und alles auf den Kacheln schwebt
 }
 function stir(k) {
   if (k === 'astronaut' && save.seat) seat(0); // Antippen holt ihn wieder heraus
-  const b = $('stickers').querySelector(`[data-k=${k}]`); if (!b) return true; if (k === 'wuerfel') { roll(b); return true; } if (k === 'stift') { draw(b); return true; } if (HAUL[k]) { haul(b, k); return true; } if (FOOD.includes(k)) return bite(b);
-  if (!calm) { const [f, d] = MOVE[k === 'mondauto' && !save.seat ? 'hit' : HOW[k] || 'squash'], p = b.querySelector('.pic img, .pic svg'); p.getAnimations().forEach(a => a.cancel()); p.animate(f.map(t => t.transform ? t : { transform: t }), { duration: d, easing: 'ease-in-out' }); }
+  const b = $('stickers').querySelector(`[data-k=${k}]`); if (!b) return true; if (k === 'wuerfel') { roll(b); return true; } if (k === 'stift') { draw(b); return true; } if (HAUL[k]) { haul(b, k); return true; } if (k === 'globus') drehGlobus(b); if (FOOD.includes(k)) return bite(b);
+  if (!calm && k !== 'globus') { const [f, d] = MOVE[k === 'mondauto' && !save.seat ? 'hit' : HOW[k] || 'squash'], p = b.querySelector('.pic img, .pic svg'); p.getAnimations().forEach(a => a.cancel()); p.animate(f.map(t => t.transform ? t : { transform: t }), { duration: d, easing: 'ease-in-out' }); }
   if (k === 'rakete' && !calm) { // Feuerschweif fliegt mit, Rauch bleibt am Boden
     const pic = b.querySelector('.pic'), [f, d] = MOVE.fly; pic.querySelectorAll('.fire').forEach(x => x.remove()); pic.insertAdjacentHTML('afterbegin', '<span class="fire"><i></i><i></i><i></i></span>'); const fire = pic.firstChild;
     fire.animate(f.map(t => t.transform ? t : { transform: t }), { duration: d, easing: 'ease-in-out' }).onfinish = () => fire.remove();
@@ -848,7 +862,7 @@ function stir(k) {
   if (k === 'radierer') wipe();
   if (k === 'trex' && !loop) openBird();
   if (k === 'teddy' && !loop) baerTap(b);
-  if ((k === 'haus' || k === 'globus' || k === 'zahlen' || k === 'kochen') && !loop && !bird) setTimeout(() => { if (!$('v-album').hidden && !(hop && hop.on)) openWelt(k); }, calm ? 0 : 420);
+  if ((k === 'haus' || k === 'globus' || k === 'zahlen' || k === 'kochen') && !loop && !bird) setTimeout(() => { if (!$('v-album').hidden && !(hop && hop.on)) openWelt(k); }, calm ? 0 : k === 'globus' ? 950 : 420);
   if (k === 'buch' && !loop && !bird) setTimeout(() => { if (!$('v-album').hidden && !(hop && hop.on)) openBook(b.querySelector('.pic')); }, 60); // Buch aufschlagen: ABC
   if (k === 'spray') { const c = tint(INK[ink.spray % INK.length]); for (let i = 0; i < 7; i++) puff(b, 12, -22, 14 + i * 5, (i % 3 - 1) * 12, 10, 380 + i * 55, 600, c); }
   if (k === 'lok') for (let i = 0; i < 4; i++) puff(b, 14, -20, -12 - i * 9, -15 - i * 2, 12, i * 130, 900); // Rauch aus dem Schornstein
@@ -870,12 +884,12 @@ const nameLater = k => { clearTimeout(nameIn); nameIn = setTimeout(() => { if (!
 function tapSticker(k, when, id) { if (baer && baer.on && k !== 'teddy') baer.react(k, $('stickers').querySelector(`[data-k=${k}]`)); blink(k); hush(); if (k === 'stimme') roar(k, .9, 1); else if (id !== undefined && roars[k + '_lang'] && ringOn(id, k)); else if (HOW[k] === 'hit' || stir(k)) sounds[k](); else tone(500, 900, .09, .12); clearTimeout(nameIn); if (loop) { if (loop.rec) attach(k, when, id); return; } if (k !== 'stimme' && !rings.has(id)) nameLater(k); }
 
 /* ---------- Eigene Stimme: sechste Taste, bleibt nur auf diesem Gerät (localStorage) ---------- */
-const FASSUNG = 19; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
+const FASSUNG = 20; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
 const VKEY = 'schluckloch-stimme', RATE = 16000; let mic = null, noMic = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 function loadVoice() { // 16-Bit-Töne als Text gespeichert
   try { const t = atob(localStorage.getItem(VKEY) || ''), n = t.length >> 1; if (!n) return; const b = ac.createBuffer(1, n, RATE), d = b.getChannelData(0); for (let i = 0; i < n; i++) { const v = t.charCodeAt(2 * i) | t.charCodeAt(2 * i + 1) << 8; d[i] = (v > 32767 ? v - 65536 : v) / 32768; } roars.stimme = b; } catch (e) {}
 }
-const voiceTile = () => { const c = save.album.mikro; return `<div class="voice"><button data-k="stimme" ${c ? '' : 'disabled'}><span class="pic"><img alt="" src="${icons.mikro}"></span><span class="name">${c ? wordOf('mikro') : '?'}</span><small>${!c ? '' : roars.stimme ? 'Meine' : noMic ? c + '×' : 'Neu'}</small></button>${c && roars.stimme && !noMic ? '<button data-l="neu" aria-label="Stimme neu aufnehmen"><i></i></button>' : ''}</div>`; };
+const voiceTile = () => { const c = save.album.mikro; return `<div class="voice"><button data-k="stimme" ${c ? '' : 'disabled'}><span class="pic"><img alt="" src="${icons.mikro}"></span><span class="name">${c ? wordOf('mikro') : '?'}</span><small>${!c || noMic && !roars.stimme ? '' : roars.stimme ? 'Meine' : 'Neu'}</small></button>${c && roars.stimme && !noMic ? '<button data-l="neu" aria-label="Stimme neu aufnehmen"><i></i></button>' : ''}</div>`; };
 function micText(name, small, live) { const b = $('stickers').querySelector('[data-k=stimme]'); if (!b) return; b.classList.toggle('live', !!live); b.querySelector('.name').textContent = name; b.querySelector('small').textContent = small; }
 function redrawVoice() { const v = $('stickers').querySelector('.voice'); if (v) v.outerHTML = voiceTile(); if (roars.stimme && !$('loop') && $('kit')) $('kit').insertAdjacentHTML('beforeend', studio); showLoop(); }
 function stopMic() { if (!mic) return; const m = mic; mic = null; clearTimeout(m.timer); if (m.stream) m.stream.getTracks().forEach(t => t.stop()); if (m.node) { m.node.onaudioprocess = null; m.node.disconnect(); m.src.disconnect(); } redrawVoice(); }
@@ -966,7 +980,7 @@ $('stickers').addEventListener('pointerdown', e => {
 addEventListener('pointermove', e => { const x = rings.get(e.pointerId); if (!x || x.slide === undefined) return; const n = noteAt(e.clientX, e.clientY); if (n >= 0 && n !== x.slide) { toot(n, e.timeStamp, e.pointerId); const y = rings.get(e.pointerId); if (y) y.slide = n; } }); // über die Tasten wischen
 $('stickers').addEventListener('pointerdown', e => { const b = e.target.closest('button[data-k]:not(:disabled)'); if (b && (drums.includes(b.dataset.k) || b.dataset.k === 'stimme' && roars.stimme && !mic && loop && loop.rec)) { const w = e.timeStamp; audio(); tapSticker(b.dataset.k, w, e.pointerId); } });
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => ringOff(e.pointerId));
-$('stickers').onclick = e => { if (e.target.closest('#bandan')) return openBand(); const nk = e.target.closest('#keys button'), wk = e.target.closest('button[data-k]'); if (nk || wk && winds[wk.dataset.k]) { if (!e.detail) { audio(); if (!nk) pickWind(wk.dataset.k); toot(nk ? +nk.dataset.n : letzterTon[wind] || 0, 0, 'key'); ringOff('key'); } return; } const l = e.target.closest('[data-l]'); if (l) return l.dataset.l === 'neu' ? listen() : loopButton(l.dataset.l); const b = e.target.closest('button[data-k]'); if (b && b.dataset.k === 'stimme') { if (mic) stopMic(); else if (bird) { blink('stimme'); audio(); sounds.mikro(); nameLater('mikro'); } else if (roars.stimme) { if (!e.detail || !(loop && loop.rec)) tapSticker('stimme'); } else if (noMic) { blink('stimme'); audio(); sounds.mikro(); } else listen(); return; } if (b && !(drums.includes(b.dataset.k) && e.detail)) tapSticker(b.dataset.k); };
+$('stickers').onclick = e => { if (e.target.closest('#bandan')) return openBand(); const nk = e.target.closest('#keys button'), wk = e.target.closest('button[data-k]'); if (nk || wk && winds[wk.dataset.k]) { if (!e.detail) { audio(); if (!nk) pickWind(wk.dataset.k); toot(nk ? +nk.dataset.n : letzterTon[wind] || 0, 0, 'key'); ringOff('key'); } return; } const l = e.target.closest('[data-l]'); if (l) return l.dataset.l === 'neu' ? listen() : loopButton(l.dataset.l); const b = e.target.closest('button[data-k]'); if (b && b.dataset.k === 'mikro' && !bird) { audio(); sounds.mikro(); return album(true); } if (b && b.dataset.k === 'stimme') { if (mic) stopMic(); else if (bird) { blink('stimme'); audio(); sounds.mikro(); nameLater('mikro'); } else if (roars.stimme) { if (!e.detail || !(loop && loop.rec)) tapSticker('stimme'); } else if (noMic) { blink('stimme'); audio(); sounds.mikro(); } else listen(); return; } if (b && !(drums.includes(b.dataset.k) && e.detail)) tapSticker(b.dataset.k); };
 $('goals').onclick = e => { const b = e.target.closest('button'); if (!b) return; sounds[b.dataset.k](); };
 // Aufwecken: drei Sekunden halten, damit es nicht aus Versehen passiert
 let hold = 0; const letGo = () => { clearTimeout(hold); hold = 0; $('wake').classList.remove('on'); };
