@@ -36,6 +36,7 @@ function rbox(w, h, d, r) {
 }
 function part([t, color, ...a]) {
   if (t === 'kipp') { const q = part(a[3]); q.g.translate(-a[1], -a[2], 0); q.g.rotateZ(a[0]); q.g.translate(a[1], a[2], 0); return q; } // Teil um einen Punkt gekippt
+  if (t === 'dreh' || t === 'hebe') { const q = part(a[1]); t === 'dreh' ? q.g.rotateY(a[0]) : q.g.translate(0, a[0], 0); return q; }
   const c = lin(color); let g;
   if (t === 'box') { g = rbox(a[0], a[1], a[2], a[6]); g.translate(a[3], a[4], a[5]); }
   else if (t === 'sph') { g = new T.SphereGeometry(a[0], a[0] > .3 ? 24 : 12, a[0] > .3 ? 18 : 9); if (a[4]) g.scale(...a[4]); g.translate(a[1], a[2], a[3]); }
@@ -258,7 +259,10 @@ const icons = {}, spot = {}; // spot: Bildpunkte auf der Karte für Stellen am K
   for (const k in Toys) { const d = Toys[k], m = new T.Mesh(geo(d, d.colors[0]), mat); s.add(m); const steh = g => g.rotateX(Math.PI / 2 - .12).rotateZ(1.05).rotateY(.3); /* schräg, Saiten nach vorn */ if (k === 'ukulele') m.geometry = steh(m.geometry.clone()); m.geometry.computeBoundingSphere(); const b = m.geometry.boundingSphere, q = b.radius * (k === 'trompete' ? 4.8 : k === 'floete' ? 4.4 : k === 'ukulele' ? 3.75 : 4.1);
     c.position.set(b.center.x + q * .42, b.center.y + q * .45, b.center.z + q * .8); c.lookAt(b.center); gl.render(s, c); icons[k] = canvas.toDataURL();
     const extra = (key, arg) => { const g = merge(d.look(d.colors[0], arg).map(part)); g.translate(-d.com[0], -d.com[1], -d.com[2]); m.geometry = g; gl.render(s, c); icons[key] = canvas.toDataURL(); };
-    if (k === 'vogel') extra('unterhose', true); // beim Jazz-Solo
+    if (k === 'vogel') { extra('unterhose', { geste: 'jubel' }); // beim Jazz-Solo: 8 Bilder rennen, 4 Bilder ratlos stehen
+      const N = 200, e = document.createElement('canvas'), x = e.getContext('2d'); e.width = 12 * N; e.height = N; gl.setSize(N, N, false); c.position.sub(b.center).multiplyScalar(1.1).add(b.center);
+      for (let i = 0; i < 12; i++) { m.rotation.y = i < 8 ? 1.25 : .5; extra('unterhose_', i < 8 ? { lauf: i / 8 * Math.PI * 2, kopf: -.25 } : [{ kopf: .8 }, { kopf: -.8 }, { geste: 'kratz', kopf: -.3 }, { geste: 'ratlos', kopf: .15 }][i - 8]); x.drawImage(canvas, i * N, 0, N, N); }
+      icons.rennt = e.toDataURL(); delete icons.unterhose_; m.rotation.y = 0; gl.setSize(160, 160, false); }
     if (k === 'astronaut') { // 16 Bilder: er schwebt
       const strip = document.createElement('canvas'), x = strip.getContext('2d'); strip.width = 16 * 160; strip.height = 160; c.position.sub(b.center).multiplyScalar(1.22).add(b.center);
       for (let i = 0; i < 16; i++) { extra('float', i / 16 * Math.PI * 2); x.drawImage(canvas, i * 160, 0, 160, 160); } icons.float = strip.toDataURL();
@@ -738,8 +742,21 @@ function penDown(e) {
   pen = { id: e.pointerId, x: e.clientX, y: e.clientY, b, k: b.dataset.k, was: b.dataset.k === 'stimme' && loop ? [...hits()] : null, spray: b.dataset.k === 'spray', mouse: e.pointerType === 'mouse', up: e.pointerType === 'mouse' ? 0 : 16, timer: setTimeout(penOut, ['astronaut', 'stimme'].includes(b.dataset.k) ? 200 : 320) };
 }
 const kostuem = (b, k) => { const i = b.querySelector('.pic img'); if (i) i.src = icons[k]; }; // Supervogel: beim Solo ohne Kostüm
+// ... und eilt planlos über den Bildschirm: rennen, abrupt stehen, umschauen, am Kopf kratzen, woandershin
+function planlos(b) {
+  document.querySelectorAll('.planlos').forEach(d => d.remove()); const pic = b.querySelector('.pic'), G = Math.min(130, innerWidth * .32), d = document.createElement('div'), mitte = () => { const r = pic.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  d.className = 'planlos'; d.setAttribute('aria-hidden', 'true'); d.style.cssText = `width:${G}px;height:${G}px;margin:${-G / 2}px 0 0 ${-G / 2}px;background-image:url(${icons.rennt})`; document.body.append(d); pic.style.opacity = 0;
+  let [x, y] = mitte(), zx = x, zy = y, weg = 0, steh = 0, mode = 0, sieht = 1, letzt = performance.now(), an = true, rast = 0; const f = Math.random;
+  const ziel = () => { const m = G * .45, W = innerWidth, H = innerHeight; for (let i = 0; i < 9; i++) { zx = m + f() * (W - 2 * m); zy = m + f() * (H - 2 * m); if (Math.hypot(zx - x, zy - y) > 110) break; } rast = f() < .3 ? .3 + f() * .4 : 0; if (rast) { zx = x + (zx - x) * rast; zy = y + (zy - y) * rast; } }; // manchmal kehrt er schon unterwegs um
+  const zeig = i => { d.style.backgroundPositionX = -i * G + 'px'; d.style.transform = `translate(${x}px,${y}px) scaleX(${sieht})`; };
+  const lauf = t => { if (!an) return; const dt = Math.min(.05, (t - letzt) / 1000); letzt = t;
+    if (t < steh) { zeig(mode === 0 ? 8 + (Math.floor((steh - t) / 230) & 1) : 9 + mode); }
+    else { const dx = zx - x, dy = zy - y, w = Math.hypot(dx, dy), s = Math.min(w, dt * (innerWidth > 700 ? 420 : 300)); if (w < 4) { if (!rast && f() < .55) { mode = Math.floor(f() * 3); steh = t + 480 + f() * 520; } ziel(); } else { x += dx / w * s; y += dy / w * s; weg += s; if (Math.abs(dx) > 3) sieht = dx > 0 ? 1 : -1; } zeig(Math.floor(weg / 13) % 8); }
+    requestAnimationFrame(lauf); }; ziel(); zeig(0); requestAnimationFrame(lauf);
+  return () => { an = false; const [hx, hy] = mitte(), a = d.animate([{ transform: `translate(${x}px,${y}px) scaleX(${sieht})` }, { transform: `translate(${hx}px,${hy}px) scaleX(${sieht}) scale(.55)` }], { duration: 240, easing: 'ease-in' }); fertig = () => { if (d.isConnected) { d.remove(); if (!document.querySelector('.planlos')) pic.style.opacity = ''; } }; a.onfinish = a.oncancel = fertig; setTimeout(fertig, 450); }; // zurück ins Album
+}
 function penOut() {
-  if (pen.k === 'vogel') { pen.out = true; clearTimeout(nameIn); pen.solo = solo(); kostuem(pen.b, 'unterhose'); if (!calm) pen.b.classList.add('dance'); return; }
+  if (pen.k === 'vogel') { pen.out = true; clearTimeout(nameIn); pen.solo = solo(); kostuem(pen.b, 'unterhose'); if (!calm) pen.heim = planlos(pen.b); return; }
   if (DROP[pen.k]) return carry();
   const p = pen, deg = INK[ink[p.k]++ % INK.length], pic = p.b.querySelector('.pic'); p.out = true; clearTimeout(nameIn); pic.style.opacity = .15;
   let s = $('scribble'); if (!s) { $('card').insertAdjacentHTML('beforeend', '<svg id="scribble" class="scribble" aria-hidden="true"></svg>'); s = $('scribble'); }
@@ -791,7 +808,7 @@ function penTo(x, y) {
   if (p.spray) { x -= 34; y -= 14; } p.X = x - o.left; p.Y = y - o.top; const X = p.X.toFixed(1), Y = p.Y.toFixed(1); p.d += p.d ? `L${X} ${Y}` : `M${X} ${Y}l.1 0`; p.path.setAttribute('d', p.d);
 }
 function penUp(drop) {
-  if (!pen) return; clearTimeout(pen.timer); const p = pen; if (p.out && p.k === 'vogel') { if (p.solo) p.solo.off(); kostuem(p.b, 'vogel'); p.b.classList.remove('dance'); drewAt = performance.now(); pen = null; return; }
+  if (!pen) return; clearTimeout(pen.timer); const p = pen; if (p.out && p.k === 'vogel') { if (p.solo) p.solo.off(); kostuem(p.b, 'vogel'); if (p.heim) p.heim(); drewAt = performance.now(); pen = null; return; }
   if (p.out && DROP[p.k]) { const voc = p.k === 'stimme'; if (voc) $('stickers').querySelectorAll('.cand').forEach(b => b.classList.remove('cand')); // loslassen: er fällt ins Mondauto oder hüpft zurück auf seine Karte
     clearInterval(p.mist); drewAt = performance.now(); pen = null; if (p.car) p.car.classList.remove('held'); const inn = p.car && drop === true, to = (inn ? p.car : p.b).getBoundingClientRect(), dx = to.x + to.width / 2 - p.x, dy = to.y + 36 - p.y - 50; p.img.id = ''; p.img.classList.add('fall'); if (inn && !voc) save.seat = 1;
     p.img.animate([{ transform: p.img.style.transform }, { transform: `translate(${dx}px,${dy}px) scale(${inn ? .45 : .6})` }], { duration: calm || drop !== true ? 1 : inn ? 420 : 380, easing: inn ? 'ease-in' : 'ease-out', fill: 'forwards' }).onfinish = () => { p.img.remove(); if (pen && pen.k === p.k && pen.out) return; if (voc) { p.b.classList.remove('away'); if (inn && !$('v-album').hidden) startSong(p.car.dataset.k); return; } seat(inn ? 1 : 0); if (inn && !$('v-album').hidden) { tapSticker('mondauto'); clearTimeout(nameIn); } }; return;
@@ -888,7 +905,7 @@ const nameLater = k => { clearTimeout(nameIn); nameIn = setTimeout(() => { if (!
 function tapSticker(k, when, id) { if (baer && baer.on && k !== 'teddy') baer.react(k, $('stickers').querySelector(`[data-k=${k}]`)); blink(k); hush(); if (k === 'stimme') roar(k, .9, 1); else if (id !== undefined && roars[k + '_lang'] && ringOn(id, k)); else if (HOW[k] === 'hit' || stir(k)) sounds[k](); else tone(500, 900, .09, .12); clearTimeout(nameIn); if (loop) { if (loop.rec) attach(k, when, id); return; } if (k !== 'stimme' && !rings.has(id)) nameLater(k); }
 
 /* ---------- Eigene Stimme: sechste Taste, bleibt nur auf diesem Gerät (localStorage) ---------- */
-const FASSUNG = 30; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
+const FASSUNG = 31; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
 const VKEY = 'schluckloch-stimme', RATE = 16000; let mic = null, noMic = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 function loadVoice() { // 16-Bit-Töne als Text gespeichert
   try { const t = atob(localStorage.getItem(VKEY) || ''), n = t.length >> 1; if (!n) return; const b = ac.createBuffer(1, n, RATE), d = b.getChannelData(0); for (let i = 0; i < n; i++) { const v = t.charCodeAt(2 * i) | t.charCodeAt(2 * i + 1) << 8; d[i] = (v > 32767 ? v - 65536 : v) / 32768; } roars.stimme = b; } catch (e) {}

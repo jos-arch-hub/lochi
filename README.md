@@ -36,7 +36,7 @@ Alles zum Musikmachen liegt zusätzlich im **Musikstudio**: Instrumente, Aufnahm
 - **Sprachen:** T-Rex antippen und eine Flagge wählen. Danach nennt er die Sachen im Album auf Englisch, Französisch, Spanisch oder Italienisch.
 - **Krater-Hopser:** Den Astronauten ins Mondauto ziehen. Dann das Mondauto gedrückt halten.
 - **Mondstein:** Antippen, und alles im Album schwebt.
-- **Supervogel:** Gedrückt halten, dann spielt er ein Jazz-Solo, und zwar nur in Schuhen und weißer Unterhose.
+- **Supervogel:** Gedrückt halten, dann spielt er ein Jazz-Solo, und zwar nur in Schuhen und weißer Unterhose. Dabei eilt er planlos über den Bildschirm.
 - **Buntstift und Sprühdose:** Aus der Karte herausziehen und über das Album malen. Der Radierer wischt alles weg.
 - **Kleine Lieder:** Zum Beispiel Supervogel, Ente, Lok, Boot, Rakete, Bagger, Langhals und Torte haben ein eigenes Lied. Im Musikstudio das Mikrofon mit der eigenen Aufnahme darauf ziehen, dann singt die eigene Stimme.
 - **Musik aufnehmen:** Unter den Instrumenten auf Aufnehmen tippen und spielen. Gedrückt halten macht den Ton länger. Das Antippen eines Instruments spielt den Ton, den man darauf zuletzt gespielt hat.
