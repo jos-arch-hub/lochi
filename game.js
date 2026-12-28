@@ -552,7 +552,7 @@ const still = () => { stopSong(); clearTimeout(nameIn); audio(); };
 const vor = k => () => baer && baer.on ? k : 'still'; // Vorleser ist nur der Teddy; ohne ihn bleibt es still
 function openBook(from) { if (!book) book = ABC(kiste('buch', vor('teddy'))); if (baer && baer.on) Mund.load('teddy'); still(); book.open(from); } // ist der Teddy unterwegs, liest er vor
 let baer = null; const PACK = { haus: 'puppe', globus: 'welt', zahlen: 'zahlen', kochen: 'kochen' }, welten = {}; // Puppenhaus und Globus: erst beim ersten Antippen bauen
-function openWelt(k) { const F = { haus: window.Puppenhaus, globus: window.Globus, zahlen: window.Zahlen, kochen: window.Kochen }[k]; if (!F) return; if (!welten[k]) welten[k] = F(kiste(k, k === 'zahlen' ? l => baer && baer.on ? l === 'hundert' ? l : 'zahlen' : 'still' : vor(PACK[k]))); if (baer && baer.on) Mund.load(PACK[k]); still(); welten[k].open(); }
+function openWelt(k) { const F = { haus: window.Puppenhaus, globus: window.Globus, zahlen: window.Zahlen, kochen: window.Kochen }[k]; if (!F) return; if (!welten[k]) welten[k] = F(kiste(k, k === 'zahlen' ? l => baer && baer.on ? l === 'hundert' ? l : 'zahlen' : 'still' : k === 'globus' ? l => baer && baer.on ? l === 'strand' ? l : 'welt' : 'still' : vor(PACK[k]))); if (baer && baer.on) Mund.load(PACK[k]); still(); welten[k].open(); }
 function baerTap(b) { if (!window.Teddy) return; if (!baer) baer = Teddy(kiste('teddy', () => '')); if (baer.on) baer.stop(); else baer.start(b); }
 const view = v => { penUp(); for (const id of [...rings.keys()]) ringOff(id); if ($('scribble')) $('scribble').remove(); stopSong(); closeBird(); if (v !== 'album') { stopLoop(); stopMic(); } for (const s of ['main', 'album', 'who', 'team', 'nap']) $('v-' + s).hidden = s !== v; $('card').classList.toggle('album', v === 'album'); $('card').classList.remove('pause'); $('veil').scrollTop = 0; };
 function album() {
@@ -844,7 +844,7 @@ const nameLater = k => { clearTimeout(nameIn); nameIn = setTimeout(() => { if (!
 function tapSticker(k, when, id) { if (baer && baer.on && k !== 'teddy') baer.react(k, $('stickers').querySelector(`[data-k=${k}]`)); blink(k); hush(); if (k === 'stimme') roar(k, .9, 1); else if (id !== undefined && roars[k + '_lang'] && ringOn(id, k)); else if (HOW[k] === 'hit' || stir(k)) sounds[k](); else tone(500, 900, .09, .12); clearTimeout(nameIn); if (loop) { if (loop.rec) attach(k, when, id); return; } if (k !== 'stimme' && !rings.has(id)) nameLater(k); }
 
 /* ---------- Eigene Stimme: sechste Taste, bleibt nur auf diesem Gerät (localStorage) ---------- */
-const FASSUNG = 4; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
+const FASSUNG = 5; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
 const VKEY = 'schluckloch-stimme', RATE = 16000; let mic = null, noMic = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 function loadVoice() { // 16-Bit-Töne als Text gespeichert
   try { const t = atob(localStorage.getItem(VKEY) || ''), n = t.length >> 1; if (!n) return; const b = ac.createBuffer(1, n, RATE), d = b.getChannelData(0); for (let i = 0; i < n; i++) { const v = t.charCodeAt(2 * i) | t.charCodeAt(2 * i + 1) << 8; d[i] = (v > 32767 ? v - 65536 : v) / 32768; } roars.stimme = b; } catch (e) {}
