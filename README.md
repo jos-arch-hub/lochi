@@ -44,6 +44,8 @@ Im Lochspiel schluckt man Sachen. Alles, was einmal geschluckt wurde, liegt dana
 ### Auf dem Globus
 
 - **Land antippen:** Flagge und eine kleine Geschichte. Länder mit eigenem Bild sagen **Hallo in ihrer Sprache**. Noch einmal antippen, und das Hallo kommt wieder. Gleiche Sprache heißt nicht gleicher Gruß: Mexiko, Argentinien, Peru, Brasilien, die USA, Kanada und Australien haben ihren eigenen.
+- **Bundesländer und Bundesstaaten:** Deutschland oder die USA antippen, dann „Bundesländer ansehen“ oder „Bundesstaaten ansehen“. Weit heranzoomen geht auch. Jedes Land und jeder Staat hat einen Namen und einen kurzen Satz.
+- **New York:** Dort steht die Freiheitsstatue. Der Knopf „Musik aus New York, A Tribe Called Quest“ öffnet den kleinen Abspieler mit „Can I Kick It?“.
 - **Länder suchen:** oben umschalten, dann fünf Länder finden.
 - **Hawaii:** antippen und auf „Schau dir die Insel näher an!“ tippen, oder dort ganz nah heranzoomen. Man fliegt bis zum **Strand** und kann Sandburgen bauen, baggern und eine Welle rufen.
 - **Bermuda-Dreieck:** Das kleine Boot im Atlantik antippen. Es spielt ein Seemannslied, und am Ende verschluckt es das Meer. Aber nur kurz.
@@ -70,6 +72,7 @@ Das Spiel braucht keinen Build. `index.html` lädt diese Dateien:
 | `stimmen.js` | Verzeichnis der Sätze in `stimme_*.mp3` |
 | `puppen.js` | Puppenhaus |
 | `globus.js` | Globus |
+| `laender.js` | Umrisse und Sätze der Bundesländer und Bundesstaaten (Natural Earth, gemeinfrei) |
 | `flaggen.js` | Flaggen der Länder ohne eigenes Bild |
 | `band.js` | Band zu zweit |
 | `teddy.js` | Teddy |
