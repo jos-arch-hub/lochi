@@ -6,17 +6,47 @@ Spielen: https://jos-arch-hub.github.io/schluckloch/
 
 ## Was man machen kann
 
-- **Lochspiel:** allein oder zu zweit gegeneinander, in verschiedenen Welten
-- **Album:** alle Spielsachen antippen, hören und ausprobieren. Auf den Instrumenten kann man spielen und sich aufnehmen
-- **ABC-Buch:** Buchstaben anhören, suchen und nachmalen
-- **Zahlenwürfel:** zählen, plus, minus, mal und geteilt, von 5 bis 100
-- **Kochmütze:** Ei kochen, Spiegelei, Gemüse schneiden und braten, Fleischbraten und Pizza
-- **Hawaii:** auf dem Globus antippen, über die Inseln bis zum Strand vor Honolulu fliegen, Sandburgen bauen, baggern, Welle
-- **Puppenhaus:** Kinder passend anziehen
-- **Globus:** Länder entdecken und suchen
-- **Sprachen:** Wörter auf Englisch, Französisch, Spanisch und Italienisch
-- **Krater-Hopser:** kleines Hüpfspiel mit dem Mondauto
-- **Teddy:** liest vor, macht Musik und schaut beim Lochspiel zu
+Im Lochspiel schluckt man Sachen. Alles, was einmal geschluckt wurde, liegt danach im **Sammelalbum**. Dort steckt das meiste: Fast jede Sache kann etwas, wenn man sie antippt.
+
+**Welten:** Zimmer (12 Level), Strand, Baustelle und Weltraum (je 6 Level). Allein oder zu zweit gegeneinander.
+
+### Wo finde ich was?
+
+| Sache | Zuerst zu finden | Was passiert im Album? |
+| --- | --- | --- |
+| Kochmütze | Zimmer 1 | **Kochspiel** |
+| Zahlenwürfel | Zimmer 1 | **Rechnen** |
+| Buch | Zimmer 3 | **ABC-Buch** |
+| Teddy | Zimmer 5 | **Teddy** kommt heraus und liest vor |
+| T-Rex | Zimmer 6 | **Sprachen** lernen |
+| Puppenhaus | Zimmer 7 | **Anziehspiel** |
+| Globus | Zimmer 8 | **Weltkarte** |
+| Astronaut und Mondauto | Weltraum 1 und 3 | **Krater-Hopser** |
+| Mikrofon | Zimmer 2 | eigene **Stimme** aufnehmen |
+| Instrumente | Zimmer 2 bis 8 | **Musik** machen und aufnehmen |
+
+### Die Wege im Einzelnen
+
+- **Kochen:** Kochmütze antippen, Gericht wählen. Es gibt gekochtes Ei, Spiegelei, Gemüsebraten, Fleischbraten und Pizza.
+- **Rechnen:** Zahlenwürfel antippen. Zählen, plus, minus, mal und geteilt, von 5 bis 100.
+- **ABC-Buch:** Buch antippen. Buchstaben anhören, suchen und nachmalen.
+- **Teddy:** Teddy antippen, dann ist er unterwegs. Nur dann wird vorgelesen: im Buch, beim Rechnen, beim Kochen, im Puppenhaus, auf dem Globus und am Strand. Noch einmal antippen, und er geht wieder schlafen.
+- **Sprachen:** T-Rex antippen und eine Flagge wählen. Danach nennt er die Sachen im Album auf Englisch, Französisch, Spanisch oder Italienisch.
+- **Krater-Hopser:** Den Astronauten ins Mondauto ziehen. Dann das Mondauto gedrückt halten.
+- **Mondstein:** Antippen, und alles im Album schwebt.
+- **Supervogel:** Gedrückt halten, dann spielt er ein Jazz-Solo.
+- **Buntstift und Sprühdose:** Aus der Karte herausziehen und über das Album malen. Der Radierer wischt alles weg.
+- **Kleine Lieder:** Zum Beispiel Supervogel, Ente, Lok, Boot, Rakete, Bagger, Langhals und Torte haben ein eigenes Lied. Das Mikrofon mit der eigenen Aufnahme darauf ziehen, dann singt die eigene Stimme.
+- **Musik aufnehmen:** Unter den Instrumenten auf Aufnehmen tippen und spielen. Gedrückt halten macht den Ton länger.
+
+### Auf dem Globus
+
+- **Land antippen:** Flagge und eine kleine Geschichte. Länder mit eigenem Bild sagen **Hallo in ihrer Sprache**. Noch einmal antippen, und das Hallo kommt wieder.
+- **Länder suchen:** oben umschalten, dann fünf Länder finden.
+- **Hawaii:** antippen und auf „Schau dir die Insel näher an!“ tippen, oder dort ganz nah heranzoomen. Man fliegt bis zum **Strand** und kann Sandburgen bauen, baggern und eine Welle rufen.
+- **Bermuda-Dreieck:** Das kleine Boot im Atlantik antippen. Es spielt ein Seemannslied, und am Ende verschluckt es das Meer. Aber nur kurz.
+- **Puerto Rico:** Ein Knopf öffnet Musik von dort bei Spotify.
+- **Kleine Inseln und Länder** wie Malta oder Mallorca erscheinen erst beim Heranzoomen.
 
 ## Technik
 
@@ -48,7 +78,7 @@ Spielstand und Aufnahmen bleiben auf dem eigenen Gerät.
 - Schrift: Fredoka (Google Fonts)
 - Geräusche und Instrumente: CC0-Aufnahmen aus ESC-50/freesound.org, der Versilian Community Sample Library, VSCO 2 Community Edition und Kenney Casino Audio, einige selbst berechnet (einzeln aufgeführt in `game.js`)
 - Ukulele: Mateusz Dąbrowski, FreePats (CC0)
-- Stimmen: erzeugt mit Supertonic 3 (Supertone Inc.), Tonlage leicht verändert; das chinesische Hallo mit Kokoro (Apache 2.0)
+- Stimmen: erzeugt mit Supertonic 3 (Supertone Inc.), Tonlage leicht verändert; das chinesische Hallo mit Kokoro (Apache 2.0); einige Grüße ohne Teddy mit Piper-Stimmen: Thorsten, Cori, Talesyntese, Gosia und Pim (CC0 oder gemeinfrei), SIWIS (CC BY 4.0), Lada (Apache 2.0)
 - Flaggen in `flaggen.js`: flag-icons, Copyright (c) 2013 Panayiotis Lipiridis, MIT-Lizenz (https://github.com/lipis/flag-icons)
 - Kartendaten: Natural Earth (gemeinfrei) über world-atlas; Änderungen an den Grenzen stehen in `globus.js`
 
