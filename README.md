@@ -123,6 +123,9 @@ Alles zum Musikmachen liegt zusätzlich im **Musikstudio**: Instrumente, Aufnahm
 - **Miami, Boote:** Sie dürfen viel weiter aufs Meer und gleiten am Ufer entlang.
 - **Miami, Fallschirm von Dach zu Dach:** Mit dem Aufzug auf ein hohes Haus fahren, über den Rand gehen und mit dem Finger zu einem niedrigeren Dach lenken. Jedes Haus hat seine eigene Höhe: Auf niedrigeren Dächern landet man, an höheren Häusern gleitet man vorbei. Das geht auch beim Absprung aus dem Flugzeug.
 - **Hawaii, Wellen:** Was schon im Meer schwimmt (Bälle, Ente, Boot), schaukelt vor dem Strand. Bei jeder neuen Welle schwimmen einige Sachen mit zum Strand und wieder zurück, die anderen bleiben draußen.
+- **Flug nach Hawaii:** Im Flughafen von Miami einen Flug nach Hawaii buchen und einsteigen. Beim Herauszoomen sieht man das Flugzeug davonfliegen, dann über den Globus ziehen und in Honolulu landen. Es geht von selbst bis an den Strand. Danach ist auf dem Globus Hawaii ausgewählt.
+- **Miami, Parkplatz am Flughafen:** Er hat zwei Einfahrten mit Pfeilen, eine von jeder Seite der Straße.
+- **Großbritannien:** Auf dem Globus antippen. Der Globus zoomt nah heran, Big Ben wandert nach London, und man sieht England, Schottland, Wales und Nordirland. Dann kann man drei Städte antippen: London (Big Ben, Musik von The Clash über Spotify), Liverpool (gelbes U-Boot, Musik von den Beatles über Spotify) und Sheffield (Fußball, der älteste Fußballclub der Welt).
 - **Miami, zu Fuß:** Statt der Hupe gibt es eine Pfeife mit vier verschiedenen Pfiffen.
   - **Tiere fahren:** Zehn Tiere warten nacheinander, ein Pfeil am Rand zeigt den Weg. Mit jeder Fahrt wird es später, nachts leuchtet das Neon, nach der letzten gibt es Feuerwerk. Fußgänger springen immer zur Seite, verlieren kann man nicht.
   - **Umsteigen:** Der blaue Knopf rechts lässt die Kinder aussteigen und herumlaufen. Neben einem Auto, Bus, Eiswagen oder Boot blinkt er zum Einsteigen; der Fahrer leiht sein Auto gern her.
