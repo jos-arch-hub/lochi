@@ -16,7 +16,7 @@ Ein Browserspiel für ein oder zwei Kinder: Man steuert ein Loch, das Dinge schl
 
 Im Lochspiel schluckt man Sachen. Alles, was einmal geschluckt wurde, liegt danach im **Sammelalbum**. Dort steckt das meiste: Fast jede Sache kann etwas, wenn man sie antippt.
 
-Alles zum Musikmachen liegt zusätzlich im **Musikstudio**: Instrumente, Aufnahme, Band und Mikrofon. Im Spiel führen oben rechts zwei Knöpfe direkt ins Album (Buch) und ins Musikstudio (Note). Oben auf jeder Seite geht es zur anderen. Ein Tipp auf das Mikrofon im Album springt direkt zum Mikrofon im Musikstudio.
+Alles zum Musikmachen liegt zusätzlich im **Musikstudio**: Instrumente, Aufnahme, Band, Mikrofon und Mischpult. Im Spiel führen oben rechts zwei Knöpfe direkt ins Album (Buch) und ins Musikstudio (Note). Oben auf jeder Seite geht es zur anderen. Ein Tipp auf das Mikrofon im Album springt direkt zum Mikrofon im Musikstudio.
 
 **Welten:** Zimmer (12 Level), Strand, Baustelle und Weltraum (je 6 Level). Allein oder zu zweit gegeneinander.
 
@@ -51,6 +51,7 @@ Alles zum Musikmachen liegt zusätzlich im **Musikstudio**: Instrumente, Aufnahm
 - **Kleine Lieder:** Zum Beispiel Supervogel, Ente, Lok, Boot, Rakete, Bagger, Langhals und Torte haben ein eigenes Lied. Im Musikstudio das Mikrofon mit der eigenen Aufnahme darauf ziehen, dann singt die eigene Stimme.
 - **Musik aufnehmen:** Unter den Instrumenten auf Aufnehmen tippen und spielen. Gedrückt halten macht den Ton länger. Wie beim echten Schlagzeug kommt es darauf an, wohin man schlägt: Becken und Hi-Hat sind am Rand laut und in der Mitte leise, Trommel und Basstrommel in der Mitte laut und am Rand leise. Das gilt auch in der Band zu zweit, und die Aufnahme merkt es sich. Das Antippen eines Instruments spielt den Ton, den man darauf zuletzt gespielt hat.
 - **Band zu zweit:** Der Knopf liegt im Musikstudio unter den Instrumenten. Paul und Levi haben jeder eine eigene Bildschirmhälfte: hochkant oben und unten, quer links und rechts. Jeder wählt Schlagzeug, Piano, Ukulele, Flöte oder Trompete (was schon geschluckt wurde). Hochkant steht die obere Hälfte auf dem Kopf, damit man sich gegenübersitzen kann. Der runde Pfeil dreht sie zurück.
+- **Mischpult:** Die Kachel liegt im Musikstudio in der Mitte, gleich hinter dem Mikrofon. Vom Mikrofon und vom Piano führt ein schwarzes Kabel dorthin. Jedes gesammelte Instrument hat eine eigene Tonspur mit acht Takten, dazu kommt die eigene Stimme, wenn eine aufgenommen ist. Unten einen Block wählen (1 bis 4, gleiche Nummern passen immer zusammen) und oben in einen Takt tippen. Noch einmal tippen nimmt ihn weg, ziehen verschiebt ihn oder malt mehrere leere Takte voll. Mit Aufnehmen zählt es 4, 3, 2, 1, dann spielt man selbst, und daraus wird der Block „Ich“. Was im Musikstudio aufgenommen wurde, liegt als Block mit einer Note bereit. Der Regler macht ein Instrument lauter oder leiser, der Lautsprecher stumm. Oben: Tempo, Würfel (neues Lied), Zurück und Leeren. Paul und Levi haben je ein eigenes Lied, das gespeichert bleibt.
 - **Griffe auf der Flöte:** Flöte antippen und einen Ton spielen, im Album oder in der Band. Die zugehaltenen Löcher leuchten in der Farbe des Tons: beim C alle, beim A nur noch zwei.
 
 ### Auf dem Globus
@@ -262,6 +263,7 @@ Das Spiel braucht keinen Build. `index.html` lädt diese Dateien:
 | `flieger.js` | Flugzeuge und Hubschrauber in Miami als 3D-Körper |
 | `flaggen.js` | Flaggen der Länder ohne eigenes Bild |
 | `band.js` | Band zu zweit |
+| `mischpult.js` | Mischpult mit Tonspuren |
 | `teddy.js` | Teddy |
 | `game.js` | Lochspiel, Album und Töne |
 
