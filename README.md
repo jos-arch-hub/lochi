@@ -172,7 +172,11 @@ Alles zum Musikmachen liegt zusätzlich im **Musikstudio**: Instrumente, Aufnahm
 - **Miami, Werkstatt zu Fuß:** Jede Garage hat an der Seite eine Tür. Drinnen ist die Hebebühne mal leer (dann gibt es Werkzeug), mal steht ein Auto darauf: Auto-Knopf drücken, einsteigen und durch das Tor hinausfahren.
 - **Miami, Record Store:** Im Plattenladen (auch RECORDS und MÚSICA) stehen Klavier, Schlagzeug und Ukulele. Wer sich an ein Instrument stellt, bekommt dessen Tasten. Der rote Knopf nimmt auf, danach läuft die Aufnahme im Kreis. Zum nächsten Instrument laufen und wieder Rot drücken, dann kommt es dazu.
 - **Miami, Karaoke-Bar:** In der Mitte von Miami Beach, neben der Bäckerei. Auf dem Dach sind zwei große Mikrofone. Schon beim Hineingehen spielt leise Musik, und vorne singt jemand eins der Lieder ziemlich schräg. Drinnen das Mikrofon drücken und eins der zehn Lieder aussuchen, neu sind Fußball und Skateboard.
-- **Miami, Spielhalle:** Zwei Häuser mit dem Schild ARCADE und einem Automaten auf dem Dach. Eins steht in Miami Beach gleich südlich der Eisdiele beim Krankenhaus, eins in Key West am Strand beim Tower. Hineingehen und den Joystick-Knopf drücken, dann startet der Krater-Hopser mit dem Mondauto. Der Planet, bei dem man war, ist derselbe wie im Album. Der Pfeil oben links führt zurück in die Spielhalle.
+- **Miami, Spielhalle:** Zwei Häuser mit dem Schild ARCADE und einem großen Automaten auf dem Dach. Eins steht in Miami Beach gleich südlich der Eisdiele beim Krankenhaus, eins in Key West am Strand beim Tower. Hineingehen und direkt vor einen der drei Automaten treten: Er leuchtet auf, und der Knopf zeigt das passende Spiel. Der Pfeil oben links führt zurück in die Spielhalle.
+  - **SUNSET DRIVE** (Mitte, Knopf mit Auto): Im roten Cabrio dem Sonnenuntergang entgegen. Ziehen lenkt, nach unten ziehen bremst. Jeder CHECKPOINT gibt neue Zeit, jedes überholte Auto 50 Punkte.
+  - **BLOCK BEACH** (Knopf mit Klötzen): Steine fallen, volle Reihen platzen. Ziehen schiebt, Tippen dreht, nach unten ziehen lässt schneller fallen.
+  - **COCONUT CLIMB** (Knopf mit Leiter): Über Leitern hinauf zum Flamingo. Eine Krabbe rollt Kokosnüsse, der gelbe Knopf springt darüber. Muscheln geben Extrapunkte, danach geht es schneller weiter.
+  - **Rekorde:** Jedes Spiel merkt sich auf dem Gerät die fünf besten Ergebnisse mit Paul oder Levi.
 - **Miami, Skateboard:** Immer zwei Bretter liegen nebeneinander, zum Beispiel am Bürgersteig in Miami Beach südlich der Karaoke-Bar, am Basketballplatz, am Fußballplatz im Park und in Gärten mit Schwimmbecken. Zu Fuß hingehen und den Skateboard-Knopf drücken. Die Kinder stoßen sich mit dem Fuß ab, rollen und lehnen sich in die Kurve. Auch während der Fahrt gehen zwei Tricks: Ollie auf dem unteren Knopf, Kickflip auf dem oberen. Allein fährt Levi auf seinem Brett hinterher. Zu zweit nimmt jeder ein eigenes Brett, oder beide stehen auf einem.
 - **Miami, wer spielt?** Oben rechts auf den Knopf mit dem Kopf tippen. Dann stehen drei Bilder zur Wahl: Paul, Levi oder zu zweit. Wer allein spielt, steuert das gewählte Kind in der ganzen Stadt und auch beim Fußball, Basketball, Skaten und Domino. Das Spiel merkt sich die Wahl.
 - **Miami, Bootshäuser:** Vier Häuser mit einem Anker auf dem Dach: zwei an den Inseln vor Key West, zwei in Key West (Nordstrand und Südstrand). Zum Wasser hin sind sie offen. Mit einem Boot hineinfahren (oranger Pfeil): Es wird repariert und bekommt eine neue Farbe. Zu Fuß geht es an der Landseite durch die Tür mit der Fußmatte. Drinnen liegen ein Motorboot und ein Jetski: auf dem Steg daneben stellen, Boots-Knopf drücken und hinausfahren.
@@ -245,6 +249,7 @@ Das Spiel braucht keinen Build. `index.html` lädt diese Dateien:
 | `physics.js` | Bewegung und Zusammenstöße |
 | `toys.js` | Spielsachen |
 | `hopser.js` | Krater-Hopser |
+| `arcade.js` | Spielhalle in Miami: SUNSET DRIVE, BLOCK BEACH, COCONUT CLIMB |
 | `lernen.js` | ABC-Buch und Sprachen |
 | `zahlen.js` | Rechnen mit dem Zahlenwürfel |
 | `kochen.js` | Kochspiel |

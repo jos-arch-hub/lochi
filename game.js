@@ -632,7 +632,7 @@ const instrument = (k, n, at = 0, v = 1, len = 0) => { // ein Ton von unseren In
   if (w.c) { const s = n > 5 ? 'g' : 'c'; o = roar(k + '_' + s, v, w.base * 2 ** (n / 12) / w[s], t, true); } else { const j = NOTE.reduce((a, q, i) => Math.abs(q - n) < Math.abs(NOTE[a] - n) ? i : a, 0); o = roar(k + '_' + j, v, 2 ** ((n - NOTE[j]) / 12), t, true); }
   if (o && len) cut(o, v, t + len, .05);
 };
-const kiste = (k, who) => ({ get mikro() { return mikro; }, staerke: (...a) => staerke(...a), hell: st => hell(st), hopser: ende => hopArcade(ende), hopserAus: () => { if (hop && hop.on) hop.close(); }, instrument, band: ende => window.Band && openBand(ende), bandAn: () => !!(band && band.on), helfer: (...a) => baer && baer.on && baer.koche(...a), hilf: (...a) => baer && baer.on && baer.hilf(...a), tone, warm, noise, horn, klingel, an: tonAn, aus: ringOff, uhr: () => ac ? ac.currentTime : performance.now() / 1000, lieder: SONGS, motor: motorTon, reifen: reifenTon, wind: windTon, sirene: sireneTon, musik, laut: (datei, v = 1) => { audio(); if (!ac || mute) return; stueck(datei).then(b => { if (mute) return; const q = ac.createBufferSource(), g = ac.createGain(); q.buffer = b; g.gain.value = v; q.connect(g).connect(bus()); q.start(); }).catch(() => {}); }, bereit: datei => { if (ac) stueck(datei).catch(() => {}); }, hush, icons, calm, speak: (t, l, rate, more) => { const w = who(l); speak(t, l, rate, more, w); if (w !== 'still' && w !== 'radio' && w !== 'maerchen' && baer && baer.on) baer.talk(Mund.dauer(w, t)); },
+const kiste = (k, who) => ({ get mikro() { return mikro; }, staerke: (...a) => staerke(...a), hell: st => hell(st), instrument, band: ende => window.Band && openBand(ende), bandAn: () => !!(band && band.on), helfer: (...a) => baer && baer.on && baer.koche(...a), hilf: (...a) => baer && baer.on && baer.hilf(...a), tone, warm, noise, horn, klingel, an: tonAn, aus: ringOff, uhr: () => ac ? ac.currentTime : performance.now() / 1000, lieder: SONGS, motor: motorTon, reifen: reifenTon, wind: windTon, sirene: sireneTon, musik, laut: (datei, v = 1) => { audio(); if (!ac || mute) return; stueck(datei).then(b => { if (mute) return; const q = ac.createBufferSource(), g = ac.createGain(); q.buffer = b; g.gain.value = v; q.connect(g).connect(bus()); q.start(); }).catch(() => {}); }, bereit: datei => { if (ac) stueck(datei).catch(() => {}); }, hush, icons, calm, speak: (t, l, rate, more) => { const w = who(l); speak(t, l, rate, more, w); if (w !== 'still' && w !== 'radio' && w !== 'maerchen' && baer && baer.on) baer.talk(Mund.dauer(w, t)); },
   shot: (...a) => { const r = shot(...a); size(); gl.render(scene, cam); return r; }, ende: () => { const b = $('stickers').querySelector(`[data-k=${k}]`); if (b) b.focus({ preventScroll: true }); } });
 const still = () => { stopSong(); clearTimeout(nameIn); audio(); };
 const vor = k => () => baer && baer.on ? k : 'still'; // Vorleser ist nur der Teddy; ohne ihn bleibt es still
@@ -921,11 +921,6 @@ $('stickers').addEventListener('pointerdown', penDown); $('stickers').addEventLi
 $('stickers').addEventListener('click', e => { if (performance.now() - drewAt < 350) { drewAt = -1e9; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 // Mondauto mit Astronaut gedrückt halten: das Minispiel Krater-Hopser (hopser.js)
 let hop = null, hopIn = 0, hopAt = null, hopEnde = null;
-// In Miami steht es als Automat in der Spielhalle: Das Mondauto fährt aus der Bildmitte los
-function hopArcade(ende) {
-  if (!window.Hopser || hop && hop.on) return false; const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:50%;top:42%;width:110px;height:110px;margin:-55px 0 0 -55px;z-index:-1;opacity:0;pointer-events:none'; d.innerHTML = `<img alt="" src="${icons.voll}" style="width:110px;height:110px">`; document.body.append(d);
-  hush(); audio(); hopBau(); hopEnde = () => { d.remove(); ende(); }; hop.start(d); return true;
-}
 const hopBau = () => { if (!hop) hop = Hopser({ toys: Toys, icon: icons.voll, tone, noise, roar, shot, calm, now: () => ac && !mute && ac.state === 'running' ? ac.currentTime : null, get: () => save.hop || 0, set: v => { save.hop = v; store(); }, ende: () => { const f = hopEnde; hopEnde = null; if (f) f(); } }); };
 function hopStart(b) {
   hopAt = null; if (!window.Hopser || $('v-album').hidden || mic) return; stopLoop(); stopSong(); clearTimeout(nameIn); hush(); audio();
@@ -1013,7 +1008,7 @@ const hell = st => `rgb(${[127, 208, 247].map(c => Math.round(255 - (255 - c) * 
 function tapSticker(k, when, id, st = 1) { if (baer && baer.on && k !== 'teddy') baer.react(k, $('stickers').querySelector(`[data-k=${k}]`)); blink(k, false, st); hush(); if (k === 'stimme') roar(k, .9, 1); else if (id !== undefined && roars[k + '_lang'] && ringOn(id, k, st)); else if (HOW[k] === 'hit' || stir(k)) sounds[k](st); else tone(500, 900, .09, .12); clearTimeout(nameIn); if (loop) { if (loop.rec) attach(k, when, id, st); return; } if (k !== 'stimme' && !rings.has(id)) nameLater(k); }
 
 /* ---------- Eigene Stimme: sechste Taste, bleibt nur auf diesem Gerät (localStorage) ---------- */
-const FASSUNG = 122; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
+const FASSUNG = 123; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
 const VKEY = 'schluckloch-stimme', RATE = 16000; let mic = null, noMic = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 function loadVoice() { // 16-Bit-Töne als Text gespeichert
   try { const t = atob(localStorage.getItem(VKEY) || ''), n = t.length >> 1; if (!n) return; const b = ac.createBuffer(1, n, RATE), d = b.getChannelData(0); for (let i = 0; i < n; i++) { const v = t.charCodeAt(2 * i) | t.charCodeAt(2 * i + 1) << 8; d[i] = (v > 32767 ? v - 65536 : v) / 32768; } roars.stimme = b; } catch (e) {}
