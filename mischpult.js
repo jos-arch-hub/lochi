@@ -109,7 +109,7 @@ window.Mischpult = function (X) {
     while (L.t0 + L.n * L.h < ac.currentTime + .12) {
       if (L.rec && L.n >= GANZ) { fertig(); if (lauf !== L) return; }
       const n = L.n++, t = L.t0 + n * L.h, m = mod(n), i = Math.floor(m / FEIN), s = m % FEIN; if (t < ac.currentTime - .1) continue; const warte = Math.max(0, (t - ac.currentTime) * 1000);
-      if (n >= 0) for (const k of sp) { const b = spur(k)[i]; if (SING(k) && b !== null && !s && !(solo && !L.rec ? k !== wahl : lied().m[k])) { X.stimme.ton(k, b, t, laut(k), L.ring); setTimeout(blitz, warte, k, L); continue; } if (b === null || (solo && !L.rec ? k !== wahl : lied().m[k])) continue; let kl = false; for (const [q, ton, l, z] of noten(k, b)) if (q === s && L.frisch.get(k + ton) !== n) { X.ton(TON[k] ? k + ton : k, l, t, z, laut(k) * MIX, L.h, L.ring); kl = true; } if (kl) setTimeout(blitz, warte, k, L); }
+      if (n >= 0) for (const k of sp) { const b = spur(k)[i]; if (SING(k) && b !== null && !s && !(solo && !L.rec ? k !== wahl : lied().m[k])) { X.stimme.ton(k, b, t, laut(k), L.ring); setTimeout(blitz, warte, k, L); continue; } if (b === null || (solo && !L.rec ? k !== wahl : lied().m[k])) continue; let kl = false; for (const [q, ton, l, z, p] of noten(k, b)) if (q === s && L.frisch.get(k + ton) !== n) { X.ton(TON[k] ? k + ton : k, l, t, z, laut(k) * MIX, L.h, L.ring, false, p); kl = true; } if (kl) setTimeout(blitz, warte, k, L); }
       if (L.rec && s % 4 === 0) X.tick(!s, t); setTimeout(() => { if (lauf !== L) return; if (s % 4 === 0 && L.rec) { const z = Q('.zaehl'); z.hidden = n >= 0; z.textContent = String(4 - s / 4); Q('.rec span').textContent = 'Fertig'; } }, warte);
     }
   }
@@ -119,7 +119,7 @@ window.Mischpult = function (X) {
     if (lauf.i !== i) { lauf.i = i; el.querySelectorAll('.zahl').forEach((b, j) => b.classList.toggle('jetzt', j === i)); }
   }
   let vorhoer = null; function probe(k, b) { // einen Block kurz vorspielen, wenn gerade nichts läuft
-    if (lauf) return; const ac = X.ac(); if (!ac) return; if (vorhoer) X.aus(vorhoer); vorhoer = {}; if (SING(k)) return X.stimme.ton(k, b, ac.currentTime + .03, laut(k), vorhoer); for (const [s, ton, l, z] of noten(k, b)) X.ton(TON[k] ? k + ton : k, l, ac.currentTime + .03 + s * h(), z, laut(k) * MIX, h(), vorhoer, true);
+    if (lauf) return; const ac = X.ac(); if (!ac) return; if (vorhoer) X.aus(vorhoer); vorhoer = {}; if (SING(k)) return X.stimme.ton(k, b, ac.currentTime + .03, laut(k), vorhoer); for (const [s, ton, l, z, p] of noten(k, b)) X.ton(TON[k] ? k + ton : k, l, ac.currentTime + .03 + s * h(), z, laut(k) * MIX, h(), vorhoer, true, p);
   }
 
   /* ---------- Blöcke legen, wegnehmen, verschieben ---------- */
@@ -160,7 +160,7 @@ window.Mischpult = function (X) {
     if (d.p) { const p = pinselVon(wahl)[d.p]; pinsel[wahl] = p[1]; if (SING(wahl)) pinsel.stimme = pinsel.stimme2 = p[1]; ansage(); el.querySelectorAll('.pinsel').forEach(q => q.setAttribute('aria-pressed', q === b)); return probe(wahl, p[1]); }
     if (d.ab) return start(false, +d.ab); if (d.lied) { if (+d.lied === nr) return; stopp(); nr = +d.lied; for (const k of sp) spurBild(k); pultBild(); leiste(); return merke(); }
     if (d.a === 'zu') close(); else if (d.a === 'spiel') lauf ? stopp() : start(false); else if (d.a === 'rec') aufnahme(); else if (d.a === 'tempo') { lied().t = (lied().t + 1) % 3; for (const k of sp) lange(k); leiste(); merke(); }
-    else if (d.a === 'wuerfel') { sichern(); neuLied(beispiel()); if (!lauf) start(false); } else if (d.a === 'leer') { sichern(); stopp(); neuLied({ t: lied().t, s: {}, v: lied().v, m: {} }); } else if (d.a === 'undo') { const u = zurueck.pop(); if (!u) return; const [n, q] = JSON.parse(u); if (n !== nr) { stopp(); nr = n; } neuLied(q); }
+    else if (d.a === 'wuerfel') { if (lauf && lauf.rec) stopp(); sichern(); neuLied(beispiel()); if (!lauf) start(false); } else if (d.a === 'leer') { sichern(); stopp(); neuLied({ t: lied().t, s: {}, v: lied().v, m: {} }); } else if (d.a === 'undo') { if (lauf && lauf.rec) { const g = lauf.gespielt; stopp(); if (!g) return; } const u = zurueck.pop(); if (!u) return; const [n, q] = JSON.parse(u); if (n !== nr) { stopp(); nr = n; } neuLied(q); }
     else if (d.a === 'singen') singt() ? X.stimme.stopp() : stimmeAuf(); else if (d.a === 'stimmweg') stimmWeg(); else if (d.a === 'solo') setzSolo(!solo);
     else if (d.a === 'stumm') { if (lied().m[wahl]) delete lied().m[wahl]; else lied().m[wahl] = 1; spurBild(wahl); pultBild(); merke(); }
   });

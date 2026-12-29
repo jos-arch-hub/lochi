@@ -389,13 +389,18 @@ function pegel() { const l = $('veil').hidden && !(hop && hop.on) ? .42 : 1; if 
 let umweg = null, mischSumme = null; function mischBus() { // viele Instrumente auf einmal: sanft begrenzen, damit nichts verzerrt
   if (!mischSumme || mischSumme.context !== ac) { const g = mischSumme = ac.createGain(), k = ac.createDynamicsCompressor(), aus = ac.createGain(); g.gain.value = .9; k.threshold.value = -9; k.knee.value = 6; k.ratio.value = 14; k.attack.value = .002; k.release.value = .14; aus.gain.value = 1; g.connect(k).connect(aus).connect(bus()); } return mischSumme;
 }
+let regieFest, echoWeg = null; function echoBus() { if (!echoWeg || echoWeg.context !== ac) { const d = ac.createDelay(1), z = ac.createGain(); echoWeg = ac.createGain(); d.delayTime.value = .27; z.gain.value = .42; echoWeg.connect(d); d.connect(z).connect(d); d.connect(bus()); } return echoWeg; }
 let regie = null, regieJetzt = false; const regieLaeuft = new Set();
 function regler(w) { // w: { ton: Halbtöne, laut: 0 bis 1.5, echo: 0 bis 1 } oder null
   if (!ac) return; const t = ac.currentTime; if (!w) { if (regie) for (const o of regieLaeuft) o.playbackRate.setTargetAtTime(o.f0, t, .04); if (regie) { const R = regie; R.an.gain.setTargetAtTime(1, t, .04); R.nass.gain.setTargetAtTime(0, t, .1); } if (regie) regie.w = null; return; }
   if (!regie || regie.an.context !== ac) { const an = ac.createGain(), nass = ac.createGain(), d = ac.createDelay(1), z = ac.createGain(); d.delayTime.value = .27; z.gain.value = .42; nass.gain.value = 0; an.connect(bus()); an.connect(nass).connect(d); d.connect(z).connect(d); d.connect(bus()); regie = { an, nass, w }; }
   regie.w = w; regie.an.gain.setTargetAtTime(w.laut, t, .02); regie.nass.gain.setTargetAtTime(w.echo * .7, t, .03); for (const o of regieLaeuft) o.playbackRate.setTargetAtTime(o.f0 * 2 ** (w.ton / 12), t, .025);
 }
-function anRegler(o, g, f) { if (!regie || !regie.w || regie.an.context !== ac) return g.connect(bus()); o.f0 = f; o.playbackRate.setValueAtTime(f * 2 ** (regie.w.ton / 12), ac.currentTime); regieLaeuft.add(o); o.addEventListener('ended', () => regieLaeuft.delete(o)); g.connect(regie.an); }
+function anRegler(o, g, f) {
+  if (regieFest !== undefined) { // aus einer Aufnahme: so, wie die Regler beim Spielen standen, egal wie sie jetzt stehen
+    const [ton, laut_, echo] = regieFest.r || [0, 1, 0], t = ac.currentTime, l = ac.createGain(); o.playbackRate.setValueAtTime(f * 2 ** (ton / 12), t); for (const [dt, z] of regieFest.g || []) o.playbackRate.setTargetAtTime(f * 2 ** (z / 12), t + dt / 1000, .025); l.gain.value = laut_; g.connect(l).connect(bus()); if (echo > 0) { const e = ac.createGain(); e.gain.value = echo * .7; l.connect(e).connect(echoBus()); } return;
+  }
+  if (!regie || !regie.w || regie.an.context !== ac) return g.connect(bus()); o.f0 = f; o.playbackRate.setValueAtTime(f * 2 ** (regie.w.ton / 12), ac.currentTime); regieLaeuft.add(o); o.addEventListener('ended', () => regieLaeuft.delete(o)); g.connect(regie.an); }
 function roar(k, vol, rate, when, exact) {
   if (!ac || mute || ac.state !== 'running') return; if (!roars[k]) { if (k in beasts) voice([110, 150, 80], .8, .7, 420, 0, 24); return null; } // noch nicht geladen
   const o = ac.createBufferSource(), g = ac.createGain(); o.buffer = roars[k]; const f = (rate || 1) * (exact ? 1 : .96 + Math.random() * .08), t = when || ac.currentTime; o.playbackRate.setValueAtTime(f, t); if (!rate) { o.playbackRate.linearRampToValueAtTime(f * 1.12, t + .3); o.playbackRate.linearRampToValueAtTime(f * .82, t + 1.1); } g.gain.value = vol; o.connect(g); if (regieJetzt) anRegler(o, g, f); else g.connect(umweg || bus()); o.start(when || 0); o.vol = g.gain; return o;
@@ -637,7 +642,7 @@ let blech = null; function horn(f, len, vol, art = 'auto', at) {
 function klingel(at = 0, vol = .1) { // Fahrradklingel: das Zahnrad schlägt schnell auf die Glocke, die dann ausklingt
   if (!ac || mute || ac.state !== 'running') return; for (let i = 0; i < 9; i++) { const t = ac.currentTime + at + i * .042, v = vol * (i % 2 ? .6 : 1) * (.6 + i * .05), e = i > 7 ? 1.1 : .22; [[2190, 1], [2206, .7], [5230, .45], [8420, .22]].forEach(([f, k], j) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * k, t + .002); g.gain.exponentialRampToValueAtTime(.0006, t + e / (1 + j * .5)); o.connect(g).connect(bus()); o.start(t); o.stop(t + e + .02); }); }
 }
-const tonAn = (id, k, st = 1) => { audio(); regieJetzt = true; try { if (isWind(k) || roars[k + '_lang'] ? !ringOn(id, k, st) : true) if (!isWind(k)) sounds[k](st); } finally { regieJetzt = false; } }; // Taste gedrückt: der Ton klingt, bis ringOff kommt
+const tonAn = (id, k, st = 1, fest) => { audio(); regieJetzt = true; regieFest = fest; try { if (isWind(k) || roars[k + '_lang'] ? !ringOn(id, k, st) : true) if (!isWind(k)) sounds[k](st); } finally { regieJetzt = false; regieFest = undefined; } }; // Taste gedrückt: der Ton klingt, bis ringOff kommt
 const instrument = (k, n, at = 0, v = 1, len = 0) => { // ein Ton von unseren Instrumenten: n Halbtöne über C, at in Sekunden ab jetzt
   if (!ac) return; const t = ac.currentTime + Math.max(.005, at), w = winds[k]; let o; if (!w) return void roar(k, v, 1, t, true);
   if (w.c) { const s = n > 5 ? 'g' : 'c'; o = roar(k + '_' + s, v, w.base * 2 ** (n / 12) / w[s], t, true); } else { const j = NOTE.reduce((a, q, i) => Math.abs(q - n) < Math.abs(NOTE[a] - n) ? i : a, 0); o = roar(k + '_' + j, v, 2 ** ((n - NOTE[j]) / 12), t, true); }
@@ -675,7 +680,7 @@ let misch = null, mischEnde = null, ladenBand = null, ladenTromp = false; const 
 icons.ebass = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g transform='rotate(40 50 50)'><path d='M46 4q-5-6 0-10h9q3 5 0 11l-1 6h-7z' fill='#5a3018' stroke='#2a2130' stroke-width='2'/><g fill='#d9d6e6' stroke='#2a2130'><circle cx='43' cy='-3' r='2.500'/><circle cx='43' cy='3' r='2.500'/><circle cx='57' cy='-3' r='2.500'/><circle cx='57' cy='3' r='2.500'/></g><path d='M34 52q-3-10 6-8l5 6h10l5-3q9-1 6 8-4 8 1 17 7 16-7 23-12 6-22 0-13-8-6-22 5-10 2-21z' fill='#e5382f' stroke='#2a2130' stroke-width='2.500'/><rect x='46.500' y='8' width='7.500' height='54' rx='1' fill='#7a4a2b' stroke='#2a2130' stroke-width='1.500'/><path d='M47 18h7M47 27h7M47 35h7M47 42h7M47 48h7' stroke='#d9d6e6' stroke-width='1'/><path d='M57 62q10 4 5 20l-12 6-7-6 2-14z' fill='#fff4dc'/><rect x='43' y='66' width='14' height='5' rx='1.500' fill='#2a2130'/><rect x='44' y='82' width='13' height='4' rx='1' fill='#8a86a6'/><path d='M48 0v84M49.700 0v84M51.400 0v84M53 0v84' stroke='#fff8ea' stroke-width='.7'/></g></svg>`);
 function ladenBlock(k) { // was im Laden an den Instrumenten aufgenommen wurde, in Takte geschnitten
   const B = ladenBand && ladenBand(); if (!B || !B.N.length || !(B.lang > 0)) return []; const n = Math.max(1, Math.min(8, Math.round(B.lang / 2400))) * 16, T = Array.from({ length: n / 16 }, () => []);
-  for (const x of B.N) { if (tileOf(x.k) !== k) continue; const s = Math.round(x.t / B.lang * n) % n, ton = isWind(x.k) ? +x.k.slice(-1) : 0, l = Math.round(x.l / B.lang * n), t = T[s >> 4]; if (!t.some(q => q[0] === s % 16 && q[1] === ton)) t.push([s % 16, ton, l > 2 ? Math.min(l, 32) : 0, x.v || 1]); }
+  for (const x of B.N) { if (tileOf(x.k) !== k) continue; const s = Math.round(x.t / B.lang * n) % n, ton = isWind(x.k) ? +x.k.slice(-1) : 0, l = Math.round(x.l / B.lang * n), t = T[s >> 4]; if (!t.some(q => q[0] === s % 16 && q[1] === ton)) t.push([s % 16, ton, l > 2 ? Math.min(l, 32) : 0, x.v || 1, ...(x.r && x.r[0] ? [x.r[0]] : [])]); }
   const da = new Set(); return T.filter(t => t.length && !da.has(JSON.stringify(t)) && da.add(JSON.stringify(t))).slice(0, 4);
 }
 const mischOrt = () => mischEnde ? 'laden' : 'studio';
@@ -688,9 +693,9 @@ function openMisch(ende, aufnahme, tromp) {
     ton: (...a) => { umweg = mischBus(); try { mischTon(...a); } finally { umweg = null; } }, aus: ring => { for (const k in ring) for (const o of ring[k]) mute1(o, ac.currentTime); }, an: (id, k, st) => { if (isWind(k) || roars[k + '_lang'] ? !ringOn(id, k, st) : true) if (!isWind(k)) sounds[k](st); }, weg: ringOff, ende: () => { if (mischEnde) return mischEnde(); const b = $('mischan'); if (b) b.focus({ preventScroll: true }); } });
   mischEnde = ende || null; ladenBand = aufnahme || null; ladenTromp = !!tromp; audio(); if (mic) stopMic(); stopLoop(); if (!ende) { still(); closeBird(); } misch.open(); // das Musikgeschäft in Miami hat eigene Lieder, eigene Aufnahmen und nur die Instrumente, die dort stehen
 }
-function mischTon(k, l, t, st, vol, h, ring, alle) { // ein Ton zu einer festen Zeit; ein neuer löst auf demselben Instrument den alten ab
+function mischTon(k, l, t, st, vol, h, ring, alle, hoehe) { // ein Ton zu einer festen Zeit; ein neuer löst auf demselben Instrument den alten ab
   const w = isWind(k), g = /^[fte]/.test(k) && w ? tileOf(k) : k, v = (w ? winds[tileOf(k)].vol : loud[k]) * st * vol, dauer = l * h; if (!(v > .001)) return; const lang = !w && dauer > .4 && roars[k + '_lang'];
-  const o = w ? blow(k, t) : lang && k === 'trommel' ? wirbel(t, st * vol) : roar(lang ? k + '_lang' : k, v, 1, t, k === 'stimme'); if (!o) return; if (w) { o.vol.value = v; cut(o, v, t + (l ? dauer - .02 : k[0] === 'u' ? 1.2 : /^[pe]/.test(k) ? .5 : .25), k[0] === 'u' ? .3 : /^[pe]/.test(k) ? .1 : .045); }
+  const o = w ? blow(k, t) : lang && k === 'trommel' ? wirbel(t, st * vol) : roar(lang ? k + '_lang' : k, v, 1, t, k === 'stimme'); if (!o) return; if (hoehe) o.playbackRate.setValueAtTime(o.playbackRate.value * 2 ** (hoehe / 12), ac.currentTime); if (w) { o.vol.value = v; cut(o, v, t + (l ? dauer - .02 : k[0] === 'u' ? 1.2 : /^[pe]/.test(k) ? .5 : .25), k[0] === 'u' ? .3 : /^[pe]/.test(k) ? .1 : .045); }
   if (lang) { const e = t + dauer; o.vol.setValueAtTime(v, e); o.vol.setTargetAtTime(0, e, .06); o.stop(e + .45); }
   const alt = ring[g] || []; if (!alle && (w || roars[k + '_lang'] || k === 'stimme')) for (const x of alt) if (x.ab < t) mute1(x, t); o.ab = t; ring[g] = alle ? [...alt, o] : [...alt.filter(x => x.ab >= t), o];
 }
@@ -1045,7 +1050,7 @@ const hell = st => `rgb(${[127, 208, 247].map(c => Math.round(255 - (255 - c) * 
 function tapSticker(k, when, id, st = 1) { if (baer && baer.on && k !== 'teddy') baer.react(k, $('stickers').querySelector(`[data-k=${k}]`)); blink(k, false, st); hush(); if (k === 'stimme') roar(k, .9, 1); else if (id !== undefined && roars[k + '_lang'] && ringOn(id, k, st)); else if (HOW[k] === 'hit' || stir(k)) sounds[k](st); else tone(500, 900, .09, .12); clearTimeout(nameIn); if (loop) { if (loop.rec) attach(k, when, id, st); return; } if (k !== 'stimme' && !rings.has(id)) nameLater(k); }
 
 /* ---------- Eigene Stimme: sechste Taste, bleibt nur auf diesem Gerät (localStorage) ---------- */
-const FASSUNG = 130; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
+const FASSUNG = 131; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
 const VKEY = 'schluckloch-stimme', RATE = 16000; let mic = null, noMic = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 function loadVoice() { // 16-Bit-Töne als Text gespeichert
   try { const t = atob(localStorage.getItem(VKEY) || ''), n = t.length >> 1; if (!n) return; const b = ac.createBuffer(1, n, RATE), d = b.getChannelData(0); for (let i = 0; i < n; i++) { const v = t.charCodeAt(2 * i) | t.charCodeAt(2 * i + 1) << 8; d[i] = (v > 32767 ? v - 65536 : v) / 32768; } roars.stimme = b; } catch (e) {}
