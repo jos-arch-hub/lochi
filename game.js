@@ -343,7 +343,7 @@ const motorTon = () => {
 let hauch = null; const windTon = () => {
   if (!ac || mute || ac.state !== 'running') return null; if (!hauch) { const R = ac.sampleRate, n = R * 6, x = R, d = new Float32Array(n + x); let a = 0; for (let i = 0; i < n + x; i++) { a += ((Math.random() * 2 - 1) - a) * .3; d[i] = a * 1.6; } hauch = ac.createBuffer(1, n, R); const o = hauch.getChannelData(0); for (let i = 0; i < n; i++) o[i] = i < x ? d[i] * Math.sqrt(i / x) + d[n + i] * Math.sqrt(1 - i / x) : d[i]; }
   const q = ac.createBufferSource(), b = ac.createBiquadFilter(), t = ac.createBiquadFilter(), g = ac.createGain(); q.buffer = hauch; q.loop = true; b.type = 'bandpass'; b.Q.value = .45; t.type = 'lowpass'; t.frequency.value = 1500; g.gain.value = 0; const h = ac.createBiquadFilter(); h.type = 'highpass'; h.frequency.value = 240; q.connect(h).connect(b).connect(t).connect(g).connect(bus()); q.start(0, Math.random() * 5);
-  return { setz(f, v) { const n = ac.currentTime; b.frequency.setTargetAtTime(f, n, .4); g.gain.setTargetAtTime(mute ? 0 : v, n, .35); }, aus() { const n = ac.currentTime; g.gain.setTargetAtTime(0, n, .12); q.stop(n + .8); } };
+  return { setz(f, v, k = .35) { const n = ac.currentTime; b.frequency.setTargetAtTime(f, n, k * 1.15); g.gain.setTargetAtTime(mute ? 0 : v, n, k); }, aus() { const n = ac.currentTime; g.gain.setTargetAtTime(0, n, .12); q.stop(n + .8); } };
 };
 // Reifen: Rauschen durch zwei enge Filter klingt wie Gummi auf Asphalt, dazu ein leiser, zitternder Ton
 const reifenTon = () => { // vier Reifen: raues Rauschen durch enge Resonanzen, die nah beieinander liegen und in der Höhe fast fest bleiben. Kein reiner Ton, sonst klingt es wie eine Stimme
@@ -995,7 +995,7 @@ const hell = st => `rgb(${[127, 208, 247].map(c => Math.round(255 - (255 - c) * 
 function tapSticker(k, when, id, st = 1) { if (baer && baer.on && k !== 'teddy') baer.react(k, $('stickers').querySelector(`[data-k=${k}]`)); blink(k, false, st); hush(); if (k === 'stimme') roar(k, .9, 1); else if (id !== undefined && roars[k + '_lang'] && ringOn(id, k, st)); else if (HOW[k] === 'hit' || stir(k)) sounds[k](st); else tone(500, 900, .09, .12); clearTimeout(nameIn); if (loop) { if (loop.rec) attach(k, when, id, st); return; } if (k !== 'stimme' && !rings.has(id)) nameLater(k); }
 
 /* ---------- Eigene Stimme: sechste Taste, bleibt nur auf diesem Gerät (localStorage) ---------- */
-const FASSUNG = 106; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
+const FASSUNG = 107; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
 const VKEY = 'schluckloch-stimme', RATE = 16000; let mic = null, noMic = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 function loadVoice() { // 16-Bit-Töne als Text gespeichert
   try { const t = atob(localStorage.getItem(VKEY) || ''), n = t.length >> 1; if (!n) return; const b = ac.createBuffer(1, n, RATE), d = b.getChannelData(0); for (let i = 0; i < n; i++) { const v = t.charCodeAt(2 * i) | t.charCodeAt(2 * i + 1) << 8; d[i] = (v > 32767 ? v - 65536 : v) / 32768; } roars.stimme = b; } catch (e) {}
