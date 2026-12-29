@@ -585,7 +585,12 @@ const musik = (datei, warte, melde = () => {}, direkt) => {
   }
   return () => { aus = true; uhren.forEach(clearTimeout); weg(); if (ton) sp.pause(); }; };
 document.addEventListener('visibilitychange', () => { if (document.hidden && spieler && !spieler.paused) { spieler.pause(); if (spieler.onended) spieler.onended(); } }); // andere App offen: Musik aus
-const kiste = (k, who) => ({ band: ende => window.Band && openBand(ende), bandAn: () => !!(band && band.on), helfer: (...a) => baer && baer.on && baer.koche(...a), hilf: (...a) => baer && baer.on && baer.hilf(...a), tone, noise, motor: motorTon, reifen: reifenTon, musik, laut: (datei, v = 1) => { audio(); if (!ac || mute) return; stueck(datei).then(b => { if (mute) return; const q = ac.createBufferSource(), g = ac.createGain(); q.buffer = b; g.gain.value = v; q.connect(g).connect(bus()); q.start(); }).catch(() => {}); }, bereit: datei => { if (ac) stueck(datei).catch(() => {}); }, hush, icons, calm, speak: (t, l, rate, more) => { const w = who(l); speak(t, l, rate, more, w); if (w !== 'still' && w !== 'radio' && w !== 'maerchen' && baer && baer.on) baer.talk(Mund.dauer(w, t)); },
+const instrument = (k, n, at = 0, v = 1, len = 0) => { // ein Ton von unseren Instrumenten: n Halbtöne über C, at in Sekunden ab jetzt
+  if (!ac) return; const t = ac.currentTime + Math.max(.005, at), w = winds[k]; let o; if (!w) return void roar(k, v, 1, t, true);
+  if (w.c) { const s = n > 5 ? 'g' : 'c'; o = roar(k + '_' + s, v, w.base * 2 ** (n / 12) / w[s], t, true); } else { const j = NOTE.reduce((a, q, i) => Math.abs(q - n) < Math.abs(NOTE[a] - n) ? i : a, 0); o = roar(k + '_' + j, v, 2 ** ((n - NOTE[j]) / 12), t, true); }
+  if (o && len) cut(o, v, t + len, .05);
+};
+const kiste = (k, who) => ({ instrument, band: ende => window.Band && openBand(ende), bandAn: () => !!(band && band.on), helfer: (...a) => baer && baer.on && baer.koche(...a), hilf: (...a) => baer && baer.on && baer.hilf(...a), tone, noise, motor: motorTon, reifen: reifenTon, musik, laut: (datei, v = 1) => { audio(); if (!ac || mute) return; stueck(datei).then(b => { if (mute) return; const q = ac.createBufferSource(), g = ac.createGain(); q.buffer = b; g.gain.value = v; q.connect(g).connect(bus()); q.start(); }).catch(() => {}); }, bereit: datei => { if (ac) stueck(datei).catch(() => {}); }, hush, icons, calm, speak: (t, l, rate, more) => { const w = who(l); speak(t, l, rate, more, w); if (w !== 'still' && w !== 'radio' && w !== 'maerchen' && baer && baer.on) baer.talk(Mund.dauer(w, t)); },
   shot: (...a) => { const r = shot(...a); size(); gl.render(scene, cam); return r; }, ende: () => { const b = $('stickers').querySelector(`[data-k=${k}]`); if (b) b.focus({ preventScroll: true }); } });
 const still = () => { stopSong(); clearTimeout(nameIn); audio(); };
 const vor = k => () => baer && baer.on ? k : 'still'; // Vorleser ist nur der Teddy; ohne ihn bleibt es still
@@ -959,7 +964,7 @@ const hell = st => `rgb(${[127, 208, 247].map(c => Math.round(255 - (255 - c) * 
 function tapSticker(k, when, id, st = 1) { if (baer && baer.on && k !== 'teddy') baer.react(k, $('stickers').querySelector(`[data-k=${k}]`)); blink(k, false, st); hush(); if (k === 'stimme') roar(k, .9, 1); else if (id !== undefined && roars[k + '_lang'] && ringOn(id, k, st)); else if (HOW[k] === 'hit' || stir(k)) sounds[k](st); else tone(500, 900, .09, .12); clearTimeout(nameIn); if (loop) { if (loop.rec) attach(k, when, id, st); return; } if (k !== 'stimme' && !rings.has(id)) nameLater(k); }
 
 /* ---------- Eigene Stimme: sechste Taste, bleibt nur auf diesem Gerät (localStorage) ---------- */
-const FASSUNG = 89; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
+const FASSUNG = 90; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
 const VKEY = 'schluckloch-stimme', RATE = 16000; let mic = null, noMic = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 function loadVoice() { // 16-Bit-Töne als Text gespeichert
   try { const t = atob(localStorage.getItem(VKEY) || ''), n = t.length >> 1; if (!n) return; const b = ac.createBuffer(1, n, RATE), d = b.getChannelData(0); for (let i = 0; i < n; i++) { const v = t.charCodeAt(2 * i) | t.charCodeAt(2 * i + 1) << 8; d[i] = (v > 32767 ? v - 65536 : v) / 32768; } roars.stimme = b; } catch (e) {}
