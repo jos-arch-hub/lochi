@@ -195,5 +195,5 @@ window.Hopser = function (X) {
   const MAP = { Space: 'jump', ArrowUp: 'jump', KeyW: 'jump', KeyX: 'fire', KeyF: 'fire', ControlRight: 'fire', ArrowRight: 'gas', KeyD: 'gas', ArrowLeft: 'brake', KeyA: 'brake' };
   addEventListener('keydown', e => { if (!G) return; e.stopPropagation(); if (e.code === 'Escape') return home(); const k = MAP[e.code]; if (k && G.ph === 'spiel') { e.preventDefault(); if (!e.repeat) down(e.code, k); } }, true); addEventListener('keyup', e => up(e.code), true);
   addEventListener('blur', () => { if (G) { held.clear(); sync(); } }); document.addEventListener('visibilitychange', () => { if (G && document.hidden) { held.clear(); sync(); } }); addEventListener('resize', () => { if (G) size(); });
-  return { start, draw, get on() { return !!G; }, get G() { return G; }, tick, keys, jump, next, home };
+  return { start, close, draw, get on() { return !!G; }, get G() { return G; }, tick, keys, jump, next, home };
 };

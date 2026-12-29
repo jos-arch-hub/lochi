@@ -632,7 +632,7 @@ const instrument = (k, n, at = 0, v = 1, len = 0) => { // ein Ton von unseren In
   if (w.c) { const s = n > 5 ? 'g' : 'c'; o = roar(k + '_' + s, v, w.base * 2 ** (n / 12) / w[s], t, true); } else { const j = NOTE.reduce((a, q, i) => Math.abs(q - n) < Math.abs(NOTE[a] - n) ? i : a, 0); o = roar(k + '_' + j, v, 2 ** ((n - NOTE[j]) / 12), t, true); }
   if (o && len) cut(o, v, t + len, .05);
 };
-const kiste = (k, who) => ({ instrument, band: ende => window.Band && openBand(ende), bandAn: () => !!(band && band.on), helfer: (...a) => baer && baer.on && baer.koche(...a), hilf: (...a) => baer && baer.on && baer.hilf(...a), tone, warm, noise, horn, klingel, an: tonAn, aus: ringOff, uhr: () => ac ? ac.currentTime : performance.now() / 1000, lieder: SONGS, motor: motorTon, reifen: reifenTon, wind: windTon, sirene: sireneTon, musik, laut: (datei, v = 1) => { audio(); if (!ac || mute) return; stueck(datei).then(b => { if (mute) return; const q = ac.createBufferSource(), g = ac.createGain(); q.buffer = b; g.gain.value = v; q.connect(g).connect(bus()); q.start(); }).catch(() => {}); }, bereit: datei => { if (ac) stueck(datei).catch(() => {}); }, hush, icons, calm, speak: (t, l, rate, more) => { const w = who(l); speak(t, l, rate, more, w); if (w !== 'still' && w !== 'radio' && w !== 'maerchen' && baer && baer.on) baer.talk(Mund.dauer(w, t)); },
+const kiste = (k, who) => ({ get mikro() { return mikro; }, staerke: (...a) => staerke(...a), hell: st => hell(st), hopser: ende => hopArcade(ende), hopserAus: () => { if (hop && hop.on) hop.close(); }, instrument, band: ende => window.Band && openBand(ende), bandAn: () => !!(band && band.on), helfer: (...a) => baer && baer.on && baer.koche(...a), hilf: (...a) => baer && baer.on && baer.hilf(...a), tone, warm, noise, horn, klingel, an: tonAn, aus: ringOff, uhr: () => ac ? ac.currentTime : performance.now() / 1000, lieder: SONGS, motor: motorTon, reifen: reifenTon, wind: windTon, sirene: sireneTon, musik, laut: (datei, v = 1) => { audio(); if (!ac || mute) return; stueck(datei).then(b => { if (mute) return; const q = ac.createBufferSource(), g = ac.createGain(); q.buffer = b; g.gain.value = v; q.connect(g).connect(bus()); q.start(); }).catch(() => {}); }, bereit: datei => { if (ac) stueck(datei).catch(() => {}); }, hush, icons, calm, speak: (t, l, rate, more) => { const w = who(l); speak(t, l, rate, more, w); if (w !== 'still' && w !== 'radio' && w !== 'maerchen' && baer && baer.on) baer.talk(Mund.dauer(w, t)); },
   shot: (...a) => { const r = shot(...a); size(); gl.render(scene, cam); return r; }, ende: () => { const b = $('stickers').querySelector(`[data-k=${k}]`); if (b) b.focus({ preventScroll: true }); } });
 const still = () => { stopSong(); clearTimeout(nameIn); audio(); };
 const vor = k => () => baer && baer.on ? k : 'still'; // Vorleser ist nur der Teddy; ohne ihn bleibt es still
@@ -920,10 +920,16 @@ $('back2').onclick = () => $('back').click();
 $('stickers').addEventListener('pointerdown', penDown); $('stickers').addEventListener('contextmenu', e => e.preventDefault()); $('stickers').addEventListener('dragstart', e => e.preventDefault());
 $('stickers').addEventListener('click', e => { if (performance.now() - drewAt < 350) { drewAt = -1e9; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 // Mondauto mit Astronaut gedrückt halten: das Minispiel Krater-Hopser (hopser.js)
-let hop = null, hopIn = 0, hopAt = null;
+let hop = null, hopIn = 0, hopAt = null, hopEnde = null;
+// In Miami steht es als Automat in der Spielhalle: Das Mondauto fährt aus der Bildmitte los
+function hopArcade(ende) {
+  if (!window.Hopser || hop && hop.on) return false; const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:50%;top:42%;width:110px;height:110px;margin:-55px 0 0 -55px;z-index:-1;opacity:0;pointer-events:none'; d.innerHTML = `<img alt="" src="${icons.voll}" style="width:110px;height:110px">`; document.body.append(d);
+  hush(); audio(); hopBau(); hopEnde = () => { d.remove(); ende(); }; hop.start(d); return true;
+}
+const hopBau = () => { if (!hop) hop = Hopser({ toys: Toys, icon: icons.voll, tone, noise, roar, shot, calm, now: () => ac && !mute && ac.state === 'running' ? ac.currentTime : null, get: () => save.hop || 0, set: v => { save.hop = v; store(); }, ende: () => { const f = hopEnde; hopEnde = null; if (f) f(); } }); };
 function hopStart(b) {
   hopAt = null; if (!window.Hopser || $('v-album').hidden || mic) return; stopLoop(); stopSong(); clearTimeout(nameIn); hush(); audio();
-  if (!hop) hop = Hopser({ toys: Toys, icon: icons.voll, tone, noise, roar, shot, calm, now: () => ac && !mute && ac.state === 'running' ? ac.currentTime : null, get: () => save.hop || 0, set: v => { save.hop = v; store(); }, ende: () => { size(); b.focus({ preventScroll: true }); } });
+  hopBau(); hopEnde = () => { size(); b.focus({ preventScroll: true }); };
   hop.start(b); size(); gl.render(scene, cam);
 }
 const hopOff = () => { clearTimeout(hopIn); hopAt = null; };
@@ -1007,7 +1013,7 @@ const hell = st => `rgb(${[127, 208, 247].map(c => Math.round(255 - (255 - c) * 
 function tapSticker(k, when, id, st = 1) { if (baer && baer.on && k !== 'teddy') baer.react(k, $('stickers').querySelector(`[data-k=${k}]`)); blink(k, false, st); hush(); if (k === 'stimme') roar(k, .9, 1); else if (id !== undefined && roars[k + '_lang'] && ringOn(id, k, st)); else if (HOW[k] === 'hit' || stir(k)) sounds[k](st); else tone(500, 900, .09, .12); clearTimeout(nameIn); if (loop) { if (loop.rec) attach(k, when, id, st); return; } if (k !== 'stimme' && !rings.has(id)) nameLater(k); }
 
 /* ---------- Eigene Stimme: sechste Taste, bleibt nur auf diesem Gerät (localStorage) ---------- */
-const FASSUNG = 117; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
+const FASSUNG = 118; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
 const VKEY = 'schluckloch-stimme', RATE = 16000; let mic = null, noMic = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 function loadVoice() { // 16-Bit-Töne als Text gespeichert
   try { const t = atob(localStorage.getItem(VKEY) || ''), n = t.length >> 1; if (!n) return; const b = ac.createBuffer(1, n, RATE), d = b.getChannelData(0); for (let i = 0; i < n; i++) { const v = t.charCodeAt(2 * i) | t.charCodeAt(2 * i + 1) << 8; d[i] = (v > 32767 ? v - 65536 : v) / 32768; } roars.stimme = b; } catch (e) {}
@@ -1043,6 +1049,31 @@ function keep(m, parts, sr, quiet) {
   const b = ac.createBuffer(1, n, RATE), d = b.getChannelData(0); for (let i = 0; i < n; i++) { const v = t.charCodeAt(2 * i) | t.charCodeAt(2 * i + 1) << 8; d[i] = (v > 32767 ? v - 65536 : v) / 32768; } roars.stimme = b;
   stopMic(); setTimeout(() => { if (!mic && !$('v-album').hidden) tapSticker('stimme'); }, 250);
 }
+// Mikrofon im Musikladen von Miami: Rot nimmt auf (höchstens 10 Sekunden), noch einmal Rot hört auf. Bleibt nur auf diesem Gerät
+const MKEY = 'miamistimme', mikro = (() => {
+  let m = null, ton = null, geladen = false, q = null, nr = 0; const lies = t => { const n = t.length >> 1; if (!n) return null; const b = ac.createBuffer(1, n, RATE), d = b.getChannelData(0); for (let i = 0; i < n; i++) { const v = t.charCodeAt(2 * i) | t.charCodeAt(2 * i + 1) << 8; d[i] = (v > 32767 ? v - 65536 : v) / 32768; } return b; };
+  const lade = () => { if (geladen || !ac) return; geladen = true; try { ton = lies(atob(localStorage.getItem(MKEY) || '')); } catch (e) {} };
+  const still = () => { if (!q) return; const s = q; q = null; s.onended = null; try { s.stop(); } catch (e) {} };
+  function stopp(weg) {
+    nr++; still(); if (!m) return; const z = m; m = null; clearTimeout(z.uhr); if (z.stream) z.stream.getTracks().forEach(t => t.stop()); if (z.node) { z.node.onaudioprocess = null; z.node.disconnect(); z.src.disconnect(); }
+    if (z.teile && z.teile.length) { // auf 16 000 Töne je Sekunde verkleinern und gleich laut machen
+      const len = z.teile.reduce((a, p) => a + p.length, 0), all = new Float32Array(len); let o = 0; for (const p of z.teile) { all.set(p, o); o += p.length; } const s = ac.sampleRate / RATE, n = Math.floor(len / s), out = new Float32Array(n); let top = .01;
+      for (let i = 0; i < n; i++) { const a = Math.floor(i * s), e = Math.min(len, Math.max(a + 1, Math.floor((i + 1) * s))); let w = 0; for (let j = a; j < e; j++) w += all[j]; out[i] = w / (e - a); top = Math.max(top, Math.abs(out[i])); }
+      if (n > RATE * .25 && top > .015) { let t = ''; for (let i = 0; i < n; i++) { const v = Math.round(out[i] / top * .92 * Math.min(1, i / 160, (n - i) / 640) * 32767) & 65535; t += String.fromCharCode(v & 255, v >> 8); } geladen = true; ton = lies(t); try { localStorage.setItem(MKEY, btoa(t)); } catch (e) {} }
+    }
+    if (!weg) z.neu();
+  }
+  return { kann: () => !noMic, da: () => { lade(); return !!ton; }, get an() { return !!m; }, get wartet() { return !!m && !m.node; }, get spielt() { return !!q; }, get pegel() { return m ? m.pegel : 0; }, stopp,
+    async nimm(neu) {
+      if (m || noMic) return; audio(); if (!ac) return; still(); const z = m = { neu, teile: [], pegel: 0 }; neu();
+      try { z.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } }); } catch (e) { if (m === z) { m = null; noMic = true; neu(); } return; }
+      if (m !== z) return z.stream.getTracks().forEach(t => t.stop()); try { await ac.resume(); } catch (e) {} if (m !== z) return;
+      z.src = ac.createMediaStreamSource(z.stream); z.node = ac.createScriptProcessor(1024, 1, 1); z.src.connect(z.node); z.node.connect(ac.destination);
+      z.node.onaudioprocess = e => { const d = e.inputBuffer.getChannelData(0).slice(); z.teile.push(d); let p = 0; for (const x of d) p += x * x; z.pegel = Math.min(1, Math.sqrt(p / d.length) * 6); }; z.uhr = setTimeout(() => { if (m === z) stopp(); }, 10000); neu();
+    },
+    spiel(neu) { lade(); if (q) { still(); return neu(); } if (!ton || mute) return; audio(); const s = q = ac.createBufferSource(), g = ac.createGain(); s.buffer = ton; g.gain.value = .95; s.connect(g).connect(bus()); s.onended = () => { if (q === s) { q = null; neu(); } }; s.start(); neu(); } };
+})();
+document.addEventListener('visibilitychange', () => { if (document.hidden) mikro.stopp(); });
 // In der Claude-App gibt es kein Mikrofon: Taste gar nicht erst zeigen
 try { if (window.claude && claude.use) claude.use('permissions').then(async p => { if (p && p.state && await p.state('microphone') === 'unavailable') { noMic = true; redrawVoice(); } }).catch(() => {}); } catch (e) {}
 
