@@ -2,7 +2,16 @@
 
 Ein Browserspiel für ein oder zwei Kinder: Man steuert ein Loch, das Dinge schluckt und dabei wächst.
 
-Spielen: https://jos-arch-hub.github.io/schluckloch/
+**Spielen: https://schluckloch.netlify.app/**
+
+### So funktioniert die Seite
+
+- Das Spiel läuft im Browser, auf dem Handy, dem Tablet und dem Computer. Man muss nichts installieren.
+- Die Dateien liegen hier auf GitHub im Branch `main`. Das Repo ist privat, den Code sieht also nicht jeder. Das Spiel selbst kann jeder mit dem Link spielen.
+- Netlify ist mit diesem Repo verbunden. Kommt hier eine neue Version an, soll Netlify sie von selbst auf die Seite stellen. Danach die Seite im Browser einmal neu laden.
+- Einstellungen bei Netlify: Branch `main`, kein „Build command“, Ordner `.`.
+- Der alte Link (`jos-arch-hub.github.io/schluckloch`) geht nicht mehr.
+- Sammelalbum und Aufnahmen speichert der Browser auf dem Gerät, und zwar für jede Adresse einzeln. Unter dem neuen Link fängt man deshalb neu an.
 
 ## Was man machen kann
 
@@ -260,4 +269,4 @@ Die Luftbilder von Hawaii sind selbst gerechnet und gemalt. Die Höhen stammen a
 
 ## Stimmen aufnehmen
 
-Eigene Seite: https://jos-arch-hub.github.io/schluckloch/aufnahme.html. Sie zeigt nacheinander die Begrüßungen der 16 Bundesländer. Aufnehmen, anhören, am Ende „Aufnahmen sichern“ drücken. Die Aufnahmen bleiben auf dem Gerät, bis man die Datei `aufnahmen.zip` selbst weitergibt.
+Eigene Seite: https://schluckloch.netlify.app/aufnahme.html. Sie zeigt nacheinander die Begrüßungen der 16 Bundesländer. Aufnehmen, anhören, am Ende „Aufnahmen sichern“ drücken. Die Aufnahmen bleiben auf dem Gerät, bis man die Datei `aufnahmen.zip` selbst weitergibt.
