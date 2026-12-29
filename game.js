@@ -1152,8 +1152,8 @@ const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ lv, kid: save.kid, world: save.world, play: save.play, run: begun && state !== 'won' ? { track: L.track, rl: tracks.filter(t => t.h || t.gone).map(t => t.i), got, time, h: world.holes.map((h, i) => [h.x, h.z, h.r, P[i].count]), b: world.bodies.filter(b => !b.gone).map(b => [b.d.key, b.color, b.p, b.q, b.rail || null]) } : null }));
 const boot = d => { size(); if (d && d.kid !== undefined) save.kid = d.kid; if (d && Worlds[d.world]) { save.world = d.world; save.play = d.play; }
   start(d && d.lv !== undefined ? d.lv : isOpen() - 1, d && d.run);
-  if (first) { $('hint').classList.add('off'); state = 'who'; chooseTeam(); $('veil').hidden = false; } else if (save.kid && save.nap) { $('hand').hidden = true; nap(); }
+  if (first) { $('hint').classList.add('off'); state = 'who'; chooseTeam(); $('veil').hidden = false; } else if (save.kid && save.nap) { $('hand').hidden = true; nap(); } else if (!d) { pause(); $('head').textContent = 'Das Schluckloch'; $('text').textContent = save.play === 'solo' ? 'Was möchtest du spielen?' : 'Was möchtet ihr spielen?'; $('go').textContent = 'Spielen'; } // beim Neuladen zuerst die Auswahl
   requestAnimationFrame(frame); };
-if (window.Pause) window.PAUSE = Pause({ tone, icons, hush, sag: t => { audio(); Mund.say('welt', t); }, redet: () => !!(ac && Mund.end > ac.currentTime) });
+if (window.Pause) window.PAUSE = Pause({ tone, icons, hush, calm, shot: (...a) => { const r = shot(...a); size(); gl.render(scene, cam); return r; }, sag: t => { audio(); Mund.say('welt', t); }, redet: () => !!(ac && Mund.end > ac.currentTime) });
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data);
 }
