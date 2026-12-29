@@ -671,6 +671,7 @@ canvas.addEventListener('pointermove', e => { let p = held(e.pointerId);
 for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(t, e => { const p = held(e.pointerId); if (p) p.joy = null; if (t !== 'lostpointercapture') sideOf.delete(e.pointerId); });
 addEventListener('keydown', e => { if (dirs[e.code] && state === 'play') { audio(); keys.add(e.code); e.preventDefault(); } else if (e.code === 'Escape') { if (state === 'play') pause(); else if (state === 'pause') resume(); } });
 addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => { keys.clear(); P.forEach(p => { p.joy = null; }); });
+addEventListener('spielpause', () => { penUp(); for (const id of [...rings.keys()]) ringOff(id); stopLoop(); stopMic(); stopSong(); if (spieler && !spieler.paused) { spieler.pause(); if (spieler.onended) spieler.onended(); } }); // Pausenfrage: Musik aus
 document.addEventListener('visibilitychange', () => { if (document.hidden) { penUp(); for (const id of [...rings.keys()]) ringOff(id); stopLoop(); stopMic(); stopSong(); } if (document.hidden && begun) pause(); });
 $('menu').onclick = () => { audio(); pause(); };
 $('go').onclick = () => { audio(); if (state !== 'won') return resume(); const next = lv + 1; if (save.kid && save.fed >= 3) { start(next); $('hand').hidden = true; nap(); } else start(next); };
@@ -988,7 +989,7 @@ const hell = st => `rgb(${[127, 208, 247].map(c => Math.round(255 - (255 - c) * 
 function tapSticker(k, when, id, st = 1) { if (baer && baer.on && k !== 'teddy') baer.react(k, $('stickers').querySelector(`[data-k=${k}]`)); blink(k, false, st); hush(); if (k === 'stimme') roar(k, .9, 1); else if (id !== undefined && roars[k + '_lang'] && ringOn(id, k, st)); else if (HOW[k] === 'hit' || stir(k)) sounds[k](st); else tone(500, 900, .09, .12); clearTimeout(nameIn); if (loop) { if (loop.rec) attach(k, when, id, st); return; } if (k !== 'stimme' && !rings.has(id)) nameLater(k); }
 
 /* ---------- Eigene Stimme: sechste Taste, bleibt nur auf diesem Gerät (localStorage) ---------- */
-const FASSUNG = 97; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
+const FASSUNG = 98; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
 const VKEY = 'schluckloch-stimme', RATE = 16000; let mic = null, noMic = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 function loadVoice() { // 16-Bit-Töne als Text gespeichert
   try { const t = atob(localStorage.getItem(VKEY) || ''), n = t.length >> 1; if (!n) return; const b = ac.createBuffer(1, n, RATE), d = b.getChannelData(0); for (let i = 0; i < n; i++) { const v = t.charCodeAt(2 * i) | t.charCodeAt(2 * i + 1) << 8; d[i] = (v > 32767 ? v - 65536 : v) / 32768; } roars.stimme = b; } catch (e) {}
@@ -1153,5 +1154,6 @@ const boot = d => { size(); if (d && d.kid !== undefined) save.kid = d.kid; if (
   start(d && d.lv !== undefined ? d.lv : isOpen() - 1, d && d.run);
   if (first) { $('hint').classList.add('off'); state = 'who'; chooseTeam(); $('veil').hidden = false; } else if (save.kid && save.nap) { $('hand').hidden = true; nap(); }
   requestAnimationFrame(frame); };
+if (window.Pause) window.PAUSE = Pause({ tone, icons, hush, sag: t => { audio(); Mund.say('welt', t); }, redet: () => !!(ac && Mund.end > ac.currentTime) });
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data);
 }
