@@ -11,7 +11,7 @@ Ein Browserspiel für ein oder zwei Kinder: Man steuert ein Loch, das Dinge schl
 - Netlify ist mit diesem Repo verbunden. Kommt hier eine neue Version an, soll Netlify sie von selbst auf die Seite stellen. Danach die Seite im Browser einmal neu laden.
 - Einstellungen bei Netlify: Branch `main`, kein „Build command“, Ordner `.`.
 - Der alte Link (`jos-arch-hub.github.io/schluckloch`) geht nicht mehr.
-- Sammelalbum und Aufnahmen speichert der Browser auf dem Gerät, und zwar für jede Adresse einzeln. Unter dem neuen Link fängt man deshalb neu an.
+- Sammelalbum, Bestzeiten und Aufnahmen speichert der Browser auf dem Gerät, und zwar für jede Adresse einzeln. Unter dem neuen Link fängt man deshalb neu an.
 
 ## Was man machen kann
 
@@ -192,6 +192,11 @@ Alles zum Musikmachen liegt zusätzlich im **Musikstudio**: Instrumente, Aufnahm
 - **Miami, Rennwagen:** Fünf Rennwagen mit Startnummern stehen südlich vom Stadion in der Boxengasse. Hingehen und einsteigen wie bei jedem Auto. Die 5 (violett) und die 7 (orange) sind frei, die anderen drei fahren das Rennen mit. Rennwagen sind auf Asphalt sehr schnell und kleben in der Kurve, auf Gras und Sand werden sie langsam.
 - **Miami, Halfpipe mit Fahrzeugen:** Am offenen Ende hineinfahren. Autos kommen den Bogen ein Stück hinauf und rollen zurück. Mit Motorrad oder Roller nach oben oder unten ziehen, dann geht es bis über die Kante. Das Fahrrad schafft das nur mit dem Blitz, der neben der Halfpipe liegt. Eine Geländemaschine und ein Fahrrad stehen daneben.
 - **Miami, Skateboard tragen:** Auf Gras, Sand und Feldwegen nehmen die Kinder das Brett in die Hand und laufen. Auf der Straße legen sie es wieder hin.
+- **Miami, Tribüne:** Direkt südlich vom Stadion, gegenüber der Boxengasse. Sonst ist sie leer, beim Rennen sitzen Leute darauf. Oben am Schild steht die beste Rundenzeit.
+- **Miami, Rundenzeit auf der Rennstrecke:** Über die Startlinie fahren, dann läuft die Uhr über dem Auto, auch ohne Rennen. Nach einer ganzen Runde steht dort die Zeit, eine neue Bestzeit leuchtet gelb. Die Bestzeiten von Rennstrecke und Dirtbahn merkt sich das Gerät.
+- **Miami, Überholen im Rennen:** Die Autos bremsen sich nicht gegenseitig aus. Man schubst sich nur ganz leicht zur Seite und kommt eng vorbei. Von hinten stößt man normal an.
+- **Miami, Steinpoller an der Rennstrecke:** Flache Steine an den Kurven, am Parkplatz und in der Kehre hinter der Startlinie. Fahrzeuge können dort nicht abkürzen, zu Fuß kommt man durch.
+- **Miami, Rennwagen:** Sie haben kein Radio.
 - **Miami, Plattenspieler:** Im Plattenladen (RECORDS, RECORD STORE oder MÚSICA, auf dem Dach dreht sich eine große Schallplatte) zum Plattenspieler in der Ecke gehen und den Platten-Knopf drücken. Dort stehen alle Spotify-Lieder vom Globus zur Auswahl. Den großen Plattenteller mit dem Finger drehen: Das ist Scratchen, und das Lied spielt an der neuen Stelle weiter. Daneben sind die Knöpfe für Zurückspulen, Vorspulen und Endlosschleife. Haben die Kinder an den Instrumenten etwas aufgenommen, liegt es als letzte Platte „Eure Aufnahme“ im Regal. Die Musik läuft weiter, solange man im Laden ist, und man kann dazu die Instrumente spielen.
 - **Miami, roter Flitzer:** Ein flacher roter Sportwagen steht auf dem Parkplatz in Miami Beach neben dem Eisladen, ein zweiter fährt durch die Stadt.
 - **Miami, Cabrio-Dach:** Kurz auf das eigene Auto tippen, ohne zu ziehen: Beim Taxi, beim Geländewagen und beim Sportwagen mit den weißen Streifen geht das Dach auf oder zu. Der rote Flitzer hat ein festes Dach.
