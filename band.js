@@ -15,6 +15,7 @@ window.Band = function (X) {
 @media(orientation:landscape){#band{grid-template:minmax(0,1fr)/minmax(0,1fr) 56px minmax(0,1fr)}#band .halb.um{transform:none}#band .mitte{flex-direction:column}#band .mitte b{writing-mode:vertical-rl}#band .dreh{display:none!important}#band .h0{padding-left:max(10px,env(safe-area-inset-left))}#band .h1{padding-right:max(10px,env(safe-area-inset-right))}}
 @media(max-width:380px) and (orientation:portrait),(max-width:760px) and (orientation:landscape){#band .kopf button{width:42px;height:42px}#band .kopf b{font-size:18px}}
 @media(min-width:760px) and (min-height:700px){#band .kopf button{width:68px;height:68px}#band .kopf b{font-size:30px}#band .noten button{font-size:36px}}`;
+  st.textContent += `#band.fenster{inset:max(12px,12vh) max(12px,5vw);border-radius:26px;overflow:hidden;box-shadow:0 0 0 5px #fff8ea,0 14px 40px #0008}#bandhinter{position:fixed;inset:0;z-index:85;background:#1b1c4a4d;touch-action:none}#bandhinter[hidden]{display:none}@media (max-height:480px){#band.fenster{inset:12px max(12px,7vw)}}`; const hinter = document.createElement('div'); hinter.id = 'bandhinter'; hinter.hidden = true; let nachher = null; // als Fenster über einem anderen Spiel
   document.head.append(st); el.id = 'band'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Band');
   el.innerHTML = `<section class="halb h0" aria-label="Paul"></section><div class="mitte"><button class="dreh" data-a="dreh" aria-label="Obere Hälfte umdrehen">${svg('<path d="M4 10a8 8 0 0 1 14-4l2 2M20 3v5h-5M20 14a8 8 0 0 1-14 4l-2-2M4 21v-5h5"/>')}</button><b>Unsere Band</b><button data-a="zu" aria-label="Band beenden">${svg('<path d="M6 6l12 12M18 6L6 18"/>')}</button></div><section class="halb h1" aria-label="Levi"></section>`;
   document.body.append(el); const H = [...el.querySelectorAll('.halb')];
@@ -49,10 +50,10 @@ window.Band = function (X) {
     if (el.hidden) return; e.stopPropagation(); if (e.code === 'Escape') return close(); if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; const s = KEYS.findIndex(k => k.includes(e.code)); if (s < 0) return; const b = H[s].querySelectorAll('[data-t]')[KEYS[s].indexOf(e.code)]; if (b) { e.preventDefault(); druck(e.code, b); }
   }, true);
   addEventListener('keyup', e => los(e.code), true); const alleLos = () => { for (const id of [...finger.keys()]) los(id); }; addEventListener('blur', alleLos); document.addEventListener('visibilitychange', alleLos);
-  function open() {
+  function open(ende) {
     const m = moeglich(); if (!m.length) return; const w = X.wahl() || {}; um = !w.gerade; // hochkant sitzen sich die Kinder gegenüber: obere Hälfte steht auf dem Kopf
-    const alt = w.wahl || []; wahl = [m.includes(alt[0]) ? alt[0] : m[0], m.includes(alt[1]) ? alt[1] : m[1] || m[0]]; H[0].classList.toggle('um', um); male(0); male(1); el.hidden = false; el.querySelector('[data-a=zu]').focus({ preventScroll: true });
+    const alt = w.wahl || []; wahl = [m.includes(alt[0]) ? alt[0] : m[0], m.includes(alt[1]) ? alt[1] : m[1] || m[0]]; H[0].classList.toggle('um', um); male(0); male(1); nachher = ende || null; el.classList.toggle('fenster', !!ende); if (ende && !hinter.isConnected) el.before(hinter); hinter.hidden = !ende; el.hidden = false; el.querySelector('[data-a=zu]').focus({ preventScroll: true });
   }
-  function close() { if (el.hidden) return; alleLos(); el.hidden = true; X.ende(); }
+  function close() { if (el.hidden) return; alleLos(); el.hidden = hinter.hidden = true; const f = nachher; nachher = null; if (f) f(); else X.ende(); }
   return { open, close, get on() { return !el.hidden; }, get wahl() { return wahl; }, get finger() { return finger; } };
 };

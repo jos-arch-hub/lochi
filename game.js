@@ -585,7 +585,7 @@ const musik = (datei, warte, melde = () => {}, direkt) => {
   }
   return () => { aus = true; uhren.forEach(clearTimeout); weg(); if (ton) sp.pause(); }; };
 document.addEventListener('visibilitychange', () => { if (document.hidden && spieler && !spieler.paused) { spieler.pause(); if (spieler.onended) spieler.onended(); } }); // andere App offen: Musik aus
-const kiste = (k, who) => ({ helfer: (...a) => baer && baer.on && baer.koche(...a), hilf: (...a) => baer && baer.on && baer.hilf(...a), tone, noise, motor: motorTon, reifen: reifenTon, musik, laut: (datei, v = 1) => { audio(); if (!ac || mute) return; stueck(datei).then(b => { if (mute) return; const q = ac.createBufferSource(), g = ac.createGain(); q.buffer = b; g.gain.value = v; q.connect(g).connect(bus()); q.start(); }).catch(() => {}); }, bereit: datei => { if (ac) stueck(datei).catch(() => {}); }, hush, icons, calm, speak: (t, l, rate, more) => { const w = who(l); speak(t, l, rate, more, w); if (w !== 'still' && w !== 'radio' && w !== 'maerchen' && baer && baer.on) baer.talk(Mund.dauer(w, t)); },
+const kiste = (k, who) => ({ band: ende => window.Band && openBand(ende), bandAn: () => !!(band && band.on), helfer: (...a) => baer && baer.on && baer.koche(...a), hilf: (...a) => baer && baer.on && baer.hilf(...a), tone, noise, motor: motorTon, reifen: reifenTon, musik, laut: (datei, v = 1) => { audio(); if (!ac || mute) return; stueck(datei).then(b => { if (mute) return; const q = ac.createBufferSource(), g = ac.createGain(); q.buffer = b; g.gain.value = v; q.connect(g).connect(bus()); q.start(); }).catch(() => {}); }, bereit: datei => { if (ac) stueck(datei).catch(() => {}); }, hush, icons, calm, speak: (t, l, rate, more) => { const w = who(l); speak(t, l, rate, more, w); if (w !== 'still' && w !== 'radio' && w !== 'maerchen' && baer && baer.on) baer.talk(Mund.dauer(w, t)); },
   shot: (...a) => { const r = shot(...a); size(); gl.render(scene, cam); return r; }, ende: () => { const b = $('stickers').querySelector(`[data-k=${k}]`); if (b) b.focus({ preventScroll: true }); } });
 const still = () => { stopSong(); clearTimeout(nameIn); audio(); };
 const vor = k => () => baer && baer.on ? k : 'still'; // Vorleser ist nur der Teddy; ohne ihn bleibt es still
@@ -610,9 +610,9 @@ function album(musik) { // das Musikstudio zeigt nur, was klingt, und zählt nic
   if (mit) baer.start(kachel0('teddy'), true); // er war dabei und kommt wieder mit
 }
 const bandKnopf = () => { const h = kit.filter(k => save.album[k]), a = h.find(k => drums.includes(k)) || h[0], b = h.slice().reverse().find(k => k !== a) || a; return `<button id="bandan"><img alt="" src="${icons[a]}">Band zu zweit<img alt="" src="${icons[b]}"></button>`; };
-let band = null; function openBand() { // zwei Kinder, zwei Hälften, zwei Instrumente (band.js)
-  if (!band) band = Band({ icons, hat: k => !!save.album[k], wahl: () => save.band, merke: w => { save.band = w; store(); }, staerke, hell, an: (id, k, st) => { if (isWind(k) || roars[k + '_lang'] ? !ringOn(id, k, st) : true) if (!isWind(k)) sounds[k](st); }, aus: ringOff, ende: () => { const b = $('bandan'); if (b) b.focus({ preventScroll: true }); } });
-  audio(); if (mic) stopMic(); stopLoop(); still(); closeBird(); band.open();
+let band = null, bandFrei = false; function openBand(ende) { // zwei Kinder, zwei Hälften, zwei Instrumente (band.js)
+  if (!band) band = Band({ icons, hat: k => bandFrei || !!save.album[k], wahl: () => save.band, merke: w => { save.band = w; store(); }, staerke, hell, an: (id, k, st) => { if (isWind(k) || roars[k + '_lang'] ? !ringOn(id, k, st) : true) if (!isWind(k)) sounds[k](st); }, aus: ringOff, ende: () => { const b = $('bandan'); if (b) b.focus({ preventScroll: true }); } });
+  bandFrei = !!ende; audio(); if (mic) stopMic(); stopLoop(); if (!ende) { still(); closeBird(); } band.open(ende); // in Miami liegen alle Instrumente bereit
 }
 // Vom Mikrofon im Album gleich zu der Stelle im Musikstudio, wo es liegt, mit den Bildern zum Draufziehen darunter
 function zumMikro() { const v = $('stickers').querySelector('.voice'), z = $('veil'); if (!v) return; z.scrollTop += v.getBoundingClientRect().top - z.getBoundingClientRect().top - 78; const b = [v.querySelector('button'), ...$('stickers').querySelectorAll(DROP.stimme)].filter(b => !b.disabled); b.forEach(x => x.classList.add('cand')); setTimeout(() => b.forEach(x => x.classList.remove('cand')), 2200); }
@@ -959,7 +959,7 @@ const hell = st => `rgb(${[127, 208, 247].map(c => Math.round(255 - (255 - c) * 
 function tapSticker(k, when, id, st = 1) { if (baer && baer.on && k !== 'teddy') baer.react(k, $('stickers').querySelector(`[data-k=${k}]`)); blink(k, false, st); hush(); if (k === 'stimme') roar(k, .9, 1); else if (id !== undefined && roars[k + '_lang'] && ringOn(id, k, st)); else if (HOW[k] === 'hit' || stir(k)) sounds[k](st); else tone(500, 900, .09, .12); clearTimeout(nameIn); if (loop) { if (loop.rec) attach(k, when, id, st); return; } if (k !== 'stimme' && !rings.has(id)) nameLater(k); }
 
 /* ---------- Eigene Stimme: sechste Taste, bleibt nur auf diesem Gerät (localStorage) ---------- */
-const FASSUNG = 88; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
+const FASSUNG = 89; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
 const VKEY = 'schluckloch-stimme', RATE = 16000; let mic = null, noMic = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 function loadVoice() { // 16-Bit-Töne als Text gespeichert
   try { const t = atob(localStorage.getItem(VKEY) || ''), n = t.length >> 1; if (!n) return; const b = ac.createBuffer(1, n, RATE), d = b.getChannelData(0); for (let i = 0; i < n; i++) { const v = t.charCodeAt(2 * i) | t.charCodeAt(2 * i + 1) << 8; d[i] = (v > 32767 ? v - 65536 : v) / 32768; } roars.stimme = b; } catch (e) {}
