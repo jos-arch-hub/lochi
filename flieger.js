@@ -1,11 +1,11 @@
 /* Flugzeuge und Hubschrauber als echte 3D-Körper. Miami ist gemalt (Canvas 2D); hier werden die Flieger mit three.js
    schräg von oben gerendert und als Bild zurückgegeben. Geht kein WebGL, malt miami.js sie flach wie früher. */
 window.FLIEGER = (() => {
-  const T = window.THREE, G = 1024, NEIG = .36; let R = null, szene, kam, kaputt = !T, modelle = {}, lager = new Map(), mats = new Map();
+  const T = window.THREE, G = 1024, NEIG = .36; let K = 256, R = null, szene, kam, kaputt = !T, modelle = {}, lager = new Map(), mats = new Map();
   const GROSS = { riese: 4.5, jet: 2.8, klein: 2.2, doppel: 2, kunst: 1.95, wasserflug: 2.2, heli: 2.2 };
   function start() {
     if (R || kaputt) return !kaputt; try {
-      const cv = document.createElement('canvas'); cv.addEventListener('webglcontextlost', e => { e.preventDefault(); kaputt = true; }); R = new T.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, preserveDrawingBuffer: true }); R.setPixelRatio(1); R.setSize(G, G, false); R.setClearColor(0, 0); R.setScissorTest(true);
+      const cv = document.createElement('canvas'); cv.addEventListener('webglcontextlost', e => { e.preventDefault(); kaputt = true; }); R = new T.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, preserveDrawingBuffer: true }); R.setPixelRatio(1); R.setSize(K, K, false); R.setClearColor(0, 0); R.setScissorTest(true);
       szene = new T.Scene(); szene.add(new T.HemisphereLight('#ffffff', '#7d72b0', .56)); const s = new T.DirectionalLight('#fff6e6', .5); s.position.set(-5, 9, -4); szene.add(s); const v = new T.DirectionalLight('#ffffff', .16); v.position.set(2, 4, 9); szene.add(v); kam = new T.OrthographicCamera(-1, 1, 1, -1, .1, 60); kam.position.set(0, Math.cos(NEIG) * 25, Math.sin(NEIG) * 25); kam.up.set(0, 0, -1); kam.lookAt(0, 0, 0);
     } catch (e) { kaputt = true; } return !kaputt;
   }
@@ -47,14 +47,15 @@ window.FLIEGER = (() => {
     g.rotation.order = 'YZX'; return g;
   }
   function render(art, f, o, n) {
+    if (n > K) { while (K < n) K *= 2; R.setSize(K, K, false); } // die Fläche wächst nur, wenn ein Flieger es braucht. Kleine Flächen sind viel schneller kopiert
     const k = art + f; let m = modelle[k]; if (!m) { m = modelle[k] = baue(art, f); szene.add(m); } for (const q in modelle) modelle[q].visible = modelle[q] === m; m.rotation.set(o.roll || 0, -o.a, o.nick || 0); if (m.dreh) m.dreh(!!o.an, o.w || 0); (m.koepfe || []).forEach((h, i) => { const q = o.leute && o.leute[i]; h.visible = !!q; if (q) h.kappe.material.color.set(q); });
     const r = GROSS[art]; kam.left = kam.bottom = -r; kam.right = kam.top = r; kam.updateProjectionMatrix(); R.setViewport(0, 0, n, n); R.setScissor(0, 0, n, n); R.render(szene, kam); return r;
   }
   // malt den Flieger mit der Mitte bei x, y. m = Pixel je Einheit, dpr = echte Pixel je Pixel
   function male(c, art, f, x, y, m, dpr, o) {
     if (!GROSS[art] || !start()) return false; const r = GROSS[art], steht = !o.an && !o.roll && !o.nick && !(o.leute && o.leute.length); let n = Math.ceil(2 * r * m * dpr); if (n < 8) return true; n = Math.min(G, n);
-    if (steht) { const st = Math.min(G, Math.ceil(2 ** (Math.ceil(Math.log2(n) * 2) / 2))), a = Math.round(o.a * 40) / 40, k = art + f + a + '|' + st; let b = lager.get(k); if (!b) { if (lager.size > 40) lager.delete(lager.keys().next().value); b = document.createElement('canvas'); b.width = b.height = st; render(art, f, { ...o, a }, st); if (kaputt) return false; b.getContext('2d').drawImage(R.domElement, 0, G - st, st, st, 0, 0, st, st); lager.set(k, b); } c.drawImage(b, x - r * m, y - r * m, 2 * r * m, 2 * r * m); return true; }
-    render(art, f, o, n); if (kaputt) return false; c.drawImage(R.domElement, 0, G - n, n, n, x - r * m, y - r * m, 2 * r * m, 2 * r * m); return true;
+    if (steht) { const st = Math.min(G, Math.ceil(2 ** (Math.ceil(Math.log2(n) * 2) / 2))), a = Math.round(o.a * 40) / 40, k = art + f + a + '|' + st; let b = lager.get(k); if (!b) { if (lager.size > 40) lager.delete(lager.keys().next().value); b = document.createElement('canvas'); b.width = b.height = st; render(art, f, { ...o, a }, st); if (kaputt) return false; b.getContext('2d').drawImage(R.domElement, 0, K - st, st, st, 0, 0, st, st); lager.set(k, b); } c.drawImage(b, x - r * m, y - r * m, 2 * r * m, 2 * r * m); return true; }
+    render(art, f, o, n); if (kaputt) return false; c.drawImage(R.domElement, 0, K - n, n, n, x - r * m, y - r * m, 2 * r * m, 2 * r * m); return true;
   }
   return { male, get geht() { return start(); } };
 })();
