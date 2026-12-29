@@ -147,5 +147,7 @@
     const ich = { zu, taste(r) { const z = Z.find(z => z.i === wahl); if (r === 'l' || r === 'r') { const n = DA.k.length; nimm('k', DA.k[(Math.max(0, DA.k.indexOf(z.kn)) + (r === 'r' ? 1 : n - 1)) % n]); } else if (r === 'o' || r === 'u') { const n = DA.h.length; nimm('h', DA.h[(Math.max(0, DA.h.indexOf(z.hn)) + (r === 'o' ? 1 : n - 1)) % n]); } else if (r === 'wer' && o.wer.length > 1) waehle(1 - wahl); } };
     OFFEN[o.i] = ich; o.host.append(el); kleine(); el.getBoundingClientRect(); rauschen(true); el.classList.add('dicht'); spaeter(() => { raum.hidden = false; const R = el.getBoundingClientRect(); el.classList.toggle('quer', R.width > R.height * .85); zeige(); el.classList.remove('dicht'); rauschen(false); glanz = 0; }, 460); raf = requestAnimationFrame(male); return ich;
   }
-  window.SPIEGEL = { auf, OFFEN };
+  // Brustbild für die Auswahl: dasselbe Gesicht wie im Spiegel, mit Kleidung und Hut
+  const KOPF = new Map(); function kopf(i, k, h, f) { const s = [i, k, h, f].join(); if (KOPF.has(s)) return KOPF.get(s); const o = document.createElement('canvas'), alt = c; o.width = o.height = 240; c = o.getContext('2d'); const hoch = h && h !== 6 && h !== 9 && h !== 8 && h !== 16 && h !== 11, m = hoch ? 128 : 108; c.scale(240 / m, 240 / m); c.translate(m / 2, 91 + m); c.lineJoin = 'round'; try { figur(i, k, h, f, 1.1, {}); } finally { c = alt; } const u = o.toDataURL(); KOPF.set(s, u); return u; }
+  window.SPIEGEL = { auf, OFFEN, kopf };
 })();
