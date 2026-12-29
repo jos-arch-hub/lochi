@@ -335,9 +335,15 @@ function warm(f, len, vol, art, at) {
   b.connect(g); g.connect(bus()); const w = ac.createGain(); w.gain.value = raum; g.connect(w).connect(halle()); for (const o of O) { o.start(t); o.stop(t + e + .02); }
 }
 // Motor: läuft durch, bis aus() kommt. Zwei Wellen, ein Filter und ein Tuckern
-const motorTon = () => {
-  if (!ac || mute || ac.state !== 'running') return null; const o = ac.createOscillator(), o2 = ac.createOscillator(), lf = ac.createOscillator(), tg = ac.createGain(), am = ac.createGain(), b = ac.createBiquadFilter(), g = ac.createGain(); b.type = 'lowpass'; b.Q.value = 1.2; g.gain.value = 0; tg.gain.value = 0; lf.type = 'triangle'; o.connect(b); o2.connect(b); b.connect(am).connect(g).connect(bus()); lf.connect(tg).connect(am.gain); for (const x of [o, o2, lf]) x.start();
-  return { setz(w, f, t, p, v) { const n = ac.currentTime, z = (q, x, k = .07) => q.setTargetAtTime(x, n, k); if (o.type !== w) o.type = o2.type = w; z(o.frequency, f); z(o2.frequency, f * 2.02); z(lf.frequency, f / 4); z(b.frequency, t); z(tg.gain, p * .5, .1); z(am.gain, 1 - p * .5, .1); z(g.gain, mute ? 0 : v, .09); }, aus() { const n = ac.currentTime; g.gain.setTargetAtTime(0, n, .06); for (const x of [o, o2, lf]) x.stop(n + .4); } };
+// Zwölf Zylinder: tief und kräftig. Es zählen vor allem der 3., 6., 9. und 12. Oberton der Kurbelwelle, zwei leicht verstimmte Bänke geben das satte Grollen
+let v12Form = null, v12Warm = null; const v12Ton = () => {
+  if (!v12Form) { const H = [0, .05, .1, .75, .16, .18, 1, .14, .16, .62, .1, .1, .5, .07, .07, .26, .05, .05, .2, 0, 0, .1, 0, 0, .08], s = new Float32Array(H.length), k = new Float32Array(H.length); H.forEach((v, i) => { const a = i * i * .37; s[i] = v * Math.cos(a); k[i] = v * Math.sin(a); }); v12Form = [k, s]; v12Warm = new Float32Array(1025); for (let i = 0; i < 1025; i++) { const x = i / 512 - 1; v12Warm[i] = Math.tanh(x * 2.2) / Math.tanh(2.2); } }
+  const w = ac.createPeriodicWave(...v12Form), o = ac.createOscillator(), o2 = ac.createOscillator(), m = ac.createGain(), f_ = ac.createWaveShaper(), b = ac.createBiquadFilter(), h = ac.createBiquadFilter(), g = ac.createGain(); for (const x of [o, o2]) { x.setPeriodicWave(w); x.connect(m); } m.gain.value = .5; f_.curve = v12Warm; b.type = 'lowpass'; b.Q.value = .6; h.type = 'peaking'; h.frequency.value = 190; h.Q.value = .7; h.gain.value = 5; g.gain.value = 0; m.connect(f_).connect(b).connect(h).connect(g).connect(bus()); o.start(); o2.start();
+  return { v12: true, setz(w_, f, t, p, v) { const n = ac.currentTime, z = (q, x, k = .1) => q.setTargetAtTime(x, n, k); z(o.frequency, f); z(o2.frequency, f * 1.004); z(b.frequency, t); z(g.gain, mute ? 0 : v, .1); }, aus() { const n = ac.currentTime; g.gain.setTargetAtTime(0, n, .06); for (const x of [o, o2]) x.stop(n + .4); } };
+};
+const motorTon = v12 => {
+  if (!ac || mute || ac.state !== 'running') return null; if (v12) return v12Ton(); const o = ac.createOscillator(), o2 = ac.createOscillator(), lf = ac.createOscillator(), tg = ac.createGain(), am = ac.createGain(), b = ac.createBiquadFilter(), g = ac.createGain(); b.type = 'lowpass'; b.Q.value = 1.2; g.gain.value = 0; tg.gain.value = 0; lf.type = 'triangle'; o.connect(b); o2.connect(b); b.connect(am).connect(g).connect(bus()); lf.connect(tg).connect(am.gain); for (const x of [o, o2, lf]) x.start();
+  return { v12: false, setz(w, f, t, p, v) { const n = ac.currentTime, z = (q, x, k = .07) => q.setTargetAtTime(x, n, k); if (o.type !== w) o.type = o2.type = w; z(o.frequency, f); z(o2.frequency, f * 2.02); z(lf.frequency, f / 4); z(b.frequency, t); z(tg.gain, p * .5, .1); z(am.gain, 1 - p * .5, .1); z(g.gain, mute ? 0 : v, .09); }, aus() { const n = ac.currentTime; g.gain.setTargetAtTime(0, n, .06); for (const x of [o, o2, lf]) x.stop(n + .4); } };
 };
 // Düse oder Fahrtwind: ein einziges durchgehendes Rauschen ohne Takt und ohne Stöße. Der Puffer ist lang und an der Naht überblendet
 let hauch = null; const windTon = () => {
@@ -995,7 +1001,7 @@ const hell = st => `rgb(${[127, 208, 247].map(c => Math.round(255 - (255 - c) * 
 function tapSticker(k, when, id, st = 1) { if (baer && baer.on && k !== 'teddy') baer.react(k, $('stickers').querySelector(`[data-k=${k}]`)); blink(k, false, st); hush(); if (k === 'stimme') roar(k, .9, 1); else if (id !== undefined && roars[k + '_lang'] && ringOn(id, k, st)); else if (HOW[k] === 'hit' || stir(k)) sounds[k](st); else tone(500, 900, .09, .12); clearTimeout(nameIn); if (loop) { if (loop.rec) attach(k, when, id, st); return; } if (k !== 'stimme' && !rings.has(id)) nameLater(k); }
 
 /* ---------- Eigene Stimme: sechste Taste, bleibt nur auf diesem Gerät (localStorage) ---------- */
-const FASSUNG = 109; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
+const FASSUNG = 110; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
 const VKEY = 'schluckloch-stimme', RATE = 16000; let mic = null, noMic = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 function loadVoice() { // 16-Bit-Töne als Text gespeichert
   try { const t = atob(localStorage.getItem(VKEY) || ''), n = t.length >> 1; if (!n) return; const b = ac.createBuffer(1, n, RATE), d = b.getChannelData(0); for (let i = 0; i < n; i++) { const v = t.charCodeAt(2 * i) | t.charCodeAt(2 * i + 1) << 8; d[i] = (v > 32767 ? v - 65536 : v) / 32768; } roars.stimme = b; } catch (e) {}
