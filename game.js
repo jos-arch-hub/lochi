@@ -1050,7 +1050,7 @@ const hell = st => `rgb(${[127, 208, 247].map(c => Math.round(255 - (255 - c) * 
 function tapSticker(k, when, id, st = 1) { if (baer && baer.on && k !== 'teddy') baer.react(k, $('stickers').querySelector(`[data-k=${k}]`)); blink(k, false, st); hush(); if (k === 'stimme') roar(k, .9, 1); else if (id !== undefined && roars[k + '_lang'] && ringOn(id, k, st)); else if (HOW[k] === 'hit' || stir(k)) sounds[k](st); else tone(500, 900, .09, .12); clearTimeout(nameIn); if (loop) { if (loop.rec) attach(k, when, id, st); return; } if (k !== 'stimme' && !rings.has(id)) nameLater(k); }
 
 /* ---------- Eigene Stimme: sechste Taste, bleibt nur auf diesem Gerät (localStorage) ---------- */
-const FASSUNG = 135; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
+const FASSUNG = 136; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
 const VKEY = 'schluckloch-stimme', RATE = 16000; let mic = null, noMic = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 function loadVoice() { // 16-Bit-Töne als Text gespeichert
   try { const t = atob(localStorage.getItem(VKEY) || ''), n = t.length >> 1; if (!n) return; const b = ac.createBuffer(1, n, RATE), d = b.getChannelData(0); for (let i = 0; i < n; i++) { const v = t.charCodeAt(2 * i) | t.charCodeAt(2 * i + 1) << 8; d[i] = (v > 32767 ? v - 65536 : v) / 32768; } roars.stimme = b; } catch (e) {}
@@ -1252,7 +1252,7 @@ const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ lv, kid: save.kid, world: save.world, play: save.play, run: begun && state !== 'won' ? { track: L.track, rl: tracks.filter(t => t.h || t.gone).map(t => t.i), got, time, h: world.holes.map((h, i) => [h.x, h.z, h.r, P[i].count]), b: world.bodies.filter(b => !b.gone).map(b => [b.d.key, b.color, b.p, b.q, b.rail || null]) } : null }));
 const boot = d => { size(); if (d && d.kid !== undefined) save.kid = d.kid; if (d && Worlds[d.world]) { save.world = d.world; save.play = d.play; }
   start(d && d.lv !== undefined ? d.lv : isOpen() - 1, d && d.run);
-  if (first) { $('hint').classList.add('off'); state = 'who'; chooseTeam(); $('veil').hidden = false; } else if (save.kid && save.nap) { $('hand').hidden = true; nap(); } else if (!d) { pause(); $('head').textContent = 'Das Schluckloch'; $('text').textContent = save.play === 'solo' ? 'Was möchtest du spielen?' : 'Was möchtet ihr spielen?'; $('go').textContent = 'Spielen'; } // beim Neuladen zuerst die Auswahl
+  if (first) { $('hint').classList.add('off'); state = 'who'; chooseTeam(); $('veil').hidden = false; } else if (save.kid && save.nap) { $('hand').hidden = true; nap(); } else if (!d) { pause(); $('head').textContent = 'Lochi und die große Weltreise'; $('text').textContent = save.play === 'solo' ? 'Was möchtest du spielen?' : 'Was möchtet ihr spielen?'; $('go').textContent = 'Spielen'; } // beim Neuladen zuerst die Auswahl
   requestAnimationFrame(frame); };
 if (window.Pause) window.PAUSE = Pause({ tone, icons, hush, calm, shot: (...a) => { const r = shot(...a); size(); gl.render(scene, cam); return r; }, sag: t => { audio(); Mund.say('welt', t); }, redet: () => !!(ac && Mund.end > ac.currentTime) });
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data);

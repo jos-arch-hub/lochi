@@ -1,8 +1,8 @@
-# Paul und Levi: Das Schluckloch
+# Paul und Levi: Lochi und die große Weltreise
 
 Ein Browserspiel für ein oder zwei Kinder: Man steuert ein Loch, das Dinge schluckt und dabei wächst.
 
-**Spielen: https://jos-arch-hub.github.io/schluckloch/**
+**Spielen: https://jos-arch-hub.github.io/lochi/**
 
 ### So funktioniert die Seite
 
@@ -40,7 +40,7 @@ Alles zum Musikmachen liegt zusätzlich im **Musikstudio**: Instrumente, Aufnahm
 - **Kochen:** Kochmütze antippen, Gericht wählen. Ist der Teddy draußen, kocht er mit und trägt eine Kochmütze. Es gibt gekochtes Ei, Spiegelei, Gemüsebraten, Fleischbraten, Pizza und Kartoffeln mit Quark und Schnittlauch. Herausholen geht jederzeit: Zu früh ist das Ei noch flüssig und läuft aus, das Fleisch innen rot, der Teig roh (der Knopf „Weiter garen!“ schiebt es zurück, außer beim gekochten Ei). Im grünen Bereich gelingt ein weiches Frühstücksei. Bleibt das Ei länger drin, ist es hart gekocht, und das ist kein Fehler. Auch Kartoffeln dürfen länger kochen, zu früh sind sie noch hart.
 - **Rechnen:** Zahlenwürfel antippen. Zählen, plus, minus, mal und geteilt, von 5 bis 100.
 - **ABC-Buch:** Buch antippen. Buchstaben anhören, suchen und nachmalen.
-- **Auswahl beim Start:** Beim Öffnen oder Neuladen erscheint zuerst die Auswahl: Schluckloch spielen, Sammelalbum oder Musikstudio. Nur beim allerersten Mal kommt vorher die Frage, ob man zu zweit oder allein spielt.
+- **Auswahl beim Start:** Beim Öffnen oder Neuladen erscheint zuerst die Auswahl: Loch-Spiel, Sammelalbum oder Musikstudio. Nur beim allerersten Mal kommt vorher die Frage, ob man zu zweit oder allein spielt.
 - **Pause-Erinnerung:** Nach einer Viertelstunde Spielzeit fragt der Teddy überall im Spiel, ob man nicht mal wieder richtig spielen mag, im Echten. Die Kinder wählen „Ich spiel jetzt richtig“ oder „Ich will trotzdem noch kurz“. Dann fragt er nach fünf Minuten noch einmal. Nach fünf Minuten Pause zählt die Viertelstunde neu. Der Teddy winkt, bewegt beim Sprechen den Mund und schaut dem Finger nach. Ein Tipp auf ihn, und er sagt es noch einmal. Wer das Spiel neu öffnet, hat immer mindestens fünf Minuten Ruhe.
 - **Teddy:** Teddy antippen, dann ist er unterwegs. Nur dann wird vorgelesen: im Buch, beim Rechnen, beim Kochen, im Puppenhaus, auf dem Globus und am Strand. Noch einmal antippen, und er geht wieder schlafen.
 - **Sprachen:** T-Rex antippen und eine Flagge wählen. Danach nennt er die Sachen im Album auf Englisch, Französisch, Spanisch oder Italienisch.
@@ -302,4 +302,4 @@ Die Luftbilder von Hawaii sind selbst gerechnet und gemalt. Die Höhen stammen a
 
 ## Stimmen aufnehmen
 
-Eigene Seite: https://jos-arch-hub.github.io/schluckloch/aufnahme.html. Sie zeigt nacheinander die Begrüßungen der 16 Bundesländer. Aufnehmen, anhören, am Ende „Aufnahmen sichern“ drücken. Die Aufnahmen bleiben auf dem Gerät, bis man die Datei `aufnahmen.zip` selbst weitergibt.
+Eigene Seite: https://jos-arch-hub.github.io/lochi/aufnahme.html. Sie zeigt nacheinander die Begrüßungen der 16 Bundesländer. Aufnehmen, anhören, am Ende „Aufnahmen sichern“ drücken. Die Aufnahmen bleiben auf dem Gerät, bis man die Datei `aufnahmen.zip` selbst weitergibt.
