@@ -1,3 +1,4 @@
+// Diese Datei ist die Quelle und wird direkt geändert (kein Bauskript mehr).
 // Miami: ein Flug vom Globus bis auf die Straße, ohne Schnitt. Unten fährt man von oben gesehen durch eine bunte Stadt, bringt Tiere ans Ziel,
 // steigt in andere Autos und Boote um, verkauft Eis und kann übers Meer bis Key West fahren. Nichts geht kaputt, niemand verliert.
 // Alles ist selbst gemalt, auch die Musik der Radiosender. 1 Einheit = halbe Autolänge. X: tone, noise, speak, hush, calm, bild(k), skala(k), ende

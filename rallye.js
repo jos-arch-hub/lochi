@@ -1,3 +1,4 @@
+// Diese Datei ist die Quelle und wird direkt geändert (kein Bauskript mehr).
 // Die Rallye von Paris nach Dakar, so wie sie früher war: mit alten Autos, Motorrädern und Lastwagen durch Frankreich, übers Mittelmeer und quer durch die Sahara.
 // Ansicht von oben, Norden ist oben. Es gibt keine Verlierer: Ankommen ist das Ziel. Alles selbst gezeichnet, ohne Marken. 1 Einheit = halbe Autolänge. X: tone, noise, speak, hush, calm, motor, wind, ende
 window.Rallye = function (X) {

@@ -278,6 +278,10 @@ Alles zum Musikmachen liegt zusätzlich im **Musikstudio**: Instrumente, Aufnahm
   - **Monitore in der Raumstation:** Die Bildschirme und Laptops mit der Weltkarte zeigen live, wo die Station gerade fliegt, wo Tag und Nacht ist und welches Land unten liegt. Antippen macht die Karte groß, dann nennt Teddy die Länder. Noch einmal tippen schließt sie. Auf den kleinen Bildschirmen laufen Messkurven.
   - **Kuppel:** Sieben Fenster mit Blick auf die Erde, dazu Steuerhebel, ein Laptop mit der Flugbahn und eine schwebende Kamera zum Fotografieren.
   - **Weltraumspaziergang:** Rechts von der Küche hängen bei „Anzüge“ die Raumanzüge. Mit Anzug und Helm durch die Schleuse, die Leine hält immer. Draußen: Schraube festdrehen, Lampe tauschen, Solarflügel kurbeln, Teddy in der Kuppel fotografieren und mit dem Roboterarm fahren. Das Haus bringt einen zurück.
+  - **Knopf „Raumstation“ in der Rakete:** Nach kurzer Zeit in der Umlaufbahn leuchtet vorn im Pult der breite blaue Knopf. Drücken startet den Anflug.
+  - **Schwebende Sachen fangen:** Plüsch-Loch, Bleistift, Banane und Holzklotz antippen. Die Hand greift sie, hält sie kurz vors Gesicht und lässt sie wieder los.
+  - **Ankommen:** An der Luke hält man sich fest. Das andere Kind wartet drinnen und winkt, hinein schwebt man selbst.
+  - **Sportrad:** Im Labor aufs Rad tippen. Den gelben Knopf im Kreis drehen oder schnell tippen, dann treten die Beine. Der Bildschirm zeigt Tempo, Puls, Zeit und Meter, alle 300 Meter gibt es einen Stern. „Absteigen“ beendet die Fahrt.
   - **Heimflug:** Im Plan auf „Heimfliegen“ oder durch die Tür „Rakete“. Glühen in der Luft, durch fünf Ringe lenken, aufrichten, und der Turm in Texas fängt das Raumschiff mit zwei Armen.
 - **Newport:** In den USA „Bundesstaaten ansehen“ antippen oder heranzoomen, dann steht neben New York an der Küste eine kleine Bühne mit Gitarre. Antippen startet Bob Dylan in Newport als eingebautes YouTube-Video ab Minute 1:40.
 - **Musik beim Weiterreisen:** Die Musik läuft weiter, während man den Globus dreht und andere Länder antippt. Sie kommt aus einem kleinen Abspieler von Spotify, der über der Infokachel schwebt (Hörprobe, mit Anmeldung das ganze Lied). Er wird erst beim Antippen geladen. Stopp hält an, das X schließt ihn.
@@ -323,8 +327,8 @@ Spielstand und Aufnahmen bleiben auf dem eigenen Gerät.
 
 ## Quellen
 
-- 3D: three.js r128
-- Schrift: Fredoka (Google Fonts)
+- 3D: three.js r128 (`drei.js`, liegt im Spiel), Copyright (c) 2010-2021 three.js authors, MIT-Lizenz
+- Schrift: Fredoka (`fredoka-*.woff2`, liegt im Spiel), Copyright The Fredoka Project Authors, SIL Open Font License 1.1
 - Geräusche und Instrumente: CC0-Aufnahmen aus ESC-50/freesound.org, der Versilian Community Sample Library (auch die Bongos), VSCO 2 Community Edition und Kenney Casino Audio, einige selbst berechnet (einzeln aufgeführt in `game.js`)
 - Seemannslied und Highlife (`lied_*.mp3`): eigene Stücke, gespielt mit den Instrumenten aus FluidR3 GM, Copyright (c) 2000-2002, 2008 Frank Wen, MIT-Lizenz
 - Ukulele: Mateusz Dąbrowski, FreePats (CC0)
