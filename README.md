@@ -268,6 +268,7 @@ Alles zum Musikmachen liegt zusätzlich im **Musikstudio**: Instrumente, Aufnahm
   - **Power-Ups:** Leuchtende Kugeln, einfach drüberfahren oder drüberlaufen: Turbo, Riesig, Sprung über Häuser, Regenbogen, Seifenblasen.
   - **Florida Keys:** Ganz im Süden der Stadt beginnt die lange Straße übers Meer bis Key West mit Leuchtturm und Hühnern. Neben den Brücken springen Delfine, mit dem Boot kann man darunter durchfahren.
 - **Raketen in Texas:** Bei den Bundesstaaten der USA steht ganz im Süden von Texas am Meer eine kleine Rakete, genau dort, wo sie wirklich startet. Antippen startet das Video. Es geht auch über Texas und dann „Raketen aus Texas“. Ein eingebautes YouTube-Video von SpaceX zeigt, wie die Riesenrakete startet und der Turm sie beim Landen mit seinen Armen auffängt.
+- **Trickfilm in Los Angeles:** Neben Kalifornien winkt bei den Bundesstaaten der USA ein kleiner schwarz-weißer Lochi mit Hut. Antippen, dann springt er groß nach vorn, die Karte wird grau und wird zur Kulisse für „Lochi in Hollywood“, einen kurzen Film ohne Worte im Stil von 1928. Antippen kitzelt ihn. Am Ende spielt der runde Pfeil den Film nochmal.
 - **Flug zur Raumstation:** Auf dem Globus in Texas die Rakete antippen (sie erscheint bei den Bundesstaaten der USA), dann „Zur Raumstation fliegen“. Alles ist aus der eigenen Sicht: Arme, Beine und der Rand vom Helm sind zu sehen. Umschauen geht mit dem Finger, den Pfeiltasten oder durch Bewegen des Handys. Der Knopf mit dem Handy oben schaltet das an und aus.
   - **Hinflug:** Drei leuchtende Knöpfe drücken, Countdown (amerikanisch), Start, ein paar Runden um die Erde, dann mit dem roten Steuerknüppel andocken. Die Bodenstation funkt auf Deutsch. In der Mitte sitzt, wer steuert, rechts das andere Kind, links Teddy, wenn er wach ist. „Gleich zur Station“ überspringt den Flug.
   - **Raumstation:** Die Räume liegen wie in der echten ISS. Leuchtende Griffe antippen, dann stößt man sich ab und schwebt. Der Knopf mit der Station oben rechts zeigt den Plan; ein Modul antippen und man schwebt hin. Neun Dinge gibt es zu entdecken: Wasserkugel, Essen, Blumen, Fahrrad, Schlafsack, Foto in der Kuppel, Lichtschalter, Teddy und den Spaziergang.
@@ -302,6 +303,7 @@ Das Spiel braucht keinen Build. `index.html` lädt diese Dateien:
 | `flaggen.js` | Flaggen der Länder ohne eigenes Bild |
 | `band.js` | Band zu zweit |
 | `mischpult.js` | Mischpult mit Tonspuren |
+| `trickfilm.js` | Trickfilm „Lochi in Hollywood“, Figuren, Handlung und Musik selbst gemacht |
 | `raumblick.js` | Gerüst für alles aus der eigenen Sicht im Weltraum: Umschauen, Körper, Helm, Erde |
 | `raketenflug.js` | Flug zur Raumstation und zurück |
 | `raumstation.js` | Räume der Raumstation |
