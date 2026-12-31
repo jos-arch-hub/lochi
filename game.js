@@ -1065,7 +1065,7 @@ const hell = st => `rgb(${[127, 208, 247].map(c => Math.round(255 - (255 - c) * 
 function tapSticker(k, when, id, st = 1) { if (baer && baer.on && k !== 'teddy') baer.react(k, $('stickers').querySelector(`[data-k=${k}]`)); blink(k, false, st); hush(); if (k === 'stimme') roar(k, .9, 1); else if (id !== undefined && roars[k + '_lang'] && ringOn(id, k, st)); else if (HOW[k] === 'hit' || stir(k)) sounds[k](st); else tone(500, 900, .09, .12); clearTimeout(nameIn); if (loop) { if (loop.rec) attach(k, when, id, st); return; } if (k !== 'stimme' && !rings.has(id)) nameLater(k); }
 
 /* ---------- Eigene Stimme: sechste Taste, bleibt nur auf diesem Gerät (localStorage) ---------- */
-const FASSUNG = 141; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
+const FASSUNG = 142; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
 const VKEY = 'schluckloch-stimme', RATE = 16000; let mic = null, noMic = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 function loadVoice() { // 16-Bit-Töne als Text gespeichert
   try { const t = atob(localStorage.getItem(VKEY) || ''), n = t.length >> 1; if (!n) return; const b = ac.createBuffer(1, n, RATE), d = b.getChannelData(0); for (let i = 0; i < n; i++) { const v = t.charCodeAt(2 * i) | t.charCodeAt(2 * i + 1) << 8; d[i] = (v > 32767 ? v - 65536 : v) / 32768; } roars.stimme = b; } catch (e) {}
@@ -1209,6 +1209,10 @@ $('wake').onpointerdown = press; for (const t of ['pointerup', 'pointerleave', '
 $('wake').oncontextmenu = e => e.preventDefault(); $('wake').onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); press(); } }; $('wake').onkeyup = letGo;
 $('again').onclick = () => start(lv);
 $('snd').onclick = () => { mute = save.mute = !mute; store(); if (mute) hush(); $('snd').textContent = mute ? 'Ton an' : 'Ton aus'; };
+// Vollbild: nur zeigen, wo der Browser es kann (iPhone kann es nicht, eingebettet meist auch nicht)
+{ const D = document, E = D.documentElement, an = () => D.fullscreenElement || D.webkitFullscreenElement, rein = E.requestFullscreen || E.webkitRequestFullscreen, raus = D.exitFullscreen || D.webkitExitFullscreen, zeig = () => { $('voll').textContent = an() ? 'Vollbild aus' : 'Vollbild an'; };
+  $('voll').hidden = !rein || !(D.fullscreenEnabled || D.webkitFullscreenEnabled); for (const n of ['fullscreenchange', 'webkitfullscreenchange']) D.addEventListener(n, zeig);
+  $('voll').onclick = () => { try { const r = an() ? raus.call(D) : rein.call(E, { navigationUI: 'hide' }); if (r && r.catch) r.catch(() => {}); } catch (e) {} }; }
 $('levels').onclick = e => { const b = e.target.closest('button'); if (b) start(+b.dataset.l); };
 
 /* ---------- Ablauf ---------- */
