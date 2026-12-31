@@ -207,7 +207,7 @@ class Figure {
     scene.add(pit, this.arrow, this.face, this.tongue, this.bang, ...this.zs);
   }
   show(on) { this.pit.visible = this.face.visible = on; if (!on) { this.arrow.visible = this.tongue.visible = this.bang.visible = false; for (const z of this.zs) z.visible = false; } }
-  wake() { if (this.snd) { try { this.snd.stop(); } catch (e) {} this.snd = null; } if (this.idle > SLEEP) { this.gulp = 1; this.blink = 2; } this.idle = this.yawn = 0; }
+  wake() { if (this.snd) { try { this.snd.stop(); } catch (e) { /* Ton schon aus */ } this.snd = null; } if (this.idle > SLEEP) { this.gulp = 1; this.blink = 2; } this.idle = this.yawn = 0; }
   // Im Schlaf angerempelt: Schreck mit großen Augen, Hüpfer und „Huch!“; x, z = Richtung weg vom anderen
   startle(x, z) {
     if (this.idle <= SLEEP) return; this.wake(); this.gulp = 0; this.scare = 1; this.vx = x * 9; this.vz = z * 9; this.gx = -x; this.gz = -z; this.lid = 0;
@@ -303,7 +303,7 @@ function shot(parts, [x0, y0, x1, y1], px, dir) {
 /* ---------- Ton ---------- */
 const V = (/\?v=\d+/.exec((document.currentScript || {}).src) || [''])[0]; // Versionsnummer an jeder Tondatei, damit alte und neue Dateien nie gemischt werden
 let ac = null, mute = false, lastKnock = 0;
-const audio = () => { if (!ac) try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} if (ac && ac.state !== 'running' && ac.state !== 'closed') ac.resume().catch(() => {}); if (ac) loadRoars(); };
+const audio = () => { if (!ac) try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { MERK('Ton einschalten', e); } if (ac && ac.state !== 'running' && ac.state !== 'closed') ac.resume().catch(() => {}); if (ac) loadRoars(); };
 function tone(f, f2, len, vol, type, at) {
   if (!ac || mute || ac.state !== 'running') return; const t = ac.currentTime + (at || 0), o = ac.createOscillator(), g = ac.createGain();
   o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f2, t + len);
@@ -352,7 +352,7 @@ const motorTon = v12 => {
 const sireneTon = (v = 1) => {
   if (!ac || mute || ac.state !== 'running') return null; const n = ac.currentTime + .03, o = ac.createOscillator(), o2 = ac.createOscillator(), m = ac.createGain(), b = ac.createBiquadFilter(), h = ac.createBiquadFilter(), g = ac.createGain(); o.type = 'sawtooth'; o2.type = 'square'; m.gain.value = .35; b.type = 'lowpass'; b.frequency.value = 2300; b.Q.value = .5; h.type = 'peaking'; h.frequency.value = 1050; h.Q.value = .9; h.gain.value = 6; o.connect(b); o2.connect(m).connect(b); b.connect(h).connect(g).connect(bus());
   let t = 0; const P = [[430, 0], [1180, 1.25], [1180, 1.45], [470, 2.9]]; for (let i = 0; i < 4; i++) P.push([1250, 2.98 + i * .36 + .16], [560, 2.98 + i * .36 + .36]); P.push([380, 5]); for (const x of [o, o2]) { const f = x === o ? 1 : 1.006; x.frequency.setValueAtTime(P[0][0] * f, n); for (const [q, z] of P.slice(1)) x.frequency.exponentialRampToValueAtTime(q * f, n + z); x.start(n); x.stop(n + 5.1); }
-  g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(.05 * v, n + .25); g.gain.setValueAtTime(.05 * v, n + 4.4); g.gain.linearRampToValueAtTime(0, n + 5); return { aus() { const j = ac.currentTime; if (j > n + 4.9) return; g.gain.cancelScheduledValues(j); g.gain.setTargetAtTime(0, j, .07); try { o.stop(j + .5); o2.stop(j + .5); } catch (e) {} } };
+  g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(.05 * v, n + .25); g.gain.setValueAtTime(.05 * v, n + 4.4); g.gain.linearRampToValueAtTime(0, n + 5); return { aus() { const j = ac.currentTime; if (j > n + 4.9) return; g.gain.cancelScheduledValues(j); g.gain.setTargetAtTime(0, j, .07); try { o.stop(j + .5); o2.stop(j + .5); } catch (e) { /* Ton schon aus */ } } };
 };
 // Düse oder Fahrtwind: ein einziges durchgehendes Rauschen ohne Takt und ohne Stöße. Der Puffer ist lang und an der Naht überblendet
 let hauch = null; const windTon = () => {
@@ -383,7 +383,7 @@ function voice(fs, len, vol, form, at, wob) {
 // ente: Mundharmonika-Stimmzunge (VCSL), verbogen; rakete: berechnet + Vorbeiflug (laribum 215447); boot: Welle (vhlam 133863) + Handglocke (VCSL); trommel, hihat, bass, becken, triangel, lok (.mp3): Schnurtrommel, Hi-Hat, Basstrommel, Becken, Triangel und Holz-Lokpfeife aus der Versilian Community Sample Library (CC0)
 // gaehn.mp3 ist selbst berechnet, schnarch.mp3 = Erik Pritzens, 151557 (CC0)
 const beasts = { trex: 'trex.mp3', dino: 'dino.mp3' }, clips = { ...beasts, gaehn: 'gaehn.mp3', schnarch: 'schnarch.mp3', trommel: 'trommel.mp3', hihat: 'hihat.mp3', bass: 'bass.mp3', becken: 'becken.mp3', triangel: 'triangel.mp3', bongo_hoch: 'bongo_hoch.mp3', bongo_tief: 'bongo_tief.mp3', ente: 'ente.mp3', huch: 'huch.mp3', lok: 'lok.mp3', stein: 'stein.mp3', wuerfel: 'wuerfel.mp3', apfel: 'apfel.mp3', triangel_lang: 'triangel_lang.mp3', becken_lang: 'becken_lang.mp3', hihat_lang: 'hihat_lang.mp3', trommel_lang: 'trommel_lang.mp3', vogel: 'vogel.mp3', hihat_zu: 'hihat_zu.mp3', kuhglocke: 'kuhglocke.mp3', floete_c: 'floete_c.mp3', floete_g: 'floete_g.mp3', trompete_c: 'trompete_c.mp3', trompete_g: 'trompete_g.mp3', ...Object.fromEntries([0, 1, 2, 3, 4, 5].map(i => ['ukulele_' + i, `ukulele_${i}.mp3`])), ...Object.fromEntries([0, 1, 2, 3, 4, 5].map(i => ['ebass_' + i, `ebass_${i}.mp3`])), piano_c: 'piano_c.mp3', piano_g: 'piano_g.mp3', ...Object.fromEntries('auto kipper bagger mondauto rakete ufo alien planet kegel fass rohr kokos krebs seestern boot haus'.split(' ').map(k => [k, k + '.mp3'])) }, roars = {}, raw = {};
-for (const k in clips) raw[k] = fetch(clips[k] + V).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(() => null);
+for (const k in clips) raw[k] = fetch(clips[k] + V).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(e => { MERK('Klang ' + k, e); return null; });
 function loadRoars() { if (!roars.stimme) loadVoice(); for (const k in clips) if (!(k in roars)) { roars[k] = null; raw[k].then(d => d && ac.decodeAudioData(d, b => { roars[k] = b; }, () => {})); } }
 // Alles läuft über einen Regler: im Lochspiel leise, im Album normal
 let sum = null, laut = 1; function bus() { if (!sum || sum.context !== ac) { sum = ac.createGain(); sum.gain.value = laut; sum.connect(ac.destination); } return sum; }
@@ -494,11 +494,11 @@ const burp = late => voice([115, 135, 88, 60], .42, .9, 380, late || .45, 32);
 const norm = t => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const Mund = {
   run: 0, live: [], end: 0, tail: Promise.resolve(), files: {}, clips: {}, bad: '',
-  load(l) { return this.files[l] || (this.files[l] = fetch(`stimme_${l}.mp3${V}`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(() => { this.files[l] = null; return null; })); },
+  load(l) { return this.files[l] || (this.files[l] = fetch(`stimme_${l}.mp3${V}`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(e => { MERK('Stimme ' + l, e); this.files[l] = null; return null; })); },
   parts(l, t) { // Satz aus den längsten bekannten Stücken zusammensetzen
     const all = (window.Stimmen || {})[l]; if (!all) return null; const w = norm(t).split(' '), out = []; for (let i = 0; i < w.length;) { let j = w.length; while (j > i && !(w.slice(i, j).join(' ') in all)) j--; if (j === i) return null; out.push(w.slice(i, j).join(' ')); i = j; } return out; },
   async clip(l, p) { const id = l + p; if (this.clips[id]) return this.clips[id]; const d = await this.load(l); if (!d) return null; const [a, n] = Stimmen[l][p]; return this.clips[id] = await new Promise(ok => { ac.decodeAudioData(d.slice(a, a + n), ok, () => ok(null)); }); },
-  hush() { this.run++; this.end = 0; for (const o of this.live) try { o.stop(0); } catch (e) {} this.live = []; this.tail = Promise.resolve(); if (window.speechSynthesis) speechSynthesis.cancel(); },
+  hush() { this.run++; this.end = 0; for (const o of this.live) try { o.stop(0); } catch (e) { /* Ton schon aus */ } this.live = []; this.tail = Promise.resolve(); if (window.speechSynthesis) speechSynthesis.cancel(); },
   dauer(l, t) { const p = this.parts(l, t); return p ? p.reduce((s, q) => s + Stimmen[l][q][1] / (Stimmen.rate / 8), 0) : 0; },
   say(l, t, more) {
     if (!more) this.hush(); const ps = this.parts(l, t), run = this.run; if (!ps || !ac) return false;
@@ -515,12 +515,12 @@ addEventListener('pointerdown', woke, true); addEventListener('keydown', woke, t
 /* ---------- Spielstand ---------- */
 let save = { open: 1, stars: {}, mute: false, kidOpen: 1, album: {}, fed: 0, nap: false, world: 'zimmer', kid: true, play: 'duel', more: {}, beat: { m: 4, p: { 2: [], 3: [], 4: [] } } }; // beim ersten Öffnen: Kindermodus, eins gegen eins
 let first = true; // noch nie gespielt: zuerst die Auswahl zeigen
-try { const old = localStorage.getItem('schluckloch'); first = !old; save = { ...save, ...JSON.parse(old || '{}') }; if (save.album && save.album.gitarre) { save.album.ukulele = save.album.gitarre; delete save.album.gitarre; } const q = save.beat || {}, ok = m => (q.p && Array.isArray(q.p[m]) ? q.p[m] : []).filter(h => /^\d+:(hihat|trommel|bass|becken|triangel|stimme|(floete|trompete|piano|ukulele)[0-5])(:\d+){0,2}$/.test(h) && parseInt(h) < m * 4); save.beat = { m: [2, 3, 4].includes(q.m) ? q.m : 4, p: { 2: ok(2), 3: ok(3), 4: ok(4) } }; } catch (e) {}
+try { const old = localStorage.getItem('schluckloch'); first = !old; save = { ...save, ...JSON.parse(old || '{}') }; if (save.album && save.album.gitarre) { save.album.ukulele = save.album.gitarre; delete save.album.gitarre; } const q = save.beat || {}, ok = m => (q.p && Array.isArray(q.p[m]) ? q.p[m] : []).filter(h => /^\d+:(hihat|trommel|bass|becken|triangel|stimme|(floete|trompete|piano|ukulele)[0-5])(:\d+){0,2}$/.test(h) && parseInt(h) < m * 4); save.beat = { m: [2, 3, 4].includes(q.m) ? q.m : 4, p: { 2: ok(2), 3: ok(3), 4: ok(4) } }; } catch (e) { MERK('Spiel laden', e); }
 mute = !!save.mute; if (!Worlds[save.world]) save.world = 'zimmer';
 // Fortschritt je Welt; das Zimmer liegt aus älteren Spielständen direkt in save
 const prof = w => { w = w || save.world; return w === 'zimmer' ? save : save.more[w] || (save.more[w] = { open: 1, stars: {}, kidOpen: 1 }); };
 const isOpen = () => save.kid ? prof().kidOpen : prof().open, duel = () => save.play === 'duel', two = () => save.play !== 'solo';
-const store = () => { try { localStorage.setItem('schluckloch', JSON.stringify(save)); } catch (e) {} };
+const store = () => { try { localStorage.setItem('schluckloch', JSON.stringify(save)); } catch (e) { MERK('Spiel speichern', e); } };
 let fresh = [], lv = 0, L, world, got, time, state = 'play', begun = false, meshes = new Map();
 const cp = new T.Vector3();
 const clock = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
@@ -626,8 +626,8 @@ const stuecke = {}, stueck = datei => stuecke[datei] = stuecke[datei] || fetch(d
 let spieler = null, spielerFrei = false; const STILLE = 'data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQgAAACAgICAgICAgA==';
 const musik = (datei, warte, melde = () => {}, direkt) => {
   let aus = false, q = null, g = null, ton = false; const uhren = []; audio(); if (mute) { melde('ende'); return () => {}; } if (!spieler) spieler = new Audio(); const sp = spieler; sp.onended = sp.onerror = null;
-  const spaeter = (f, ms) => uhren.push(setTimeout(() => { if (!aus) f(); }, ms)), weg = () => { if (q) { try { g.gain.setTargetAtTime(0, ac.currentTime, .06); q.onended = null; q.stop(ac.currentTime + .35); } catch (e) {} q = null; } }, ende = () => { if (!aus) { aus = true; melde('ende'); } };
-  const zwei = () => { if (ton || aus) return; ton = true; weg(); sp.src = datei + V; sp.volume = .8; sp.onended = ende; sp.onerror = () => { if (!aus) { aus = true; melde('zu'); } }; const p = sp.play(); if (p) p.then(() => { if (aus) sp.pause(); else melde('spielt'); }).catch(() => { if (!aus) { aus = true; melde('zu'); } }); else melde('spielt'); };
+  const spaeter = (f, ms) => uhren.push(setTimeout(() => { if (!aus) f(); }, ms)), weg = () => { if (q) { try { g.gain.setTargetAtTime(0, ac.currentTime, .06); q.onended = null; q.stop(ac.currentTime + .35); } catch (e) { /* Ton schon aus */ } q = null; } }, ende = () => { if (!aus) { aus = true; melde('ende'); } };
+  const zwei = () => { if (ton || aus) return; ton = true; weg(); sp.src = datei + V; sp.volume = .8; sp.onended = ende; sp.onerror = () => { if (!aus) { aus = true; melde('zu'); } }; const p = sp.play(); if (p) p.then(() => { if (aus) sp.pause(); else melde('spielt'); }).catch(e => { if (!aus) { MERK('Musik ' + datei, e); aus = true; melde('zu'); } }); else melde('spielt'); };
   melde('wartet');
   if (direkt || !ac) zwei(); else {
     if (!spielerFrei) { sp.src = STILLE; const p = sp.play(); if (p) p.then(() => { spielerFrei = true; }).catch(() => {}); } // im Fingertipp einmal kurz anspielen, dann darf er später von selbst loslegen
@@ -653,7 +653,7 @@ const instrument = (k, n, at = 0, v = 1, len = 0) => { // ein Ton von unseren In
   if (w.c) { const s = n > 5 ? 'g' : 'c'; o = roar(k + '_' + s, v, w.base * 2 ** (n / 12) / w[s], t, true); } else { const j = NOTE.reduce((a, q, i) => Math.abs(q - n) < Math.abs(NOTE[a] - n) ? i : a, 0); o = roar(k + '_' + j, v, 2 ** ((n - NOTE[j]) / 12), t, true); }
   if (o && len) cut(o, v, t + len, .05);
 };
-const kiste = (k, who) => ({ get mikro() { return mikro; }, staerke: (...a) => staerke(...a), hell: st => hell(st), instrument, band: ende => window.Band && openBand(ende), misch: (...a) => window.Mischpult && openMisch(...a), regler, bandAn: () => !!(band && band.on || misch && misch.on), teddyDa: () => !!(baer && baer.on), helfer: (...a) => baer && baer.on && baer.koche(...a), hilf: (...a) => baer && baer.on && baer.hilf(...a), tone, warm, noise, horn, klingel, schlag: (k, v, r, dt) => { if (!ac) return null; umweg = mischBus(); try { return roar(k, v * (loud[k] || .5), r, ac.currentTime + Math.max(0, dt), true); } finally { umweg = null; } }, an: tonAn, aus: ringOff, uhr: () => ac ? ac.currentTime : performance.now() / 1000, lieder: SONGS, motor: motorTon, reifen: reifenTon, wind: windTon, sirene: sireneTon, musik, laut: (datei, v = 1) => { audio(); if (!ac || mute) return; stueck(datei).then(b => { if (mute) return; const q = ac.createBufferSource(), g = ac.createGain(); q.buffer = b; g.gain.value = v; q.connect(g).connect(bus()); q.start(); }).catch(() => {}); }, bereit: datei => { if (ac) stueck(datei).catch(() => {}); }, hush, icons, calm, speak: (t, l, rate, more) => { const w = who(l); speak(t, l, rate, more, w); if (w !== 'still' && w !== 'radio' && w !== 'maerchen' && w !== 'mission' && baer && baer.on) baer.talk(Mund.dauer(w, t)); },
+const kiste = (k, who) => ({ redet: () => !!(ac && Mund.end > ac.currentTime + .05), dauer: (w, t) => Mund.dauer(w, t) || 0, get mikro() { return mikro; }, staerke: (...a) => staerke(...a), hell: st => hell(st), instrument, band: ende => window.Band && openBand(ende), misch: (...a) => window.Mischpult && openMisch(...a), regler, bandAn: () => !!(band && band.on || misch && misch.on), teddyDa: () => !!(baer && baer.on), helfer: (...a) => baer && baer.on && baer.koche(...a), hilf: (...a) => baer && baer.on && baer.hilf(...a), tone, warm, noise, horn, klingel, schlag: (k, v, r, dt) => { if (!ac) return null; umweg = mischBus(); try { return roar(k, v * (loud[k] || .5), r, ac.currentTime + Math.max(0, dt), true); } finally { umweg = null; } }, an: tonAn, aus: ringOff, uhr: () => ac ? ac.currentTime : performance.now() / 1000, lieder: SONGS, motor: motorTon, reifen: reifenTon, wind: windTon, sirene: sireneTon, musik, laut: (datei, v = 1) => { audio(); if (!ac || mute) return; stueck(datei).then(b => { if (mute) return; const q = ac.createBufferSource(), g = ac.createGain(); q.buffer = b; g.gain.value = v; q.connect(g).connect(bus()); q.start(); }).catch(e => MERK('Klang ' + datei, e)); }, bereit: datei => { if (ac) stueck(datei).catch(e => MERK('Klang ' + datei, e)); }, hush, icons, calm, speak: (t, l, rate, more) => { const w = who(l); speak(t, l, rate, more, w); if (w !== 'still' && w !== 'radio' && w !== 'maerchen' && w !== 'mission' && baer && baer.on) baer.talk(Mund.dauer(w, t)); },
   shot: (...a) => { const r = shot(...a); size(); gl.render(scene, cam); return r; }, ende: () => { if (k === 'globus' && globusZu) { const f = globusZu; globusZu = null; return f(); } const b = $('stickers').querySelector(`[data-k=${k}]`); if (b) b.focus({ preventScroll: true }); } });
 const still = () => { stopSong(); clearTimeout(nameIn); audio(); };
 const vor = k => () => baer && baer.on ? k : 'still'; // Vorleser ist nur der Teddy; ohne ihn bleibt es still
@@ -737,7 +737,7 @@ const dirs = { ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1],
 const sideOf = new Map(); // Finger -> Spieler, bleibt gleich, auch wenn der Finger über die Mitte wandert
 const grip = (e, i) => { P[i].joy = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0 }; return P[i]; };
 // Der neueste Finger einer Seite steuert immer; so kann kein verlorener oder aufliegender Finger die Steuerung sperren
-canvas.addEventListener('pointerdown', e => { audio(); const i = two() && e.clientX > innerWidth / 2 ? 1 : 0; sideOf.set(e.pointerId, i); if (state !== 'play') return; try { canvas.setPointerCapture(e.pointerId); } catch (x) {} grip(e, i); });
+canvas.addEventListener('pointerdown', e => { audio(); const i = two() && e.clientX > innerWidth / 2 ? 1 : 0; sideOf.set(e.pointerId, i); if (state !== 'play') return; try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* Finger schon weg */ } grip(e, i); });
 canvas.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
 canvas.addEventListener('pointermove', e => { let p = held(e.pointerId);
   // Finger liegt noch auf, steuert aber nicht (neue Runde, Unterbrechung): einfach weitermachen
@@ -832,7 +832,7 @@ const SONGS = {
 };
 const SEMI = { G: -5, A: -3, H: -1, c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, h: 11, C: 12 }; let song = null;
 function key(n, at, len, vol) { const g = n > 3, o = roar(g ? 'piano_g' : 'piano_c', vol, 2 ** ((g ? n - 7 : n) / 12), at, true); if (o) { cut(o, vol, at + len, .09); song.live.push(o); } }
-function stopSong() { if (!song) return; const me = song; song = null; me.timers.forEach(clearTimeout); clearInterval(me.run); for (const o of me.live) try { o.stop(0); } catch (e) {} me.box.remove(); $('card').style.paddingBottom = ''; }
+function stopSong() { if (!song) return; const me = song; song = null; me.timers.forEach(clearTimeout); clearInterval(me.run); for (const o of me.live) try { o.stop(0); } catch (e) { /* Ton schon aus */ } me.box.remove(); $('card').style.paddingBottom = ''; }
 function startSong(k, back) {
   closeBird(true); stopSong(); stopLoop(); audio(); clearTimeout(nameIn); hush(); if (!ac) return;
   const S = SONGS[k], box = document.createElement('div'); box.id = 'sing'; box.innerHTML = `<img alt="" src="${icons[k]}"><p><b></b><span></span></p><button aria-label="Noch einmal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.5-5.4M5 4v4h4"/></svg></button><button aria-label="Karaoke beenden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`; document.body.append(box); $('card').style.paddingBottom = '170px';
@@ -1070,10 +1070,10 @@ const hell = st => `rgb(${[127, 208, 247].map(c => Math.round(255 - (255 - c) * 
 function tapSticker(k, when, id, st = 1) { if (baer && baer.on && k !== 'teddy') baer.react(k, $('stickers').querySelector(`[data-k=${k}]`)); blink(k, false, st); hush(); if (k === 'stimme') roar(k, .9, 1); else if (id !== undefined && roars[k + '_lang'] && ringOn(id, k, st)); else if (HOW[k] === 'hit' || stir(k)) sounds[k](st); else tone(500, 900, .09, .12); clearTimeout(nameIn); if (loop) { if (loop.rec) attach(k, when, id, st); return; } if (k !== 'stimme' && !rings.has(id)) nameLater(k); }
 
 /* ---------- Eigene Stimme: sechste Taste, bleibt nur auf diesem Gerät (localStorage) ---------- */
-const FASSUNG = 168; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
+const FASSUNG = 169; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
 const VKEY = 'schluckloch-stimme', RATE = 16000; let mic = null, noMic = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 function loadVoice() { // 16-Bit-Töne als Text gespeichert
-  try { const t = atob(localStorage.getItem(VKEY) || ''), n = t.length >> 1; if (!n) return; const b = ac.createBuffer(1, n, RATE), d = b.getChannelData(0); for (let i = 0; i < n; i++) { const v = t.charCodeAt(2 * i) | t.charCodeAt(2 * i + 1) << 8; d[i] = (v > 32767 ? v - 65536 : v) / 32768; } roars.stimme = b; } catch (e) {}
+  try { const t = atob(localStorage.getItem(VKEY) || ''), n = t.length >> 1; if (!n) return; const b = ac.createBuffer(1, n, RATE), d = b.getChannelData(0); for (let i = 0; i < n; i++) { const v = t.charCodeAt(2 * i) | t.charCodeAt(2 * i + 1) << 8; d[i] = (v > 32767 ? v - 65536 : v) / 32768; } roars.stimme = b; } catch (e) { MERK('Spiel laden', e); }
 }
 const voiceTile = () => { const c = save.album.mikro; return `<div class="voice"><button data-k="stimme" ${c ? '' : 'disabled'}><span class="pic"><img alt="" src="${icons.mikro}"></span><span class="name">${c ? wordOf('mikro') : '?'}</span><small>${!c || noMic && !roars.stimme ? '' : roars.stimme ? 'Meine' : 'Neu'}</small></button>${c && roars.stimme && !noMic ? '<button data-l="neu" aria-label="Stimme neu aufnehmen"><i></i></button>' : ''}</div>`; };
 function micText(name, small, live) { const b = $('stickers').querySelector('[data-k=stimme]'); if (!b) return; b.classList.toggle('live', !!live); b.querySelector('.name').textContent = name; b.querySelector('small').textContent = small; }
@@ -1085,7 +1085,7 @@ async function listen() {
   try { m.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true } }); }
   catch (e) { if (mic === m) { mic = null; noMic = true; redrawVoice(); $('count').textContent = 'Das Mikrofon geht hier gerade nicht. Im Browser klappt es, wenn ein Großer es erlaubt.'; } return; }
   if (mic !== m) return m.stream.getTracks().forEach(t => t.stop()); // inzwischen abgebrochen
-  try { await ac.resume(); } catch (e) {}
+  try { await ac.resume(); } catch (e) { MERK('Ton wecken', e); }
   if (mic !== m) return;
   const parts = [], sr = ac.sampleRate; let heard = -1, quiet = 0, n = 0, floor = .01;
   m.src = ac.createMediaStreamSource(m.stream); m.node = ac.createScriptProcessor(1024, 1, 1); m.src.connect(m.node); m.node.connect(ac.destination);
@@ -1102,7 +1102,7 @@ function keep(m, parts, sr, quiet) {
   for (let i = 0; i < n; i++) { let a = 0, c = 0; for (let j = Math.floor(i * step); j < Math.max(Math.floor(i * step) + 1, (i + 1) * step) && j < len; j++) { a += all[j]; c++; } out[i] = c ? a / c : 0; top = Math.max(top, Math.abs(out[i])); }
   const first = Math.max(0, out.findIndex(x => Math.abs(x) > top * .15) - RATE * .02); out = out.subarray(first); n = out.length; // Pause am Anfang weg, damit es im Takt sitzt
   let t = ''; for (let i = 0; i < n; i++) { const v = Math.round(out[i] / top * .92 * Math.min(1, i / 80, (n - i) / 640) * 32767) & 65535; t += String.fromCharCode(v & 255, v >> 8); }
-  try { localStorage.setItem(VKEY, btoa(t)); } catch (e) {}
+  try { localStorage.setItem(VKEY, btoa(t)); } catch (e) { MERK('Spiel speichern', e); }
   const b = ac.createBuffer(1, n, RATE), d = b.getChannelData(0); for (let i = 0; i < n; i++) { const v = t.charCodeAt(2 * i) | t.charCodeAt(2 * i + 1) << 8; d[i] = (v > 32767 ? v - 65536 : v) / 32768; } roars.stimme = b; STIMMEN.auch('studio', b);
   stopMic(); setTimeout(() => { if (!mic && !$('v-album').hidden) tapSticker('stimme'); }, 250);
 }
@@ -1116,20 +1116,20 @@ const STIMMEN = (() => {
   function knapp(buf) { // Stille vorn und hinten weg, dann sitzt die Stimme auf dem Takt
     const d = buf.getChannelData(0), F = 160; let a = 0, e = d.length; const laut = i => { let m = 0; for (let j = i; j < i + F && j < d.length; j++) m = Math.max(m, Math.abs(d[j])); return m > .09; }; while (a < e - F && !laut(a)) a += F; while (e > a + F && !laut(e - F)) e -= F; a = Math.max(0, a - 320); e = Math.min(d.length, e + 1600); if (e - a < RATE * .15) return null; const o = new Int16Array(e - a); for (let i = a; i < e; i++) o[i - a] = Math.round(d[i] * 32767 * Math.min(1, (i - a) / 80, (e - i) / 400)); return o;
   }
-  function neu(ort, buf) { const d = buf && knapp(buf); if (!d) return -1; let i = 0; while (L[ort][i]) i++; if (i >= MAX) return -1; rein(ort, i, buffer(d)); tu('readwrite', s => s.put(d, ort + i)).catch(() => {}); return i; }
-  const lade = ort => lad[ort] = lad[ort] || (async () => { for (let i = 0; i < MAX; i++) try { const d = await tu('readonly', s => s.get(ort + i)); if (d && d.length && !L[ort][i]) rein(ort, i, buffer(d)); } catch (e) { break; } const k = 'stimmenalt' + ort; let alt = 1; try { alt = localStorage.getItem(k); localStorage.setItem(k, 1); } catch (e) {} const b = ort === 'laden' ? mikro.ton : roars.stimme; if (!alt && b && !L[ort].some(Boolean)) neu(ort, b); })(); // die eine Stimme von früher wird Nummer 1
-  return { MAX, lade, neu, alle: ort => L[ort].filter(Boolean), auch: (ort, buf) => lade(ort).then(() => neu(ort, buf)), weg: (ort, i) => { delete L[ort][i]; delete roars['v_' + ort + i]; tu('readwrite', s => s.delete(ort + i)).catch(() => {}); } };
+  function neu(ort, buf) { const d = buf && knapp(buf); if (!d) return -1; let i = 0; while (L[ort][i]) i++; if (i >= MAX) return -1; rein(ort, i, buffer(d)); tu('readwrite', s => s.put(d, ort + i)).catch(e => MERK('Aufnahme speichern', e)); return i; }
+  const lade = ort => lad[ort] = lad[ort] || (async () => { for (let i = 0; i < MAX; i++) try { const d = await tu('readonly', s => s.get(ort + i)); if (d && d.length && !L[ort][i]) rein(ort, i, buffer(d)); } catch (e) { MERK('Aufnahme laden', e); break; } const k = 'stimmenalt' + ort; let alt = 1; try { alt = localStorage.getItem(k); localStorage.setItem(k, 1); } catch (e) { MERK('Spiel speichern', e); } const b = ort === 'laden' ? mikro.ton : roars.stimme; if (!alt && b && !L[ort].some(Boolean)) neu(ort, b); })(); // die eine Stimme von früher wird Nummer 1
+  return { MAX, lade, neu, alle: ort => L[ort].filter(Boolean), auch: (ort, buf) => lade(ort).then(() => neu(ort, buf)), weg: (ort, i) => { delete L[ort][i]; delete roars['v_' + ort + i]; tu('readwrite', s => s.delete(ort + i)).catch(e => MERK('Aufnahme löschen', e)); } };
 })();
 const MKEY = 'miamistimme', mikro = (() => {
   let m = null, ton = null, geladen = false, q = null, nr = 0; const lies = t => { const n = t.length >> 1; if (!n) return null; const b = ac.createBuffer(1, n, RATE), d = b.getChannelData(0); for (let i = 0; i < n; i++) { const v = t.charCodeAt(2 * i) | t.charCodeAt(2 * i + 1) << 8; d[i] = (v > 32767 ? v - 65536 : v) / 32768; } return b; };
-  const lade = () => { if (geladen || !ac) return; geladen = true; try { ton = lies(atob(localStorage.getItem(MKEY) || '')); } catch (e) {} };
-  const still = () => { if (!q) return; const s = q; q = null; s.onended = null; try { s.stop(); } catch (e) {} };
+  const lade = () => { if (geladen || !ac) return; geladen = true; try { ton = lies(atob(localStorage.getItem(MKEY) || '')); } catch (e) { MERK('Spiel laden', e); } };
+  const still = () => { if (!q) return; const s = q; q = null; s.onended = null; try { s.stop(); } catch (e) { /* Ton schon aus */ } };
   function stopp(weg) {
     nr++; still(); if (!m) return; const z = m; m = null; clearTimeout(z.uhr); if (z.stream) z.stream.getTracks().forEach(t => t.stop()); if (z.node) { z.node.onaudioprocess = null; z.node.disconnect(); z.src.disconnect(); }
     if (z.teile && z.teile.length) { // auf 16 000 Töne je Sekunde verkleinern und gleich laut machen
       const len = z.teile.reduce((a, p) => a + p.length, 0), all = new Float32Array(len); let o = 0; for (const p of z.teile) { all.set(p, o); o += p.length; } const s = ac.sampleRate / RATE, n = Math.floor(len / s), out = new Float32Array(n); let top = .01;
       for (let i = 0; i < n; i++) { const a = Math.floor(i * s), e = Math.min(len, Math.max(a + 1, Math.floor((i + 1) * s))); let w = 0; for (let j = a; j < e; j++) w += all[j]; out[i] = w / (e - a); top = Math.max(top, Math.abs(out[i])); }
-      if (n > RATE * .25 && top > .015) { let t = ''; for (let i = 0; i < n; i++) { const v = Math.round(out[i] / top * .92 * Math.min(1, i / 160, (n - i) / 640) * 32767) & 65535; t += String.fromCharCode(v & 255, v >> 8); } if (z.ziel) { const f = z.ziel; z.ziel = null; f(lies(t)); } else { geladen = true; ton = lies(t); try { localStorage.setItem(MKEY, btoa(t)); } catch (e) {} STIMMEN.auch('laden', ton); } }
+      if (n > RATE * .25 && top > .015) { let t = ''; for (let i = 0; i < n; i++) { const v = Math.round(out[i] / top * .92 * Math.min(1, i / 160, (n - i) / 640) * 32767) & 65535; t += String.fromCharCode(v & 255, v >> 8); } if (z.ziel) { const f = z.ziel; z.ziel = null; f(lies(t)); } else { geladen = true; ton = lies(t); try { localStorage.setItem(MKEY, btoa(t)); } catch (e) { MERK('Spiel speichern', e); } STIMMEN.auch('laden', ton); } }
     }
     if (z.ziel) z.ziel(null);
     if (!weg) z.neu();
@@ -1138,7 +1138,7 @@ const MKEY = 'miamistimme', mikro = (() => {
     async nimm(neu, ziel) { // ziel: Die Aufnahme geht ans Mischpult statt an den Mikrofonständer
       if (m || noMic) return; audio(); if (!ac) return; still(); const z = m = { neu, ziel, teile: [], pegel: 0 }; neu();
       try { z.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } }); } catch (e) { if (m === z) { m = null; noMic = true; neu(); if (ziel) ziel(null); } return; }
-      if (m !== z) return z.stream.getTracks().forEach(t => t.stop()); try { await ac.resume(); } catch (e) {} if (m !== z) return;
+      if (m !== z) return z.stream.getTracks().forEach(t => t.stop()); try { await ac.resume(); } catch (e) { MERK('Ton wecken', e); } if (m !== z) return;
       z.src = ac.createMediaStreamSource(z.stream); z.node = ac.createScriptProcessor(1024, 1, 1); z.src.connect(z.node); z.node.connect(ac.destination);
       z.node.onaudioprocess = e => { const d = e.inputBuffer.getChannelData(0).slice(); z.teile.push(d); let p = 0; for (const x of d) p += x * x; z.pegel = Math.min(1, Math.sqrt(p / d.length) * 6); }; z.uhr = setTimeout(() => { if (m === z) stopp(); }, 10000); neu();
     },
@@ -1146,7 +1146,7 @@ const MKEY = 'miamistimme', mikro = (() => {
 })();
 document.addEventListener('visibilitychange', () => { if (document.hidden) mikro.stopp(); });
 // In der Claude-App gibt es kein Mikrofon: Taste gar nicht erst zeigen
-try { if (window.claude && claude.use) claude.use('permissions').then(async p => { if (p && p.state && await p.state('microphone') === 'unavailable') { noMic = true; redrawVoice(); } }).catch(() => {}); } catch (e) {}
+try { if (window.claude && claude.use) claude.use('permissions').then(async p => { if (p && p.state && await p.state('microphone') === 'unavailable') { noMic = true; redrawVoice(); } }).catch(() => {}); } catch (e) { /* nicht überall erlaubt */ }
 
 /* ---------- Tonstudio im Album: zwei Takte im Kreis, neue Schläge kommen dazu ---------- */
 // save.beat: m = Schläge je Takt, p[m] = Schläge als 'Schritt:Instrument' (Schritt = halber Schlag), gehalten mit Länge: 'Schritt:triangel:5', sachte mit Stärke in Zehnteln: 'Schritt:becken:0:4'
@@ -1169,7 +1169,7 @@ function startLoop(rec) {
 }
 function stopLoop() { if (!loop) return; clearInterval(loop.timer); for (const k in loop.ring) mute1(loop.ring[k], ac.currentTime); $('stickers').querySelectorAll('.held').forEach(b => b.classList.remove('held')); loop = null; showLoop(); }
 const baseOf = h => h.split(':', 2).join(':');
-const mute1 = (o, t) => { try { if (o.zu) o.zu.stop(t); o.vol.cancelScheduledValues(t); o.vol.setTargetAtTime(0, t, .05); o.stop(t + .4); } catch (e) {} };
+const mute1 = (o, t) => { try { if (o.zu) o.zu.stop(t); o.vol.cancelScheduledValues(t); o.vol.setTargetAtTime(0, t, .05); o.stop(t + .4); } catch (e) { /* Ton schon aus */ } };
 function playHit(k, l, t, st = 1) { if (isWind(k)) { const o = blow(k, t), v = winds[tileOf(k)].vol; if (!o) return; if (loop.ring[k]) mute1(loop.ring[k], t); loop.ring[k] = o; cut(o, v, t + (l ? l * HALF - .03 : k[0] === 'u' ? 1.4 : /^[pe]/.test(k) ? .5 : .25), k[0] === 'u' ? .3 : /^[pe]/.test(k) ? .1 : .045); return; } // gehaltene Töne klingen so lange wie aufgenommen; ein neuer Schlag löst den alten ab
   const long = l && roars[k + '_lang'], o = long && k === 'trommel' ? wirbel(t, st) : roar(long ? k + '_lang' : k, loud[k] * st, 1, t); if (!o || !roars[k + '_lang']) return;
   if (loop.ring[k]) mute1(loop.ring[k], t); loop.ring[k] = o; if (long) { const e = t + l * HALF; o.vol.setValueAtTime(loud[k] * st, e); o.vol.setTargetAtTime(0, e, k === 'hihat' ? .035 : .06); o.stop(e + .45); if (k === 'hihat') o.zu = roar('hihat_zu', .35 * st, 1, e); }
@@ -1217,7 +1217,7 @@ $('snd').onclick = () => { mute = save.mute = !mute; store(); if (mute) hush(); 
 // Vollbild: nur zeigen, wo der Browser es kann (iPhone kann es nicht, eingebettet meist auch nicht)
 { const D = document, E = D.documentElement, an = () => D.fullscreenElement || D.webkitFullscreenElement, rein = E.requestFullscreen || E.webkitRequestFullscreen, raus = D.exitFullscreen || D.webkitExitFullscreen, zeig = () => { $('voll').textContent = an() ? 'Vollbild aus' : 'Vollbild an'; };
   $('voll').hidden = !rein || !(D.fullscreenEnabled || D.webkitFullscreenEnabled); for (const n of ['fullscreenchange', 'webkitfullscreenchange']) D.addEventListener(n, zeig);
-  $('voll').onclick = () => { try { const r = an() ? raus.call(D) : rein.call(E, { navigationUI: 'hide' }); if (r && r.catch) r.catch(() => {}); } catch (e) {} }; }
+  $('voll').onclick = () => { try { const r = an() ? raus.call(D) : rein.call(E, { navigationUI: 'hide' }); if (r && r.catch) r.catch(() => {}); } catch (e) { /* nicht überall erlaubt */ } }; }
 $('levels').onclick = e => { const b = e.target.closest('button'); if (b) start(+b.dataset.l); };
 
 /* ---------- Ablauf ---------- */

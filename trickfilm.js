@@ -233,7 +233,7 @@
 
     /* ---------- Musik und Geräusche: alles steht im Voraus fest und wird nur 0,2 s vorher angemeldet ---------- */
     const hz = n => 440 * 2 ** ((n - 69) / 12), TON = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, nr = s => TON[s[0]] + (s[1] === '#' ? 1 : 0) + 12 * (+s.slice(-1) + 1);
-    const merk = (o, bis) => { if (o && o.stop) laufend.push([o, bis]); return o; }, kurz = (o, v, at, len) => { if (o && o.vol) try { const t = X.uhr() + at; o.vol.setTargetAtTime(0, t + len, .05); o.stop(t + len + .4); } catch (e) {} return o; };
+    const merk = (o, bis) => { if (o && o.stop) laufend.push([o, bis]); return o; }, kurz = (o, v, at, len) => { if (o && o.vol) try { const t = X.uhr() + at; o.vol.setTargetAtTime(0, t + len, .05); o.stop(t + len + .4); } catch (e) { /* Ton schon aus */ } return o; };
     const klavier = (n, v, at, len = .3) => { const g = n > 63, o = X.schlag && X.schlag(g ? 'piano_g' : 'piano_c', v, hz(n) / (g ? 392 : 261.63), at); if (o) kurz(merk(o, zeit + at + len + .5), v, at, len); else X.warm(hz(n), len, v * .08, 'square', at); };
     const troete = (n, v, at, len = .3) => { const g = n > 63, o = X.schlag && X.schlag(g ? 'trompete_g' : 'trompete_c', v, hz(n) / (g ? 392.69 : 311.06), at); if (o) kurz(merk(o, zeit + at + len + .5), v, at, len); else X.warm(hz(n), len, v * .1, 'sawtooth', at); };
     const probe = (k, v, r, at) => merk(X.schlag && X.schlag(k, v, r, at), zeit + at + 3), bass = (n, v, at) => X.warm(hz(n), .2, v, 'triangle', at), glocke = (n, v, at) => X.warm(hz(n), .45, v, 'sine', at);
@@ -267,8 +267,8 @@
       [67, 0, 72, 76, 0, 79, 0, 76, 84].forEach((n, i) => n && an(74.4 + i * .125, at => klavier(n, .45, at, i > 7 ? .9 : .2))); an(74.4, at => bass(43, .1, at)); an(75.4, at => { bass(48, .13, at); klavier(64, .35, at, .9); klavier(67, .35, at, .9); });
       return P.sort((a, b) => a[0] - b[0]); })();
     let zeiger = 0, versatz = null;
-    const klang = () => { if (document.hidden || !X.uhr) return; const u = X.uhr(), v = u - zeit; versatz = versatz === null || abs(v - versatz) > .06 ? v : versatz + (v - versatz) * .05; while (zeiger < PLAN.length && PLAN[zeiger][0] < zeit + .2) { const [t, f] = PLAN[zeiger++], at = t + versatz - u; if (at < -.12) continue; try { f(Math.max(0, at)); } catch (e) { test.fehler.push(e.message); } } laufend = laufend.filter(l => l[1] > zeit); };
-    const stille = () => { for (const [o] of laufend) try { o.vol.cancelScheduledValues(0); o.vol.setTargetAtTime(0, X.uhr(), .02); o.stop(X.uhr() + .12); } catch (e) {} laufend = []; versatz = null; };
+    const klang = () => { if (document.hidden || !X.uhr) return; const u = X.uhr(), v = u - zeit; versatz = versatz === null || abs(v - versatz) > .06 ? v : versatz + (v - versatz) * .05; while (zeiger < PLAN.length && PLAN[zeiger][0] < zeit + .2) { const [t, f] = PLAN[zeiger++], at = t + versatz - u; if (at < -.12) continue; try { f(Math.max(0, at)); } catch (e) { test.fehler.push(e.message); MERK('Trickfilm', e); } } laufend = laufend.filter(l => l[1] > zeit); };
+    const stille = () => { for (const [o] of laufend) try { o.vol.cancelScheduledValues(0); o.vol.setTargetAtTime(0, X.uhr(), .02); o.stop(X.uhr() + .12); } catch (e) { /* Ton schon aus */ } laufend = []; versatz = null; };
     // Noten, die beim Spielen aus ihm herauskommen
     const NOTENZEIT = [20, 20.2, 28, 39.6, 39.9, 40.2, ...HICK.map(h => h[0]), ...Array.from({ length: 31 }, (_, i) => 45 + i * T)]; let nz = 0;
     const streu = () => { while (nz < NOTENZEIT.length && NOTENZEIT[nz] < zeit) { const i = nz++; if (zeit - NOTENZEIT[i] < .4) noten.push({ t: zeit, x: mund[0] + (i % 2 ? 1 : -1) * R * .7, y: mund[1] - R * .5, v: (i % 2 ? 1 : -1) * (.5 + i * 7 % 5 * .18), d: i % 3 === 0 }); } noten = noten.filter(n => zeit - n.t < 1.5); };

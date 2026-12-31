@@ -181,49 +181,72 @@ html #hop .ask{margin-top:var(--so)}html #miami.eis p,html #miami .spg .fertig{m
   <div id="v-who" hidden><h1>Wer spielt?</h1><p>Das lässt sich in der Pause jederzeit ändern.</p><div class="row"><button id="kid"><img alt="" id="i-kid">Kind<small>Ohne Uhr, nach drei Leveln Pause</small></button><button id="big"><img alt="" id="i-big">Groß<small>Mit Uhr, Sternen und größeren Aufgaben</small></button></div></div>
   <div id="v-nap" hidden><svg viewBox="0 0 210 130" aria-hidden="true"><ellipse cx="105" cy="92" rx="88" ry="32" fill="#fff8ea" stroke="#2a2130" stroke-width="4"/><ellipse cx="105" cy="93" rx="78" ry="25" fill="#3b1c63"/><g stroke="#2a2130" stroke-width="4" stroke-linecap="round"><circle cx="80" cy="50" r="23" fill="#8a55cc"/><circle cx="130" cy="50" r="23" fill="#8a55cc"/><path d="M64 54q16 13 32 0M114 54q16 13 32 0" fill="none"/></g><path d="M166 34h14l-14 16h14M186 8h10l-10 12h10" fill="none" stroke="#2a2130" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><h1>Das Loch ist satt und schläft jetzt</h1><p>Zeit für eine Pause. Gute Nacht!</p><button id="wake"><span>Für Eltern: 3 Sekunden halten zum Aufwecken</span></button></div>
 </section></div>
-<script src="drei.js?v=168"></script>
-<script src="physics.js?v=168"></script>
-<script src="toys.js?v=168"></script>
-<script src="hopser.js?v=168"></script>
-<script src="lernen.js?v=168"></script>
-<script src="zahlen.js?v=168"></script>
-<script src="kochen.js?v=168"></script>
-<script src="stimmen.js?v=168"></script>
-<script src="puppen.js?v=168"></script>
-<script src="strand.js?v=168"></script>
-<script src="flieger.js?v=168"></script>
-<script src="spiegel.js?v=168"></script>
-<script src="wer.js?v=168"></script>
-<script src="miami.js?v=168"></script>
-<script src="flaggen.js?v=168"></script>
-<script src="laender.js?v=168"></script>
-<script src="landbilder.js?v=168"></script>
-<script src="maerchen.js?v=168"></script>
-<script src="fussball.js?v=168"></script>
-<script src="skate.js?v=168"></script>
-<script src="korbball.js?v=168"></script>
-<script src="domino.js?v=168"></script>
-<script src="karaoke.js?v=168"></script>
-<script src="platten.js?v=168"></script>
-<script src="arcade.js?v=168"></script>
-<script src="rallye.js?v=168"></script>
-<script src="abenteuer.js?v=168"></script>
-<script src="surfen.js?v=168"></script>
-<script src="wikinger.js?v=168"></script>
-<script src="odyssee.js?v=168"></script>
-<script src="kanada.js?v=168"></script>
-<script src="trickfilm.js?v=168"></script>
-<script src="raumblick.js?v=168"></script>
+<script>
+// Fehlermerker: hält Fehler nur auf diesem Gerät fest, nichts wird verschickt. Ansehen: Adresse mit ?fehler am Ende öffnen.
+{
+  const K = 'schluckloch-fehler'; let L = []; try { L = JSON.parse(localStorage.getItem(K)) || []; } catch (e) { /* Merker selbst: dann ohne Verlauf */ }
+  const sichern = () => { try { localStorage.setItem(K, JSON.stringify(L)); } catch (e) { /* Merker selbst: Speicher voll oder gesperrt */ } };
+  window.MERK = (wo, e) => {
+    const was = String(e && (e.message || e.name) || e || 'unbekannt').slice(0, 200), ort = String(e && e.stack || '').match(/[a-z_]+\.js[^\s)]*:\d+:\d+/), jetzt = new Date().toISOString(), da = L.find(q => q.wo === wo && q.was === was);
+    if (da) { da.n++; da.zuletzt = jetzt; if (!(da.n & da.n - 1)) sichern(); return; }
+    L.push({ wo, was, ort: ort ? ort[0] : '', n: 1, zuletzt: jetzt }); if (L.length > 30) L.shift(); sichern(); console.warn('FEHLER', wo, was);
+  };
+  MERK.liste = () => L;
+  addEventListener('error', e => { const s = e.target && e.target !== window && e.target.src; if (s) { if (s.startsWith(location.origin)) MERK('Datei fehlt', s.split('/').pop()); } else if (e.filename) MERK('Absturz', e.error || e.message); }, true);
+  addEventListener('unhandledrejection', e => MERK('Absturz im Hintergrund', e.reason));
+  if (/[?&]fehler\b/.test(location.search)) addEventListener('load', () => {
+    const d = document.createElement('div'), neu = (t, s) => { const x = document.createElement(t); x.textContent = s; d.append(x); return x; }; d.id = 'fehlerliste';
+    d.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#fff;color:#222;font:16px/1.45 system-ui,sans-serif;padding:20px;overflow:auto;user-select:text;-webkit-user-select:text;touch-action:auto;text-align:left';
+    const zeig = () => { d.textContent = ''; neu('h2', 'Fehlerliste'); if (!L.length) neu('p', 'Alles gut, es wurde kein Fehler gemerkt.');
+      for (const q of L.slice().reverse()) neu('p', `${q.wo}: ${q.was}${q.ort ? ' (' + q.ort + ')' : ''}, ${q.n} mal, zuletzt ${new Date(q.zuletzt).toLocaleString('de-DE')}`).style.cssText = 'border-top:1px solid #ccc;padding-top:8px;overflow-wrap:anywhere';
+      for (const [t, f] of [['Liste leeren', () => { L = []; sichern(); zeig(); }], ['Zum Spiel', () => { location.href = location.pathname; }]]) { const b = neu('button', t); b.style.cssText = 'font:inherit;padding:12px 18px;margin:8px 8px 0 0;border:0;border-radius:12px;background:#6b3fa0;color:#fff'; b.onclick = f; } };
+    zeig(); document.body.append(d);
+  });
+}
+</script>
+<script src="drei.js?v=169"></script>
+<script src="physics.js?v=169"></script>
+<script src="toys.js?v=169"></script>
+<script src="hopser.js?v=169"></script>
+<script src="lernen.js?v=169"></script>
+<script src="zahlen.js?v=169"></script>
+<script src="kochen.js?v=169"></script>
+<script src="stimmen.js?v=169"></script>
+<script src="puppen.js?v=169"></script>
+<script src="strand.js?v=169"></script>
+<script src="flieger.js?v=169"></script>
+<script src="spiegel.js?v=169"></script>
+<script src="wer.js?v=169"></script>
+<script src="miami.js?v=169"></script>
+<script src="flaggen.js?v=169"></script>
+<script src="laender.js?v=169"></script>
+<script src="landbilder.js?v=169"></script>
+<script src="maerchen.js?v=169"></script>
+<script src="fussball.js?v=169"></script>
+<script src="skate.js?v=169"></script>
+<script src="korbball.js?v=169"></script>
+<script src="domino.js?v=169"></script>
+<script src="karaoke.js?v=169"></script>
+<script src="platten.js?v=169"></script>
+<script src="arcade.js?v=169"></script>
+<script src="rallye.js?v=169"></script>
+<script src="abenteuer.js?v=169"></script>
+<script src="surfen.js?v=169"></script>
+<script src="wikinger.js?v=169"></script>
+<script src="odyssee.js?v=169"></script>
+<script src="kanada.js?v=169"></script>
+<script src="trickfilm.js?v=169"></script>
+<script src="raumblick.js?v=169"></script>
 <script src="iss_plan.js"></script>
 <script src="iss_aussen.js"></script>
-<script src="raketenflug.js?v=168"></script>
-<script src="raumstation.js?v=168"></script>
-<script src="raumspaziergang.js?v=168"></script>
-<script src="globus.js?v=168"></script>
-<script src="band.js?v=168"></script>
-<script src="mischpult.js?v=168"></script>
-<script src="teddy.js?v=168"></script>
-<script src="pause.js?v=168"></script>
-<script src="game.js?v=168"></script>
+<script src="raketenflug.js?v=169"></script>
+<script src="raumstation.js?v=169"></script>
+<script src="raumspaziergang.js?v=169"></script>
+<script src="globus.js?v=169"></script>
+<script src="band.js?v=169"></script>
+<script src="mischpult.js?v=169"></script>
+<script src="teddy.js?v=169"></script>
+<script src="pause.js?v=169"></script>
+<script src="game.js?v=169"></script>
 </body>
 </html>

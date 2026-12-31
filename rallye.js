@@ -89,7 +89,7 @@ window.Rallye = function (X) {
   document.head.append(st); document.body.append(el);
   const q = s => el.querySelector(s), cv = q('canvas'); let c = cv.getContext('2d');
   let B = 0, H = 0, raf = 0, letzt = 0, zeit = 0, zwei = false, phase = 'wahl', S = 26, wahl = [null, null], dran = 0, start = 0, weit = 0, funken = [], staub = [], konfetti = [], schiff = null, zielAb = 0, sturmTon = null; const JOY = [null, null], tasten = new Set(), LAUF = [null, null];
-  try { weit = Math.max(0, Math.min(ORTE.length - 2, +localStorage.getItem('schluckloch-rallye') || 0)); } catch (e) {}
+  try { weit = Math.max(0, Math.min(ORTE.length - 2, +localStorage.getItem('schluckloch-rallye') || 0)); } catch (e) { MERK('Rallye laden', e); }
   const neuer = (i, art) => ({ i, art, x: 0, y: 0, a: Math.PI / 2, w: Math.PI / 2, v: 0, vx: 0, vy: 0, h: 0, vh: 0, cx: 0, cy: 0, f: ART[art].f, fest: 0, frei: 0, turbo: 0, spur: [], im: 0, da: 0, stoss: 0, hilft: null, ort: 0, nr: i ? 7 : 5 });
   let P = [neuer(0, 'klein'), neuer(1, 'moto')], gegner = [];
   const alle = () => zwei ? [0, 1] : [0], farbeVon = i => zwei ? F_[i] : F_[WER.haupt];
@@ -303,7 +303,7 @@ window.Rallye = function (X) {
   }
   const orteBei = p => { for (let n = p.ort + 1; n < ORTE.length; n++) if (p.y >= ORTE[n][1]) { p.ort = n; station(n, p); } };
   let helfer = 0, spruenge = 0;
-  function station(n, p) { const [, y] = ORTE[n]; blitz(X0(y), y, 30, ['#ffe27a', '#ff8fb0', '#7fd6e6', '#8d5bd6', '#fff']); if (n > weit && n < ORTE.length - 1) { weit = n; try { localStorage.setItem('schluckloch-rallye', n); } catch (e) {} } if (n < ORTE.length - 1) { X.noise(500, 150, .09, .3, 'lowpass'); noten([67, 71, 74, 79], .09); const k = { 2: 'afrika', 3: 'oase', 4: 'agadez', 5: 'mali' }[n]; if (k && !gesagt.has(k)) sag(k); return; }
+  function station(n, p) { const [, y] = ORTE[n]; blitz(X0(y), y, 30, ['#ffe27a', '#ff8fb0', '#7fd6e6', '#8d5bd6', '#fff']); if (n > weit && n < ORTE.length - 1) { weit = n; try { localStorage.setItem('schluckloch-rallye', n); } catch (e) { MERK('Rallye speichern', e); } } if (n < ORTE.length - 1) { X.noise(500, 150, .09, .3, 'lowpass'); noten([67, 71, 74, 79], .09); const k = { 2: 'afrika', 3: 'oase', 4: 'agadez', 5: 'mali' }[n]; if (k && !gesagt.has(k)) sag(k); return; }
     p.da = zeit; p.sx = p.x; p.sy = p.y; p.fest = 0; knopf(p.i); trommeln(); konf(90); if (alle().every(i => P[i].da)) { zielAb = zeit; sag('ziel'); } }
   const trommeln = () => { const T = [0, .25, .375, .5, .75, .875, 1, 1.25, 1.375, 1.5, 1.625, 1.75]; for (let r = 0; r < 2; r++) T.forEach((t, i) => { const tief = i % 3 === 0; X.tone(tief ? 130 : 260, tief ? 70 : 190, tief ? .2 : .1, tief ? .3 : .16, 'sine', r * 2 + t); X.noise(tief ? 300 : 900, 200, .05, .09, 'bandpass', r * 2 + t); }); noten([67, 72, 76, 79, 84], .16, 'triangle', .1); }, konf = n => { if (!klar) for (let i = 0; i < n; i++) konfetti.push({ x: Math.random() * B, y: -20 - Math.random() * H * .5, vx: (Math.random() - .5) * 60, vy: 120 + Math.random() * 140, w: Math.random() * 6, f: ['#ff5a6b', '#ffd23f', '#4fc3f7', '#8d5bd6', '#ff8a2a', '#5fd38a'][i % 6] }); };
 
@@ -367,7 +367,7 @@ window.Rallye = function (X) {
 
   /* ---------- Bedienung ---------- */
   const stelle = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.x, e.clientY - r.y]; };
-  cv.addEventListener('pointerdown', e => { if (phase !== 'fahrt') return; const [x, y] = stelle(e), i = zwei && (H > B ? y > H / 2 : x > B / 2) ? 1 : 0; if (JOY[i]) return; JOY[i] = { id: e.pointerId, x, y, dx: 0, dy: 0 }; try { cv.setPointerCapture(e.pointerId); } catch (x) {} });
+  cv.addEventListener('pointerdown', e => { if (phase !== 'fahrt') return; const [x, y] = stelle(e), i = zwei && (H > B ? y > H / 2 : x > B / 2) ? 1 : 0; if (JOY[i]) return; JOY[i] = { id: e.pointerId, x, y, dx: 0, dy: 0 }; try { cv.setPointerCapture(e.pointerId); } catch (x) { /* Finger schon weg */ } });
   cv.addEventListener('pointermove', e => { const j = JOY.find(j => j && j.id === e.pointerId); if (!j) return; let [x, y] = stelle(e); x -= j.x; y -= j.y; const d = hyp(x, y), m = 56; if (d > m) { j.x += x * (1 - m / d); j.y += y * (1 - m / d); x *= m / d; y *= m / d; } j.dx = d < 5 ? 0 : x / m; j.dy = d < 5 ? 0 : y / m; });
   const los = e => { const i = JOY.findIndex(j => j && j.id === e.pointerId); if (i >= 0) JOY[i] = null; }; cv.addEventListener('pointerup', los); cv.addEventListener('pointercancel', los);
   for (const b of el.querySelectorAll('.hand')) { const i = +b.dataset.i, f = () => b.classList.contains('tun') ? tun(i) : hupen(i); b.addEventListener('pointerdown', e => { e.preventDefault(); f(); }); b.addEventListener('click', e => { if (!e.detail) f(); }); b.addEventListener('contextmenu', e => e.preventDefault()); }

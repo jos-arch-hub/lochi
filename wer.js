@@ -1,6 +1,6 @@
 // Wer spielt? Ein Knopf für ganz Miami und die Sportplätze: Paul, Levi oder zu zweit. Die Wahl bleibt gemerkt
 window.WER = (() => {
-  let haupt = 0, offen = null; try { haupt = localStorage.getItem('schluckloch-wer') === '1' ? 1 : 0; } catch (e) {}
+  let haupt = 0, offen = null; try { haupt = localStorage.getItem('schluckloch-wer') === '1' ? 1 : 0; } catch (e) { MERK('Wer spielt laden', e); }
   const N = ['Paul', 'Levi'], F = ['#8d5bd6', '#ff8a2a'], H = [];
   const kopf = (i, x) => `<g transform="translate(${x} 0)" stroke="none"><path d="M-7.500 23c0-6 3-9 7.500-9s7.500 3 7.500 9z" fill="${F[i]}"/><circle cy="7.500" r="5.500" fill="#f3c9a2"/><path d="M-5.500 7a5.500 5.500 0 0 1 11 0z" fill="${F[i]}"/></g>`;
   const foto = i => { const [k, h] = window.WER && WER.sachen ? WER.sachen(i) : [0, 0]; return `<img alt="" draggable="false" src="${SPIEGEL.kopf(i, k, h, F[i])}">`; };
@@ -9,7 +9,7 @@ window.WER = (() => {
   const el = document.createElement('div'); el.id = 'wer'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Wer spielt?'); el.innerHTML = '<div></div>'; document.head.append(st); document.body.append(el);
   const zu = () => { if (el.hidden) return; el.hidden = true; const o = offen; offen = null; if (o && o.b.isConnected) o.b.focus({ preventScroll: true }); };
   function knopf(b, zwei) { b.innerHTML = bild(zwei ? 2 : haupt); b.setAttribute('aria-pressed', zwei); b.setAttribute('aria-label', `Wer spielt? Jetzt: ${zwei ? 'zu zweit' : N[haupt]}`); }
-  function setz(h) { h = h ? 1 : 0; if (h === haupt) return; haupt = h; try { localStorage.setItem('schluckloch-wer', h); } catch (e) {} H.forEach(f => f()); }
+  function setz(h) { h = h ? 1 : 0; if (h === haupt) return; haupt = h; try { localStorage.setItem('schluckloch-wer', h); } catch (e) { MERK('Wer spielt speichern', e); } H.forEach(f => f()); }
   // ruf(zwei) kommt erst, wenn wirklich etwas anderes gewählt wurde
   function waehle(b, zwei, ruf) { offen = { b, zwei, ruf }; const jetzt = zwei ? 2 : haupt; el.firstChild.innerHTML = [0, 1, 2].map(w => `<button data-w="${w}" aria-pressed="${w === jetzt}">${bild(w)}${N[w] || 'Zu zweit'}</button>`).join(''); el.classList.toggle('gedreht', !!b.closest('.gedreht')); el.hidden = false; el.querySelector('[aria-pressed=true]').focus({ preventScroll: true }); }
   el.addEventListener('pointerdown', e => { e.stopPropagation(); if (e.target === el) { e.preventDefault(); zu(); } });

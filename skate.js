@@ -123,7 +123,7 @@ window.Skate = function (X) {
 
   /* ---------- Bedienung: Finger irgendwo auflegen und ziehen, dazu zwei Knöpfe. Zu zweit hat jeder seine Bildhälfte ---------- */
   const stelle = e => { const r = cv.getBoundingClientRect(); return dreht ? [e.clientY - r.y, r.right - e.clientX] : [e.clientX - r.x, e.clientY - r.y]; };
-  cv.addEventListener('pointerdown', e => { if (phase !== 'spiel') return; const [x, y] = stelle(e), i = zwei && x > B / 2 ? 1 : 0; if (JOY[i]) return; JOY[i] = { id: e.pointerId, x, y, dx: 0, dy: 0 }; try { cv.setPointerCapture(e.pointerId); } catch (x) {} });
+  cv.addEventListener('pointerdown', e => { if (phase !== 'spiel') return; const [x, y] = stelle(e), i = zwei && x > B / 2 ? 1 : 0; if (JOY[i]) return; JOY[i] = { id: e.pointerId, x, y, dx: 0, dy: 0 }; try { cv.setPointerCapture(e.pointerId); } catch (x) { /* Finger schon weg */ } });
   cv.addEventListener('pointermove', e => { const j = JOY.find(j => j && j.id === e.pointerId); if (!j) return; let [x, y] = stelle(e); x -= j.x; y -= j.y; const d = hyp(x, y), m = 58; if (d > m) { j.x += x * (1 - m / d); j.y += y * (1 - m / d); x *= m / d; y *= m / d; } j.dx = d < 5 ? 0 : x / m; j.dy = d < 5 ? 0 : y / m; });
   const los = e => { const i = JOY.findIndex(j => j && j.id === e.pointerId); if (i >= 0) JOY[i] = null; }; cv.addEventListener('pointerup', los); cv.addEventListener('pointercancel', los);
   const TASTE = { ArrowUp: [1, 0, -1], ArrowDown: [1, 0, 1], ArrowLeft: [1, -1, 0], ArrowRight: [1, 1, 0], KeyW: [0, 0, -1], KeyS: [0, 0, 1], KeyA: [0, -1, 0], KeyD: [0, 1, 0] }, TRICK = { Space: [0, 0], KeyE: [0, 1], KeyK: [0, 1], Enter: [1, 0], ShiftRight: [1, 1] };

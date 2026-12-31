@@ -91,6 +91,7 @@ Alles zum Musikmachen liegt zusätzlich im **Musikstudio**: Instrumente, Aufnahm
 - **Miami, Bälle:** Fußball auf dem Fußballplatz, Basketball auf dem orangen Platz in der Stadt, Volleyball am Strand und noch einer ganz im Süden in Key West. Den Fußball treibt man zu Fuß vor sich her. Den Basketball hebt man auf und prellt ihn. Der Auto-Knopf wird dann zum Ball-Knopf: schießen oder werfen. Nah am Korb trifft man immer. Zu zweit kann man sich den Ball abnehmen. Autos kicken den Ball weg.
 - **Miami, Autos:** Rückwärts fahren: anhalten und nach hinten ziehen. Zieht man länger, dreht das Auto um. Jedes Fahrzeug hat einen eigenen Motor, der hochschaltet, und eigene Hupen, die sich beim Drücken abwechseln. Autos in der Nähe hupen zurück, unter Brücken gibt es ein Echo. Autos mit Blitz auf dem Dach sind Elektroautos, die summen nur leise.
 - **Miami, Beulen:** Wer oft gegen Häuser oder Autos fährt, bekommt Dellen, dann qualmt das Auto, und irgendwann bleibt es stehen. Reparieren: aussteigen und kurz daneben stehen bleiben, in die Waschanlage oder in eine Garage fahren. Ein anderes Auto nehmen geht immer.
+- **Miami, Rauch:** Beim Driften und beim schnellen Anfahren qualmen die Hinterreifen, neben der Straße staubt es. Aus dem Auspuff kommen kleine Wolken, bei Oldtimer, Bus und Laster dunklere. Kaputte Autos dampfen erst weiß und qualmen dann schwarz.
 - **Miami, Garagen:** Fünf Häuser mit orangem Dach, Schraubenschlüssel und schwarz-gelbem Tor. Vor das Tor fahren, das Auto rollt von selbst hinein und wird repariert. Dann eine von zehn Farben antippen, und es kommt frisch lackiert heraus. Wer nichts aussucht, bekommt eine Überraschungsfarbe. Auf der kleinen Karte sind die Garagen orange.
 - **Miami, Handbremse:** Der weiße Knopf mit dem roten Ausrufezeichen. Beim Fahren in eine Kurve ziehen und den Knopf gedrückt halten: Das Auto rutscht, quietscht und zieht Spuren (am Computer X, zu zweit für Levi die Taste neben der rechten Umschalttaste).
 - **Miami, Boote:** Sie ziehen Wellen hinter sich her, rutschen in Kurven nach außen und spritzen. Parkende Boote schaukeln, wenn eine Welle ankommt.
@@ -326,6 +327,10 @@ Das Spiel braucht keinen Build. `index.html` lädt diese Dateien:
 Zum Ausprobieren auf dem eigenen Rechner: `python3 -m http.server` starten und http://localhost:8000 öffnen.
 
 Spielstand und Aufnahmen bleiben auf dem eigenen Gerät.
+
+### Fehlerliste
+
+Hakt etwas, merkt sich das Spiel den Fehler auf dem Gerät. Verschickt wird nichts. Ansehen: https://jos-arch-hub.github.io/lochi/?fehler öffnen. Dort lässt sich die Liste auch leeren.
 
 ## Quellen
 

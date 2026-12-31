@@ -11,7 +11,7 @@ window.Zahlen = function (X) {
     <div class="unten"><p class="frage" aria-live="polite"></p><div class="cards"></div><div class="stars"></div><div class="bis" role="group" aria-label="Wie weit?">${BIS.map(n => `<button data-n="${n}">bis ${n}</button>`).join('')}</div></div></div>`;
   document.body.append(el);
   const q = s => el.querySelector(s), rnd = n => Math.floor(Math.random() * n), mix = a => a.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
-  let wahl = { m: 'plus', n: 5 }, t = null, sterne = 0, lauf = 0, fertig = false, timers = []; try { const o = JSON.parse(localStorage['schluckloch-zahlen'] || '{}'); if (ART[o.m]) wahl.m = o.m; if (BIS.includes(o.n)) wahl.n = o.n; } catch (e) {}
+  let wahl = { m: 'plus', n: 5 }, t = null, sterne = 0, lauf = 0, fertig = false, timers = []; try { const o = JSON.parse(localStorage['schluckloch-zahlen'] || '{}'); if (ART[o.m]) wahl.m = o.m; if (BIS.includes(o.n)) wahl.n = o.n; } catch (e) { MERK('Zahlen laden', e); }
   const PAARE = []; for (let a = 1; a < 11; a++) for (let b = 1; b < 11; b++) if (a * b < 21 && (Math.min(a, b) > 1 || a * b > 1 && a * b < 6)) PAARE.push([a, b]); // höchstens 20 Sachen, sonst wird es unübersichtlich
   const say = s => X.speak(s, wahl.n > 20 && /^Wie viel ist/.test(s) ? 'hundert' : 'de-DE'), gross = n => WORT[n][0].toUpperCase() + WORT[n].slice(1) + '!', spaeter = (ms, f) => { const r = lauf; timers.push(setTimeout(() => { if (r === lauf && !el.hidden) f(); }, ms)); }, stopp = () => { lauf++; timers.forEach(clearTimeout); timers = []; };
   function neu() { // nächste Aufgabe, nicht zweimal dieselbe
@@ -49,7 +49,7 @@ window.Zahlen = function (X) {
     if (t.m === 'minus') ds.slice(t.r).forEach(e => { e.dataset.w = 1; }); say(satz()); }
   function male() { q('.stars').innerHTML = Array.from({ length: 5 }, (_, i) => `<svg viewBox="0 0 40 40" class="${i < sterne ? 'on' : ''}" aria-hidden="true"><path d="M20 3l5.2 11 12 1.5-8.9 8.2 2.4 11.9L20 29.7 9.3 35.6l2.4-11.9L2.8 15.5l12-1.5z"/></svg>`).join('');
     el.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === wahl.m)); el.querySelectorAll('[data-n]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === wahl.n)); }
-  function start() { try { localStorage['schluckloch-zahlen'] = JSON.stringify(wahl); } catch (e) {} sterne = 0; neu(); zeigen(); }
+  function start() { try { localStorage['schluckloch-zahlen'] = JSON.stringify(wahl); } catch (e) { MERK('Zahlen speichern', e); } sterne = 0; neu(); zeigen(); }
   function zaehl(e, leise) { // antippen: bekommt die nächste Nummer
     if (e.dataset.w || e.classList.contains('n')) return; const n = ++t.gez; e.classList.add('n'); e.lastChild.textContent = n; const f = 392 * 2 ** ([0, 2, 4, 5, 7, 9, 11, 12, 14, 16][(n - 1) % 10] / 12); X.tone(f, f, .14, .12, 'triangle'); if (!leise) say(gross(n)); if (!X.calm) e.animate([{ transform: 'none' }, { transform: 'translateY(-7px) scale(1.1)' }, { transform: 'none' }], 240); }
   const null0 = () => { t.gez = 0; el.querySelectorAll('.ding.n').forEach(e => { e.classList.remove('n'); e.lastChild.textContent = ''; }); };

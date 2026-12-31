@@ -7,7 +7,7 @@ window.FLIEGER = (() => {
     if (R || kaputt) return !kaputt; try {
       const cv = document.createElement('canvas'); cv.addEventListener('webglcontextlost', e => { e.preventDefault(); kaputt = true; }); R = new T.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, preserveDrawingBuffer: true }); R.setPixelRatio(1); R.setSize(K, K, false); R.setClearColor(0, 0); R.setScissorTest(true);
       szene = new T.Scene(); szene.add(new T.HemisphereLight('#ffffff', '#7d72b0', .56)); const s = new T.DirectionalLight('#fff6e6', .5); s.position.set(-5, 9, -4); szene.add(s); const v = new T.DirectionalLight('#ffffff', .16); v.position.set(2, 4, 9); szene.add(v); kam = new T.OrthographicCamera(-1, 1, 1, -1, .1, 60); kam.position.set(0, Math.cos(NEIG) * 25, Math.sin(NEIG) * 25); kam.up.set(0, 0, -1); kam.lookAt(0, 0, 0);
-    } catch (e) { kaputt = true; } return !kaputt;
+    } catch (e) { MERK('Flieger', e); kaputt = true; } return !kaputt;
   }
   const mat = (f, o = {}) => { const k = f + JSON.stringify(o); if (!mats.has(k)) mats.set(k, new T.MeshPhongMaterial({ color: f, shininess: 55, specular: '#3a3a46', side: T.DoubleSide, ...o })); return mats.get(k); };
   // Körper aus Ellipsen-Scheiben entlang einer Achse: S = [Ort, Mitte u, Mitte v, Radius u, Radius v]
