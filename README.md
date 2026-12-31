@@ -282,6 +282,8 @@ Alles zum Musikmachen liegt zusätzlich im **Musikstudio**: Instrumente, Aufnahm
   - **Schwebende Sachen fangen:** Plüsch-Loch, Bleistift, Banane und Holzklotz antippen. Die Hand greift sie, hält sie kurz vors Gesicht und lässt sie wieder los.
   - **Ankommen:** An der Luke hält man sich fest. Das andere Kind wartet drinnen und winkt, hinein schwebt man selbst.
   - **Sportrad:** Im Labor aufs Rad tippen. Den gelben Knopf im Kreis drehen oder schnell tippen, dann treten die Beine. Der Bildschirm zeigt Tempo, Puls, Zeit und Meter, alle 300 Meter gibt es einen Stern. „Absteigen“ beendet die Fahrt.
+  - **Station von außen:** Beim Anflug und beim Weltraumspaziergang sieht man Namen auf den Modulen, goldene Folie, Kabel, Antennen, gefaltete Kühlflächen, Gittermasten, offene Klappen an der Aussichtskuppel und einen Roboter mit zwei Armen.
+  - **Beine beim Schweben:** Unterwegs ziehen die Beine nach hinten nach, in Ruhe hängen sie locker. Sie suchen sich immer die Seite, auf der Platz ist.
   - **Heimflug:** Im Plan auf „Heimfliegen“ oder durch die Tür „Rakete“. Glühen in der Luft, durch fünf Ringe lenken, aufrichten, und der Turm in Texas fängt das Raumschiff mit zwei Armen.
 - **Newport:** In den USA „Bundesstaaten ansehen“ antippen oder heranzoomen, dann steht neben New York an der Küste eine kleine Bühne mit Gitarre. Antippen startet Bob Dylan in Newport als eingebautes YouTube-Video ab Minute 1:40.
 - **Musik beim Weiterreisen:** Die Musik läuft weiter, während man den Globus dreht und andere Länder antippt. Sie kommt aus einem kleinen Abspieler von Spotify, der über der Infokachel schwebt (Hörprobe, mit Anmeldung das ganze Lied). Er wird erst beim Antippen geladen. Stopp hält an, das X schließt ihn.
