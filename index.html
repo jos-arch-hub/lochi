@@ -5,7 +5,7 @@
 <title>Paul und Levi: Lochi und die große Weltreise</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="icon" href="icon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="icon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="claude:search" content="Ein 3D-Geschicklichkeitsspiel für einen oder zwei Spieler im Kinderzimmer, am Strand, auf der Baustelle und im Weltraum, ähnlich wie Hole.io. Man steuert ein Loch, das Dinge mit Schwerkraft schluckt und wächst. Jedes Level verlangt bestimmte Gegenstände, etwa Murmeln, Dinos, Krebse, Bagger oder Ufos. Zu zweit zusammen oder als Wettessen. Mit Kindermodus ohne Uhr, Sammelalbum, fahrenden Zügen und flüchtenden Dinos. Bunt, deutsch, für Handy, Tablet und Computer.">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#c98f52">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
 <style>
@@ -148,6 +148,19 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 @media(max-height:560px) and (min-width:600px){#veil{padding:8px}#card.pause{width:min(720px,100%);padding:14px 18px 18px}#card.pause #v-main:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;align-items:start}#card.pause #zwei{grid-column:2;margin-bottom:10px}#card.pause #zwei button{min-height:54px;padding:5px;grid-template-columns:auto auto;align-items:center}#card.pause #zwei svg{width:30px;height:30px}#card.pause #zwei b{font-size:16px}#card.pause #zwei small{display:none}#card.pause .pick{grid-column:1;grid-row:3/span 2}#card.pause .row{grid-column:2}
 .pause #head,.pause #text{grid-column:1/-1}#card.pause #head{font-size:26px;margin:0}#card.pause #text{margin:0 0 8px}.pause #stars,.pause #new{display:none}.pause #levels,.pause #worlds{margin-bottom:8px}.pause #levels{max-height:120px;overflow:auto;margin-bottom:0}}
 @media(prefers-reduced-motion:reduce){#goals .hit{animation:none}#hand{animation:none}#hint{transition:none}}
+/* Im Vollbild geht das Spiel bis hinter Kamera und Uhr. Knöpfe und Tafeln halten dort Abstand */
+:root{--so:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--su:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px)}
+header{margin:var(--so) var(--sr) 0 var(--sl)}
+#veil#veil{padding:calc(16px + var(--so)) calc(16px + var(--sr)) calc(16px + var(--su)) calc(16px + var(--sl))}
+#zahlen#zahlen,#kochen#kochen,#abc#abc{padding:calc(12px + var(--so)) calc(12px + var(--sr)) calc(12px + var(--su)) calc(12px + var(--sl))}
+@media(max-height:560px) and (min-width:600px){#veil#veil{padding:calc(8px + var(--so)) calc(8px + var(--sr)) calc(8px + var(--su)) calc(8px + var(--sl))}}
+html #globus .x,html #globus>.spiel{margin-top:var(--so);margin-right:var(--sr)}html #globus .wahl{margin-top:var(--so);margin-left:var(--sl)}
+@media(orientation:landscape){html #globus .unten{margin-left:var(--sl)}}@media(orientation:landscape) and (max-height:500px){#globus .funk,#globus.paar:not(.tont) .lied.zweit,#globus.eng .hin:not(.danke){translate:var(--sl)}}
+html #puppen .frei{margin-left:var(--sl)}
+html #strand .zur{margin-top:var(--so);margin-left:var(--sl)}html #strand p{margin-top:var(--so)}html #strand .musik{margin-top:var(--so);margin-right:var(--sr)}
+html #puppen .x{margin-top:var(--so);margin-right:var(--sr)}html #puppen .blase{margin-top:var(--so);margin-left:var(--sl)}html #puppen.frei2:not(.auf) .tabs{margin-top:var(--so);margin-left:var(--sl)}
+@media(orientation:portrait){html #band .h0{padding-top:8px;padding-bottom:calc(10px + var(--so))}html #band .h1{padding-top:8px;padding-bottom:calc(10px + var(--su))}}
+html #hop .ask{margin-top:var(--so)}html #miami.eis p,html #miami .spg .fertig{margin-top:var(--so)}
 </style>
 </head>
 <body>
@@ -169,35 +182,35 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
   <div id="v-nap" hidden><svg viewBox="0 0 210 130" aria-hidden="true"><ellipse cx="105" cy="92" rx="88" ry="32" fill="#fff8ea" stroke="#2a2130" stroke-width="4"/><ellipse cx="105" cy="93" rx="78" ry="25" fill="#3b1c63"/><g stroke="#2a2130" stroke-width="4" stroke-linecap="round"><circle cx="80" cy="50" r="23" fill="#8a55cc"/><circle cx="130" cy="50" r="23" fill="#8a55cc"/><path d="M64 54q16 13 32 0M114 54q16 13 32 0" fill="none"/></g><path d="M166 34h14l-14 16h14M186 8h10l-10 12h10" fill="none" stroke="#2a2130" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><h1>Das Loch ist satt und schläft jetzt</h1><p>Zeit für eine Pause. Gute Nacht!</p><button id="wake"><span>Für Eltern: 3 Sekunden halten zum Aufwecken</span></button></div>
 </section></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="physics.js?v=142"></script>
-<script src="toys.js?v=142"></script>
-<script src="hopser.js?v=142"></script>
-<script src="lernen.js?v=142"></script>
-<script src="zahlen.js?v=142"></script>
-<script src="kochen.js?v=142"></script>
-<script src="stimmen.js?v=142"></script>
-<script src="puppen.js?v=142"></script>
-<script src="strand.js?v=142"></script>
-<script src="flieger.js?v=142"></script>
-<script src="spiegel.js?v=142"></script>
-<script src="wer.js?v=142"></script>
-<script src="miami.js?v=142"></script>
-<script src="flaggen.js?v=142"></script>
-<script src="laender.js?v=142"></script>
-<script src="landbilder.js?v=142"></script>
-<script src="maerchen.js?v=142"></script>
-<script src="fussball.js?v=142"></script>
-<script src="skate.js?v=142"></script>
-<script src="korbball.js?v=142"></script>
-<script src="domino.js?v=142"></script>
-<script src="karaoke.js?v=142"></script>
-<script src="platten.js?v=142"></script>
-<script src="arcade.js?v=142"></script>
-<script src="globus.js?v=142"></script>
-<script src="band.js?v=142"></script>
-<script src="mischpult.js?v=142"></script>
-<script src="teddy.js?v=142"></script>
-<script src="pause.js?v=142"></script>
-<script src="game.js?v=142"></script>
+<script src="physics.js?v=143"></script>
+<script src="toys.js?v=143"></script>
+<script src="hopser.js?v=143"></script>
+<script src="lernen.js?v=143"></script>
+<script src="zahlen.js?v=143"></script>
+<script src="kochen.js?v=143"></script>
+<script src="stimmen.js?v=143"></script>
+<script src="puppen.js?v=143"></script>
+<script src="strand.js?v=143"></script>
+<script src="flieger.js?v=143"></script>
+<script src="spiegel.js?v=143"></script>
+<script src="wer.js?v=143"></script>
+<script src="miami.js?v=143"></script>
+<script src="flaggen.js?v=143"></script>
+<script src="laender.js?v=143"></script>
+<script src="landbilder.js?v=143"></script>
+<script src="maerchen.js?v=143"></script>
+<script src="fussball.js?v=143"></script>
+<script src="skate.js?v=143"></script>
+<script src="korbball.js?v=143"></script>
+<script src="domino.js?v=143"></script>
+<script src="karaoke.js?v=143"></script>
+<script src="platten.js?v=143"></script>
+<script src="arcade.js?v=143"></script>
+<script src="globus.js?v=143"></script>
+<script src="band.js?v=143"></script>
+<script src="mischpult.js?v=143"></script>
+<script src="teddy.js?v=143"></script>
+<script src="pause.js?v=143"></script>
+<script src="game.js?v=143"></script>
 </body>
 </html>
