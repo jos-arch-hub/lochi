@@ -561,7 +561,7 @@ function pop(txt, h) {
 let lastEat = 0;
 function swallow(b, h) {
   const k = b.d.key, p = P[world.holes.indexOf(h)] || P[0], before = maxR(); p.count++; h.r = Math.max(h.r, Math.min(L.a * (two() ? .27 : .34), h.r + L.g * b.d.need)); p.gulp = 1;
-  if (!save.album[k]) { fresh.push(k); setTimeout(() => pop('Neuer Sticker!'), 350); } save.album[k] = (save.album[k] || 0) + 1; store();
+  if (!save.album[k]) { fresh.push(k); setTimeout(() => pop('Neuer Sticker!'), 350); } save.album[k] = (save.album[k] || 0) + 1; store(); if (k === 'globus') globusKachel();
   const jetzt = performance.now(), frei = jetzt - lastEat > 260, roarer = k in clips && frei; if (frei) { lastEat = jetzt; sounds[k](); } // nie alles übereinander if (b.d.need >= 1.7) { if (frei) burp(roars[k] ? roars[k].duration * .9 : 0); p.squint = .9; }
   h.moved = true; if (baer) baer.sieht(b.d.need);
   const f = 520 / Math.pow(b.d.need + .4, .7);
@@ -587,7 +587,7 @@ function finish() {
     }, 900 + (baer ? baer.ende() : 0));
 }
 function show(s) {
-  view('main');
+  view('main'); globusKachel();
   const won = state === 'won'; $('card').classList.toggle('pause', !won); $('stars').innerHTML = won ? [1, 2, 3].map(i => star(i <= s)).join('') : '';
   $('head').textContent = won ? 'Alles geschluckt!' : 'Pause';
   $('text').textContent = save.kid ? (won ? `Level ${lv + 1} geschafft.` : duel() ? 'Wettessen: Wer mehr schluckt, gewinnt.' : 'Kindermodus: ohne Uhr') : won ? `Level ${lv + 1} in ${clock(time)} geschafft.` + (s < 3 ? ` Drei Sterne gibt es bis ${clock(L.t[0])}.` : '') : duel() ? 'Wettessen: Wer mehr schluckt, gewinnt.' : `Drei Sterne in Level ${lv + 1}: bis ${clock(L.t[0])}`;
@@ -654,7 +654,7 @@ const instrument = (k, n, at = 0, v = 1, len = 0) => { // ein Ton von unseren In
   if (o && len) cut(o, v, t + len, .05);
 };
 const kiste = (k, who) => ({ get mikro() { return mikro; }, staerke: (...a) => staerke(...a), hell: st => hell(st), instrument, band: ende => window.Band && openBand(ende), misch: (...a) => window.Mischpult && openMisch(...a), regler, bandAn: () => !!(band && band.on || misch && misch.on), helfer: (...a) => baer && baer.on && baer.koche(...a), hilf: (...a) => baer && baer.on && baer.hilf(...a), tone, warm, noise, horn, klingel, schlag: (k, v, r, dt) => { if (!ac) return null; umweg = mischBus(); try { return roar(k, v * (loud[k] || .5), r, ac.currentTime + Math.max(0, dt), true); } finally { umweg = null; } }, an: tonAn, aus: ringOff, uhr: () => ac ? ac.currentTime : performance.now() / 1000, lieder: SONGS, motor: motorTon, reifen: reifenTon, wind: windTon, sirene: sireneTon, musik, laut: (datei, v = 1) => { audio(); if (!ac || mute) return; stueck(datei).then(b => { if (mute) return; const q = ac.createBufferSource(), g = ac.createGain(); q.buffer = b; g.gain.value = v; q.connect(g).connect(bus()); q.start(); }).catch(() => {}); }, bereit: datei => { if (ac) stueck(datei).catch(() => {}); }, hush, icons, calm, speak: (t, l, rate, more) => { const w = who(l); speak(t, l, rate, more, w); if (w !== 'still' && w !== 'radio' && w !== 'maerchen' && baer && baer.on) baer.talk(Mund.dauer(w, t)); },
-  shot: (...a) => { const r = shot(...a); size(); gl.render(scene, cam); return r; }, ende: () => { const b = $('stickers').querySelector(`[data-k=${k}]`); if (b) b.focus({ preventScroll: true }); } });
+  shot: (...a) => { const r = shot(...a); size(); gl.render(scene, cam); return r; }, ende: () => { if (k === 'globus' && globusZu) { const f = globusZu; globusZu = null; return f(); } const b = $('stickers').querySelector(`[data-k=${k}]`); if (b) b.focus({ preventScroll: true }); } });
 const still = () => { stopSong(); clearTimeout(nameIn); audio(); };
 const vor = k => () => baer && baer.on ? k : 'still'; // Vorleser ist nur der Teddy; ohne ihn bleibt es still
 function openBook(from) { if (!book) book = ABC(kiste('buch', vor('teddy'))); if (baer && baer.on) Mund.load('teddy'); still(); book.open(from); } // ist der Teddy unterwegs, liest er vor
@@ -674,6 +674,9 @@ function teddyWort(art, warte = 0) { clearTimeout(teddyUhr); Mund.load('teddygru
 const view = v => { penUp(); for (const id of [...rings.keys()]) ringOff(id); if ($('scribble')) $('scribble').remove(); stopSong(); closeBird(); if (v !== 'album') { stopLoop(); stopMic(); } for (const s of ['main', 'album', 'who', 'team', 'nap']) $('v-' + s).hidden = s !== v; $('card').classList.toggle('album', v === 'album'); $('card').classList.remove('pause'); $('veil').scrollTop = 0; };
 let musikAn = false; // Musikstudio statt Sammelalbum
 const kachelHtml = (k, zahl) => { const c = save.album[k]; return `<button data-k="${k}" ${c ? '' : 'disabled'}${k === 'astronaut' && save.seat ? ' class="away"' : ''}><span class="pic">${c && k === 'wuerfel' ? DIE : `<img alt="" src="${k === 'mondauto' && save.seat ? icons.voll : icons[k]}"${c && inkCss(k) ? ` style="${inkCss(k)}"` : ''}>`}</span><span class="name">${c ? wordOf(k) : '?'}</span>${zahl ? `<small>${c ? c + '×' : ''}</small>` : ''}</button>`; };
+// Der Globus als eigene Kachel: grau, bis er im Lochspiel gefunden ist. globusZu: wohin es nach dem Schließen geht
+let globusZu = null; function globusKachel() { const da = !!save.album.globus && !!window.Globus, b = $('glb'); $('glb2').hidden = !da; b.classList.toggle('noch', !da); b.setAttribute('aria-disabled', !da); b.querySelector('small').textContent = da ? 'Reisen, Länder, Abenteuer' : 'Finde ihn im Zimmer, Level 8'; }
+function zumGlobus(zurueck) { audio(); globusZu = zurueck; openWelt('globus'); }
 function album(musik) { // das Musikstudio zeigt nur, was klingt, und zählt nicht; im Album liegt alles
   const mit = baer && baer.mit; if (baer && baer.on) baer.stop(true); stopLoop(); stopMic(); view('album'); musikAn = !!musik; $('albh').textContent = musikAn ? 'Musikstudio' : 'Sammelalbum'; $('wmus').hidden = musikAn; $('walb').hidden = !musikAn; $('v-album').classList.toggle('musik', musikAn);
   if (musikAn) {
@@ -755,6 +758,8 @@ $('team').onclick = chooseTeam;
 $('v-team').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.p) { save.play = b.dataset.p; store(); start(Math.min(lv, isOpen() - 1)); } };
 $('worlds').onclick = e => { const b = e.target.closest('button'); if (b) { save.world = b.dataset.w; store(); start(isOpen() - 1); } };
 $('mode').onclick = who; $('kid').onclick = () => pickMode(true); $('big').onclick = () => pickMode(false);
+$('glb').onclick = () => { if ($('glb').classList.contains('noch')) { audio(); $('text').textContent = 'Der Globus steckt im Zimmer, in Level 8. Schluck ihn mit dem Loch!'; tone(330, 250, .14, .12, 'triangle'); if (!calm) $('glb').animate([{ transform: 'none' }, { transform: 'rotate(-4deg)' }, { transform: 'rotate(4deg)' }, { transform: 'rotate(-2deg)' }, { transform: 'none' }], 380); return; } zumGlobus(() => $('glb').focus({ preventScroll: true })); };
+$('glb2').onclick = () => { if (state !== 'play') return; pause(); zumGlobus(resume); };
 let direkt = false; for (const [id, m] of [['alb', false], ['mus', true]]) { $(id).onclick = () => { audio(); direkt = false; album(m); }; $(id + '2').onclick = () => { audio(); if (state !== 'play') return; pause(); direkt = true; album(m); }; } for (const [id, m] of [['walb', false], ['wmus', true]]) $(id).onclick = () => { audio(); album(m); $('v-album').querySelector('.wechsel:not([hidden])').focus({ preventScroll: true }); }; // vom Spiel direkt ins Album und genauso zurück
 $('back').onclick = () => { if (!direkt) return view('main'); direkt = false; view('main'); resume(); };
 // Instrumente klingen schon beim Aufsetzen des Fingers, auch schnell und mit zwei Fingern; der Name kommt erst, wenn kurz Ruhe ist
@@ -1065,7 +1070,7 @@ const hell = st => `rgb(${[127, 208, 247].map(c => Math.round(255 - (255 - c) * 
 function tapSticker(k, when, id, st = 1) { if (baer && baer.on && k !== 'teddy') baer.react(k, $('stickers').querySelector(`[data-k=${k}]`)); blink(k, false, st); hush(); if (k === 'stimme') roar(k, .9, 1); else if (id !== undefined && roars[k + '_lang'] && ringOn(id, k, st)); else if (HOW[k] === 'hit' || stir(k)) sounds[k](st); else tone(500, 900, .09, .12); clearTimeout(nameIn); if (loop) { if (loop.rec) attach(k, when, id, st); return; } if (k !== 'stimme' && !rings.has(id)) nameLater(k); }
 
 /* ---------- Eigene Stimme: sechste Taste, bleibt nur auf diesem Gerät (localStorage) ---------- */
-const FASSUNG = 155; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
+const FASSUNG = 156; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
 const VKEY = 'schluckloch-stimme', RATE = 16000; let mic = null, noMic = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 function loadVoice() { // 16-Bit-Töne als Text gespeichert
   try { const t = atob(localStorage.getItem(VKEY) || ''), n = t.length >> 1; if (!n) return; const b = ac.createBuffer(1, n, RATE), d = b.getChannelData(0); for (let i = 0; i < n; i++) { const v = t.charCodeAt(2 * i) | t.charCodeAt(2 * i + 1) << 8; d[i] = (v > 32767 ? v - 65536 : v) / 32768; } roars.stimme = b; } catch (e) {}

@@ -60,6 +60,8 @@ Alles zum Musikmachen liegt zusätzlich im **Musikstudio**: Instrumente, Aufnahm
 
 ### Auf dem Globus
 
+- **Globus-Kachel:** Auf der Startseite hat der Globus eine eigene Kachel neben Sammelalbum und Musikstudio. Sie ist grau mit Schloss, bis man den Globus im Zimmer in Level 8 geschluckt hat. Danach gibt es auch oben im Lochspiel einen Globus-Knopf; nach dem Schließen geht das Spiel weiter. Im Sammelalbum liegt er weiterhin.
+
 - **Land antippen:** Flagge und eine kleine Geschichte. Länder mit eigenem Bild sagen **Hallo in ihrer Sprache**. Noch einmal antippen, und das Hallo kommt wieder. Gleiche Sprache heißt nicht gleicher Gruß: Mexiko, Argentinien, Peru, Brasilien, die USA, Kanada und Australien haben ihren eigenen.
 - **Bundesländer und Bundesstaaten:** Deutschland oder die USA antippen, dann „Bundesländer ansehen“ oder „Bundesstaaten ansehen“. Weit heranzoomen geht auch. Jedes Land und jeder Staat hat einen Namen, einen kurzen Satz und ein passendes Bild (Sachsen: steile Felsen, Thüringen: Bratwurst). Die Bundesländer zeigen ihre eigene Fahne und grüßen in ihrer Mundart („Moin!“, „Servus!“, „Ei Gude, wie?“).
 - **Freiheitsstatue:** Sie steht in der Mitte der USA. Sobald man die Bundesstaaten sieht, wandert sie nach New York City.

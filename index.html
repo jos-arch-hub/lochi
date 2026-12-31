@@ -36,8 +36,8 @@ header button{pointer-events:auto}
 button{font:600 17px/1 Fredoka,"Trebuchet MS",sans-serif;color:var(--ink);background:var(--paper);border:0;border-radius:14px;min-height:46px;padding:0 18px;cursor:pointer;box-shadow:0 4px 0 #0003}
 button:active{transform:translateY(3px);box-shadow:0 1px 0 #0003}
 button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-#tasten{justify-self:end;display:flex;gap:8px}#menu,#alb2,#mus2{width:46px;padding:0;display:grid;place-items:center}#alb2{background:var(--yel)}#mus2{background:#e6dafb}:is(#alb2,#mus2) svg{width:32px;height:32px}
-#zwei{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 16px}#zwei button{display:grid;justify-items:center;align-content:center;gap:4px;min-height:96px;padding:8px 6px;background:var(--yel);text-align:center}#zwei #mus{background:#d9c6f7}#zwei svg{width:42px;height:42px}#zwei b{display:block;font-size:19px;line-height:1.1}#zwei small{display:block;font-size:13px;font-weight:500;line-height:1.2;margin-top:3px}
+#tasten{justify-self:end;display:flex;gap:8px}#menu,#alb2,#mus2,#glb2{width:46px;padding:0;display:grid;place-items:center}#alb2{background:var(--yel)}#mus2{background:#e6dafb}#glb2{background:#bfe6f7}#glb2[hidden]{display:none}:is(#alb2,#mus2,#glb2) svg{width:32px;height:32px}
+#zwei{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px}#zwei button{display:grid;justify-items:center;align-content:center;gap:4px;min-height:96px;padding:8px 6px;background:var(--yel);text-align:center}#zwei #mus{background:#d9c6f7}#zwei #glb{position:relative;background:#a9dcf5}#zwei .zu_{display:none}#zwei .noch{background:#e4ddd0!important;color:#5f5868;box-shadow:0 4px 0 #0002}#zwei .noch>svg:first-child{filter:grayscale(1);opacity:.5}#zwei .noch .zu_{display:block;position:absolute;right:8px;top:7px;width:24px;height:24px}#zwei svg{width:42px;height:42px}#zwei b{display:block;font-size:15px;line-height:1.1}#zwei :is(#alb,#mus) small,#zwei #glb:not(.noch) small{display:none}#zwei small{display:block;font-size:13px;font-weight:500;line-height:1.2;margin-top:3px}
 .wechsel{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;margin:2px 0 12px;padding:4px 20px;background:#d9c6f7;font-size:19px}#walb{background:var(--yel)}.wechsel svg{width:32px;height:32px}
 #hint{position:fixed;left:50%;bottom:9%;transform:translateX(-50%);background:var(--ink);color:var(--paper);border-radius:16px;padding:12px 20px;text-align:center;width:max-content;max-width:calc(100% - 32px);pointer-events:none;transition:opacity .3s}
 #hint.off{opacity:0}
@@ -78,7 +78,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .fire{position:absolute;left:calc(50% + 2px);top:56px;width:0;height:0}.fire~img{position:relative}.fire i{position:absolute;left:-9px;top:-4px;width:18px;height:92px;border-radius:40% 40% 50% 50%/8% 8% 92% 92%;background:linear-gradient(#ff7a1a,#e5382f 45%,#e5382f00);transform-origin:50% 0}.fire i:nth-child(2){left:-6px;width:12px;height:64px;background:linear-gradient(#ffd23a,#ff8f1f 60%,#ff8f1f00)}.fire i:nth-child(3){left:-3px;width:6px;height:36px;background:linear-gradient(#fff,#ffe88a 60%,#ffe88a00)}
 #card.album{position:relative}.planlos{position:fixed;left:0;top:0;z-index:60;pointer-events:none;background-repeat:no-repeat;background-size:1500% 100%;filter:drop-shadow(0 5px 3px #0004)}.scribble{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:3;fill:none;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}#pen{position:fixed;width:110px;height:110px;margin:-66px 0 0 -107px;pointer-events:none;z-index:50;transform-origin:107px 66px;transform:rotate(100deg)}.scribble .dots{stroke-width:2.6}.scribble .cloud{stroke-width:24;opacity:.34;filter:blur(6px)}#pen.can{margin:-20px 0 0 -48px;transform-origin:50% 50%;transform:scaleX(-1) rotate(-8deg)}#pen.guy,.fall{position:fixed;width:110px;height:110px;margin:-6px 0 0 -55px;transform-origin:50% 45%;pointer-events:none;z-index:50}.fall{transform-origin:50% 50%}.guy{background:0 0/1760px 110px no-repeat}#stickers .away .pic{opacity:.22}#stickers .dance .pic img{animation:dance .09s linear infinite alternate}@keyframes dance{from{transform:translateX(-2px) rotate(-2deg)}to{transform:translateX(2px) rotate(2deg)}}
 #top{position:sticky;top:8px;height:0;z-index:4;text-align:left}#card #back2{width:44px;height:44px;min-height:0;margin:-4px 0 0 -10px;padding:0;display:grid;place-items:center;border-radius:50%;background:var(--ink);box-shadow:0 0 0 3px var(--paper)}#back2 svg{width:26px;height:26px;fill:none;stroke:var(--paper);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
-@media(max-width:560px){#card #v-album h1{font-size:29px;line-height:36px}}@media(max-width:350px){#card #v-album h1{font-size:23px}#zwei b{font-size:16px}#zwei small{font-size:12px}#stickers #kit button[data-k]{font-size:10.5px;padding-left:0;padding-right:0}#stickers #kit #loop button{font-size:10.5px;gap:3px;padding:0}#stickers #loop [data-l=rec] i{width:11px;height:11px}}
+@media(max-width:560px){#card #v-album h1{font-size:29px;line-height:36px}}@media(max-width:560px){#zwei{gap:8px}#zwei button{padding:8px 1px}#zwei b{font-size:13.5px}#zwei #glb small{font-size:12px}}@media(max-width:350px){#card #v-album h1{font-size:23px}#info{padding:6px 9px}#lvl{white-space:nowrap;font-size:14px}#zwei b{font-size:11.5px}#zwei #glb small{font-size:11px}#stickers #kit button[data-k]{font-size:10.5px;padding-left:0;padding-right:0}#stickers #kit #loop button{font-size:10.5px;gap:3px;padding:0}#stickers #loop [data-l=rec] i{width:11px;height:11px}}
 #stickers .held{background:var(--hell,var(--sky));animation:none}
 #mischan svg{display:block;width:66px;height:66px;margin:0 auto}#keys{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;touch-action:none}#stickers #kit #keys button{min-height:58px;padding:0;border-radius:14px;background:var(--c);color:#fff;font-size:20px;font-weight:700;box-shadow:0 4px 0 #0003;touch-action:none;text-shadow:0 1px 2px #0006}#stickers #kit #keys button:active{transform:translateY(3px);background:var(--c)}#keys .on{animation:key .3s ease-out}@keyframes key{0%{filter:brightness(1.35);transform:translateY(3px) scale(1.04)}100%{filter:none;transform:none}}#stickers .sel{box-shadow:0 0 0 4px var(--ink)}
 .voice{position:relative;display:grid}#stickers .cand{box-shadow:0 0 0 4px #8a55cc;animation:cand .5s ease-in-out infinite alternate}@keyframes cand{to{transform:scale(1.05)}}.guy.sing{background:50% 50%/contain no-repeat}
@@ -145,7 +145,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 @media(max-height:480px){#goals img{width:40px;height:40px}}
 /* Handy quer: Spielfeld links, Knöpfe rechts, damit alles ohne Scrollen passt */
 #fassung{display:block;margin-top:14px;text-align:center;font-size:13px;color:#6f6577;grid-column:1/-1}
-@media(max-height:560px) and (min-width:600px){#veil{padding:8px}#card.pause{width:min(720px,100%);padding:14px 18px 18px}#card.pause #v-main:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;align-items:start}#card.pause #zwei{grid-column:2;margin-bottom:10px}#card.pause #zwei button{min-height:54px;padding:5px;grid-template-columns:auto auto;align-items:center}#card.pause #zwei svg{width:30px;height:30px}#card.pause #zwei b{font-size:16px}#card.pause #zwei small{display:none}#card.pause .pick{grid-column:1;grid-row:3/span 2}#card.pause .row{grid-column:2}
+@media(max-height:560px) and (min-width:600px){#veil{padding:8px}#card.pause{width:min(720px,100%);padding:14px 18px 18px}#card.pause #v-main:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;align-items:start}#card.pause #zwei{grid-column:2;margin-bottom:10px}#card.pause #zwei button{min-height:62px;padding:5px 2px;gap:2px}#card.pause #zwei svg{width:30px;height:30px}#card.pause #zwei b{font-size:13px}#card.pause #zwei small{display:none}#card.pause .pick{grid-column:1;grid-row:3/span 2}#card.pause .row{grid-column:2}
 .pause #head,.pause #text{grid-column:1/-1}#card.pause #head{font-size:26px;margin:0}#card.pause #text{margin:0 0 8px}.pause #stars,.pause #new{display:none}.pause #levels,.pause #worlds{margin-bottom:8px}.pause #levels{max-height:120px;overflow:auto;margin-bottom:0}}
 @media(prefers-reduced-motion:reduce){#goals .hit{animation:none}#hand{animation:none}#hint{transition:none}}
 /* Im Vollbild geht das Spiel bis hinter Kamera und Uhr. Knöpfe und Tafeln halten dort Abstand */
@@ -169,12 +169,12 @@ html #hop .ask{margin-top:var(--so)}html #miami.eis p,html #miami .spg .fertig{m
 <header>
   <div id="info"><span id="lvl">Level 1</span><b id="time">0:00</b></div>
   <ul id="goals" aria-label="Zu schlucken"></ul>
-  <div id="tasten"><button id="alb2" aria-label="Sammelalbum"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 5q0-2 2-2h15q1 0 1 1v19q0 1-1 1H7q-2 0-2-2z" fill="#e5382f" stroke="#2a2130" stroke-width="2.200" stroke-linejoin="round"/><path d="M9 3v21" stroke="#2a2130" stroke-width="2"/><path d="M16 7.500l1.600 3.300 3.600.5-2.600 2.500.6 3.600-3.200-1.700-3.200 1.700.6-3.600-2.600-2.500 3.600-.5z" fill="#ffc41f" stroke="#2a2130" stroke-width="1.200" stroke-linejoin="round"/></svg></button><button id="mus2" aria-label="Musikstudio"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M10 21V6l13-3v15" fill="none" stroke="#2a2130" stroke-width="2.600" stroke-linejoin="round"/><path d="M10 10.500l13-3" stroke="#2a2130" stroke-width="2.600"/><ellipse cx="7" cy="21.500" rx="4" ry="3.200" fill="#8a55cc" stroke="#2a2130" stroke-width="2"/><ellipse cx="20" cy="18.500" rx="4" ry="3.200" fill="#ff7f27" stroke="#2a2130" stroke-width="2"/></svg></button><button id="menu" aria-label="Pause und Levelauswahl"><svg width="18" height="20" viewBox="0 0 18 20"><path d="M2 1h4v18H2zM12 1h4v18h-4z" fill="currentColor"/></svg></button></div>
+  <div id="tasten"><button id="alb2" aria-label="Sammelalbum"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 5q0-2 2-2h15q1 0 1 1v19q0 1-1 1H7q-2 0-2-2z" fill="#e5382f" stroke="#2a2130" stroke-width="2.200" stroke-linejoin="round"/><path d="M9 3v21" stroke="#2a2130" stroke-width="2"/><path d="M16 7.500l1.600 3.300 3.600.5-2.600 2.500.6 3.600-3.200-1.700-3.200 1.700.6-3.600-2.600-2.500 3.600-.5z" fill="#ffc41f" stroke="#2a2130" stroke-width="1.200" stroke-linejoin="round"/></svg></button><button id="mus2" aria-label="Musikstudio"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M10 21V6l13-3v15" fill="none" stroke="#2a2130" stroke-width="2.600" stroke-linejoin="round"/><path d="M10 10.500l13-3" stroke="#2a2130" stroke-width="2.600"/><ellipse cx="7" cy="21.500" rx="4" ry="3.200" fill="#8a55cc" stroke="#2a2130" stroke-width="2"/><ellipse cx="20" cy="18.500" rx="4" ry="3.200" fill="#ff7f27" stroke="#2a2130" stroke-width="2"/></svg></button><button id="glb2" aria-label="Globus" hidden><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M20.500 3.200a11 11 0 0 1-9.500 18.300" fill="none" stroke="#db9a10" stroke-width="2.600" stroke-linecap="round"/><path d="M12.500 21.500v3.200M7.500 25.300h10" stroke="#2a2130" stroke-width="2.600" stroke-linecap="round"/><circle cx="12" cy="11.500" r="8.300" fill="#3f9be8" stroke="#2a2130" stroke-width="2.200"/><path d="M6 7.500c2-2.500 4.500-3 6-2.300.8 1.800-1 2.300-1.500 3.800s-2.500 1.200-3 2.500-1.800.4-2.300-.6zM13 11c1.800-1.200 4.500-.8 5.800.6-.2 2.400-1.600 4.400-3.300 5.700-1.500-.7-.8-2.300-1.700-3.300S12 12 13 11z" fill="#58bd5c"/></svg></button><button id="menu" aria-label="Pause und Levelauswahl"><svg width="18" height="20" viewBox="0 0 18 20"><path d="M2 1h4v18H2zM12 1h4v18h-4z" fill="currentColor"/></svg></button></div>
 </header>
 <div id="hint">Spielfeld wird aufgebaut …</div>
 <div id="hand" hidden><svg viewBox="0 0 60 70" aria-hidden="true"><path d="M20 38V10a6 6 0 0 1 12 0v18l14 3c5 1 8 4 7 9l-3 17c-1 6-5 9-11 9H29c-5 0-8-2-11-6L6 44c-2-4 3-8 7-5z" fill="#fff8ea" stroke="#2a2130" stroke-width="3.500" stroke-linejoin="round"/><path d="M32 29v9M40 31v8" stroke="#2a2130" stroke-width="3" stroke-linecap="round"/></svg></div>
 <div id="veil" hidden><section id="card" role="dialog" aria-modal="true" aria-label="Menü">
-  <div id="v-main"><div id="stars"></div><h1 id="head">Pause</h1><p id="text"></p><div id="new" hidden></div><div id="zwei"><button id="alb"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 5q0-2 2-2h15q1 0 1 1v19q0 1-1 1H7q-2 0-2-2z" fill="#e5382f" stroke="#2a2130" stroke-width="2.200" stroke-linejoin="round"/><path d="M9 3v21" stroke="#2a2130" stroke-width="2"/><path d="M16 7.500l1.600 3.300 3.600.5-2.600 2.500.6 3.600-3.200-1.700-3.200 1.700.6-3.600-2.600-2.500 3.600-.5z" fill="#ffc41f" stroke="#2a2130" stroke-width="1.200" stroke-linejoin="round"/></svg><span><b>Sammelalbum</b><small>Spiele, Bücher, Globus, Teddy</small></span></button><button id="mus"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M10 21V6l13-3v15" fill="none" stroke="#2a2130" stroke-width="2.600" stroke-linejoin="round"/><path d="M10 10.500l13-3" stroke="#2a2130" stroke-width="2.600"/><ellipse cx="7" cy="21.500" rx="4" ry="3.200" fill="#8a55cc" stroke="#2a2130" stroke-width="2"/><ellipse cx="20" cy="18.500" rx="4" ry="3.200" fill="#ff7f27" stroke="#2a2130" stroke-width="2"/></svg><span><b>Musikstudio</b><small>Instrumente, Band, Mikrofon</small></span></button></div><div class="pick"><h2 id="wh">Spielfeld wählen</h2><div id="worlds"></div><div id="levels"></div></div>
+  <div id="v-main"><div id="stars"></div><h1 id="head">Pause</h1><p id="text"></p><div id="new" hidden></div><div id="zwei"><button id="alb"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 5q0-2 2-2h15q1 0 1 1v19q0 1-1 1H7q-2 0-2-2z" fill="#e5382f" stroke="#2a2130" stroke-width="2.200" stroke-linejoin="round"/><path d="M9 3v21" stroke="#2a2130" stroke-width="2"/><path d="M16 7.500l1.600 3.300 3.600.5-2.600 2.500.6 3.600-3.200-1.700-3.200 1.700.6-3.600-2.600-2.500 3.600-.5z" fill="#ffc41f" stroke="#2a2130" stroke-width="1.200" stroke-linejoin="round"/></svg><span><b>Sammelalbum</b><small>Spiele, Bücher, Teddy</small></span></button><button id="mus"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M10 21V6l13-3v15" fill="none" stroke="#2a2130" stroke-width="2.600" stroke-linejoin="round"/><path d="M10 10.500l13-3" stroke="#2a2130" stroke-width="2.600"/><ellipse cx="7" cy="21.500" rx="4" ry="3.200" fill="#8a55cc" stroke="#2a2130" stroke-width="2"/><ellipse cx="20" cy="18.500" rx="4" ry="3.200" fill="#ff7f27" stroke="#2a2130" stroke-width="2"/></svg><span><b>Musikstudio</b><small>Instrumente, Band, Mikrofon</small></span></button><button id="glb"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M20.500 3.200a11 11 0 0 1-9.500 18.300" fill="none" stroke="#db9a10" stroke-width="2.600" stroke-linecap="round"/><path d="M12.500 21.500v3.200M7.500 25.300h10" stroke="#2a2130" stroke-width="2.600" stroke-linecap="round"/><circle cx="12" cy="11.500" r="8.300" fill="#3f9be8" stroke="#2a2130" stroke-width="2.200"/><path d="M6 7.500c2-2.500 4.500-3 6-2.300.8 1.800-1 2.300-1.500 3.800s-2.500 1.200-3 2.500-1.800.4-2.300-.6zM13 11c1.800-1.200 4.500-.8 5.800.6-.2 2.400-1.600 4.400-3.300 5.700-1.500-.7-.8-2.300-1.700-3.300S12 12 13 11z" fill="#58bd5c"/></svg><svg class="zu_" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 11V8a4.500 4.500 0 0 1 9 0v3" fill="none" stroke="#2a2130" stroke-width="2.600"/><rect x="4.500" y="10.500" width="15" height="11" rx="3" fill="#ffc41f" stroke="#2a2130" stroke-width="2.200"/><circle cx="12" cy="16" r="1.700" fill="#2a2130"/></svg><span><b>Globus</b><small></small></span></button></div><div class="pick"><h2 id="wh">Spielfeld wählen</h2><div id="worlds"></div><div id="levels"></div></div>
     <div class="row"><button class="main" id="go">Weiter</button><button id="voll" hidden>Vollbild an</button><button id="snd">Ton aus</button><button id="mode">Modus</button><button id="team">Spiel</button><button id="again">Neu starten</button></div><small id="fassung"></small></div>
   <div id="v-team" hidden><p id="logo"><b class="pa">Paul</b> und <b class="le">Levi</b><span>Lochi und die große Weltreise</span></p><h1 id="hey">Hey Paul und Levi!</h1><h2>Wie wollt ihr spielen?</h2><p>Paul spielt links mit dem lila Loch, Levi rechts mit dem orangen.</p><div class="row"><button data-p="duel">Zu zweit: Wettessen<small>Wer schluckt mehr, bis die Zeit um ist?</small></button><button data-p="team">Zu zweit: Zusammen<small>Beide helfen bei derselben Aufgabe</small></button><button data-p="solo">Allein</button></div></div>
   <div id="v-album" hidden><div id="top"><button id="back2" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></div><h1 id="albh">Sammelalbum</h1><button id="wmus" class="wechsel"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M10 21V6l13-3v15" fill="none" stroke="#2a2130" stroke-width="2.600" stroke-linejoin="round"/><path d="M10 10.500l13-3" stroke="#2a2130" stroke-width="2.600"/><ellipse cx="7" cy="21.500" rx="4" ry="3.200" fill="#8a55cc" stroke="#2a2130" stroke-width="2"/><ellipse cx="20" cy="18.500" rx="4" ry="3.200" fill="#ff7f27" stroke="#2a2130" stroke-width="2"/></svg><b>Musikstudio</b></button><button id="walb" class="wechsel" hidden><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 5q0-2 2-2h15q1 0 1 1v19q0 1-1 1H7q-2 0-2-2z" fill="#e5382f" stroke="#2a2130" stroke-width="2.200" stroke-linejoin="round"/><path d="M9 3v21" stroke="#2a2130" stroke-width="2"/><path d="M16 7.500l1.600 3.300 3.600.5-2.600 2.500.6 3.600-3.200-1.700-3.200 1.700.6-3.600-2.600-2.500 3.600-.5z" fill="#ffc41f" stroke="#2a2130" stroke-width="1.200" stroke-linejoin="round"/></svg><b>Sammelalbum</b></button><p id="count"></p><div id="stickers"></div><div class="row"><button class="main" id="back">Zurück</button></div></div>
@@ -182,41 +182,41 @@ html #hop .ask{margin-top:var(--so)}html #miami.eis p,html #miami .spg .fertig{m
   <div id="v-nap" hidden><svg viewBox="0 0 210 130" aria-hidden="true"><ellipse cx="105" cy="92" rx="88" ry="32" fill="#fff8ea" stroke="#2a2130" stroke-width="4"/><ellipse cx="105" cy="93" rx="78" ry="25" fill="#3b1c63"/><g stroke="#2a2130" stroke-width="4" stroke-linecap="round"><circle cx="80" cy="50" r="23" fill="#8a55cc"/><circle cx="130" cy="50" r="23" fill="#8a55cc"/><path d="M64 54q16 13 32 0M114 54q16 13 32 0" fill="none"/></g><path d="M166 34h14l-14 16h14M186 8h10l-10 12h10" fill="none" stroke="#2a2130" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><h1>Das Loch ist satt und schläft jetzt</h1><p>Zeit für eine Pause. Gute Nacht!</p><button id="wake"><span>Für Eltern: 3 Sekunden halten zum Aufwecken</span></button></div>
 </section></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="physics.js?v=155"></script>
-<script src="toys.js?v=155"></script>
-<script src="hopser.js?v=155"></script>
-<script src="lernen.js?v=155"></script>
-<script src="zahlen.js?v=155"></script>
-<script src="kochen.js?v=155"></script>
-<script src="stimmen.js?v=155"></script>
-<script src="puppen.js?v=155"></script>
-<script src="strand.js?v=155"></script>
-<script src="flieger.js?v=155"></script>
-<script src="spiegel.js?v=155"></script>
-<script src="wer.js?v=155"></script>
-<script src="miami.js?v=155"></script>
-<script src="flaggen.js?v=155"></script>
-<script src="laender.js?v=155"></script>
-<script src="landbilder.js?v=155"></script>
-<script src="maerchen.js?v=155"></script>
-<script src="fussball.js?v=155"></script>
-<script src="skate.js?v=155"></script>
-<script src="korbball.js?v=155"></script>
-<script src="domino.js?v=155"></script>
-<script src="karaoke.js?v=155"></script>
-<script src="platten.js?v=155"></script>
-<script src="arcade.js?v=155"></script>
-<script src="rallye.js?v=155"></script>
-<script src="abenteuer.js?v=155"></script>
-<script src="surfen.js?v=155"></script>
-<script src="wikinger.js?v=155"></script>
-<script src="odyssee.js?v=155"></script>
-<script src="kanada.js?v=155"></script>
-<script src="globus.js?v=155"></script>
-<script src="band.js?v=155"></script>
-<script src="mischpult.js?v=155"></script>
-<script src="teddy.js?v=155"></script>
-<script src="pause.js?v=155"></script>
-<script src="game.js?v=155"></script>
+<script src="physics.js?v=156"></script>
+<script src="toys.js?v=156"></script>
+<script src="hopser.js?v=156"></script>
+<script src="lernen.js?v=156"></script>
+<script src="zahlen.js?v=156"></script>
+<script src="kochen.js?v=156"></script>
+<script src="stimmen.js?v=156"></script>
+<script src="puppen.js?v=156"></script>
+<script src="strand.js?v=156"></script>
+<script src="flieger.js?v=156"></script>
+<script src="spiegel.js?v=156"></script>
+<script src="wer.js?v=156"></script>
+<script src="miami.js?v=156"></script>
+<script src="flaggen.js?v=156"></script>
+<script src="laender.js?v=156"></script>
+<script src="landbilder.js?v=156"></script>
+<script src="maerchen.js?v=156"></script>
+<script src="fussball.js?v=156"></script>
+<script src="skate.js?v=156"></script>
+<script src="korbball.js?v=156"></script>
+<script src="domino.js?v=156"></script>
+<script src="karaoke.js?v=156"></script>
+<script src="platten.js?v=156"></script>
+<script src="arcade.js?v=156"></script>
+<script src="rallye.js?v=156"></script>
+<script src="abenteuer.js?v=156"></script>
+<script src="surfen.js?v=156"></script>
+<script src="wikinger.js?v=156"></script>
+<script src="odyssee.js?v=156"></script>
+<script src="kanada.js?v=156"></script>
+<script src="globus.js?v=156"></script>
+<script src="band.js?v=156"></script>
+<script src="mischpult.js?v=156"></script>
+<script src="teddy.js?v=156"></script>
+<script src="pause.js?v=156"></script>
+<script src="game.js?v=156"></script>
 </body>
 </html>
