@@ -268,6 +268,11 @@ Alles zum Musikmachen liegt zusätzlich im **Musikstudio**: Instrumente, Aufnahm
   - **Power-Ups:** Leuchtende Kugeln, einfach drüberfahren oder drüberlaufen: Turbo, Riesig, Sprung über Häuser, Regenbogen, Seifenblasen.
   - **Florida Keys:** Ganz im Süden der Stadt beginnt die lange Straße übers Meer bis Key West mit Leuchtturm und Hühnern. Neben den Brücken springen Delfine, mit dem Boot kann man darunter durchfahren.
 - **Raketen in Texas:** Bei den Bundesstaaten der USA steht ganz im Süden von Texas am Meer eine kleine Rakete, genau dort, wo sie wirklich startet. Antippen startet das Video. Es geht auch über Texas und dann „Raketen aus Texas“. Ein eingebautes YouTube-Video von SpaceX zeigt, wie die Riesenrakete startet und der Turm sie beim Landen mit seinen Armen auffängt.
+- **Flug zur Raumstation:** Auf dem Globus in Texas die Rakete antippen (sie erscheint bei den Bundesstaaten der USA), dann „Zur Raumstation fliegen“. Alles ist aus der eigenen Sicht: Arme, Beine und der Rand vom Helm sind zu sehen. Umschauen geht mit dem Finger, den Pfeiltasten oder durch Bewegen des Handys. Der Knopf mit dem Handy oben schaltet das an und aus.
+  - **Hinflug:** Drei leuchtende Knöpfe drücken, Countdown (amerikanisch), Start, ein paar Runden um die Erde, dann mit dem roten Steuerknüppel andocken. Die Bodenstation funkt auf Deutsch. In der Mitte sitzt, wer steuert, rechts das andere Kind, links Teddy, wenn er wach ist. „Gleich zur Station“ überspringt den Flug.
+  - **Raumstation:** Die Räume liegen wie in der echten ISS. Leuchtende Griffe antippen, dann stößt man sich ab und schwebt. Der Knopf mit der Station oben rechts zeigt den Plan; ein Modul antippen und man schwebt hin. Neun Dinge gibt es zu entdecken: Wasserkugel, Essen, Blumen, Fahrrad, Schlafsack, Foto in der Kuppel, Lichtschalter, Teddy und den Spaziergang.
+  - **Weltraumspaziergang:** Rechts von der Küche hängen bei „Anzüge“ die Raumanzüge. Mit Anzug und Helm durch die Schleuse, die Leine hält immer. Draußen: Schraube festdrehen, Lampe tauschen, Solarflügel kurbeln, Teddy in der Kuppel fotografieren und mit dem Roboterarm fahren. Das Haus bringt einen zurück.
+  - **Heimflug:** Im Plan auf „Heimfliegen“ oder durch die Tür „Rakete“. Glühen in der Luft, durch fünf Ringe lenken, aufrichten, und der Turm in Texas fängt das Raumschiff mit zwei Armen.
 - **Newport:** In den USA „Bundesstaaten ansehen“ antippen oder heranzoomen, dann steht neben New York an der Küste eine kleine Bühne mit Gitarre. Antippen startet Bob Dylan in Newport als eingebautes YouTube-Video ab Minute 1:40.
 - **Musik beim Weiterreisen:** Die Musik läuft weiter, während man den Globus dreht und andere Länder antippt. Sie kommt aus einem kleinen Abspieler von Spotify, der über der Infokachel schwebt (Hörprobe, mit Anmeldung das ganze Lied). Er wird erst beim Antippen geladen. Stopp hält an, das X schließt ihn.
 - **Tiere:** Ab und zu taucht im Meer ein kleiner Wal auf und spritzt, noch öfter springen zwei Delfine. In der Antarktis wohnen Pinguine, am Nordpol liegen Robben auf dem Eis. Antippen, und das Tier ruft.
@@ -297,6 +302,11 @@ Das Spiel braucht keinen Build. `index.html` lädt diese Dateien:
 | `flaggen.js` | Flaggen der Länder ohne eigenes Bild |
 | `band.js` | Band zu zweit |
 | `mischpult.js` | Mischpult mit Tonspuren |
+| `raumblick.js` | Gerüst für alles aus der eigenen Sicht im Weltraum: Umschauen, Körper, Helm, Erde |
+| `raketenflug.js` | Flug zur Raumstation und zurück |
+| `raumstation.js` | Räume der Raumstation |
+| `raumspaziergang.js` | Weltraumspaziergang |
+| `iss_plan.js`, `iss_aussen.js` | Bauplan der Station und ihr Aussehen von außen |
 | `teddy.js` | Teddy |
 | `game.js` | Lochspiel, Album und Töne |
 
@@ -311,7 +321,7 @@ Spielstand und Aufnahmen bleiben auf dem eigenen Gerät.
 - Geräusche und Instrumente: CC0-Aufnahmen aus ESC-50/freesound.org, der Versilian Community Sample Library (auch die Bongos), VSCO 2 Community Edition und Kenney Casino Audio, einige selbst berechnet (einzeln aufgeführt in `game.js`)
 - Seemannslied und Highlife (`lied_*.mp3`): eigene Stücke, gespielt mit den Instrumenten aus FluidR3 GM, Copyright (c) 2000-2002, 2008 Frank Wen, MIT-Lizenz
 - Ukulele: Mateusz Dąbrowski, FreePats (CC0)
-- Stimmen: erzeugt mit Supertonic 3 (Supertone Inc.), Tonlage leicht verändert; das chinesische Hallo mit Kokoro (Apache 2.0); einige Grüße ohne Teddy mit Piper-Stimmen: Thorsten, Cori, Talesyntese, Gosia, Pim, Kristin, Joe, NST und Cadu (CC0 oder gemeinfrei), SIWIS (CC BY 4.0), VCTK (Universität Edinburgh, CC BY 4.0, auch als Vorlage für Teddys Hallo in Großbritannien und Australien), Lada (Apache 2.0)
+- Stimmen: erzeugt mit Supertonic 3 (Supertone Inc.), Tonlage leicht verändert; das chinesische Hallo und der amerikanische Countdown mit Kokoro (Apache 2.0); die Bodenstation mit Piper (Thorsten); einige Grüße ohne Teddy mit Piper-Stimmen: Thorsten, Cori, Talesyntese, Gosia, Pim, Kristin, Joe, NST und Cadu (CC0 oder gemeinfrei), SIWIS (CC BY 4.0), VCTK (Universität Edinburgh, CC BY 4.0, auch als Vorlage für Teddys Hallo in Großbritannien und Australien), Lada (Apache 2.0)
 - Flaggen in `flaggen.js`: flag-icons, Copyright (c) 2013 Panayiotis Lipiridis, MIT-Lizenz (https://github.com/lipis/flag-icons)
 - Tierrufe `tier_wal.mp3`, `tier_delfin.mp3` und `tier_robbe.mp3` (ein Seelöwe): SanctSound, NOAA Office of National Marine Sanctuaries und U.S. Navy, 2021 (https://doi.org/10.25921/saca-sp25), geschnitten und entrauscht; `tier_pinguin.mp3` ist selbst berechnet
 - Tierlaute im Bremer Theater, alle CC0: `tier_esel.mp3` Joseph Sardin, BigSoundBank (https://bigsoundbank.com/donkey-braying-1-s1549.html); aus ESC-50/freesound.org: `tier_hund.mp3` davidmenke (231762), `tier_katze.mp3` philsapphire (256452), `tier_hahn.mp3` cocoricosound (208021); geschnitten und in der Lautstärke angeglichen
