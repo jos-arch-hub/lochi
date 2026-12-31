@@ -6,6 +6,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="icon" href="icon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="icon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="claude:search" content="Ein 3D-Geschicklichkeitsspiel für einen oder zwei Spieler im Kinderzimmer, am Strand, auf der Baustelle und im Weltraum, ähnlich wie Hole.io. Man steuert ein Loch, das Dinge mit Schwerkraft schluckt und wächst. Jedes Level verlangt bestimmte Gegenstände, etwa Murmeln, Dinos, Krebse, Bagger oder Ufos. Zu zweit zusammen oder als Wettessen. Mit Kindermodus ohne Uhr, Sammelalbum, fahrenden Zügen und flüchtenden Dinos. Bunt, deutsch, für Handy, Tablet und Computer.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="theme-color" content="#c98f52">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
 <style>
 :root{color-scheme:light;--ink:#2a2130;--paper:#fff8ea;--red:#e5382f;--yel:#ffc41f;--sky:#7fd0f7}
@@ -94,7 +95,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 #zahlen .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}#zahlen .cards button{height:clamp(66px,18vw,88px);font-size:clamp(38px,11vw,54px);font-weight:700;background:var(--yel)}#zahlen .cards .yes{background:#8fdc9a}#zahlen .cards .no{animation:nope .45s;background:#f0e2c6}#zahlen .stars{margin:10px 0 8px;text-align:center}#zahlen .stars svg{width:32px;height:32px;fill:#e6dcc6;stroke:var(--ink);stroke-width:2.5}#zahlen .stars .on{fill:var(--yel)}#zahlen .gross .loch{display:none}#zahlen .punkte{display:grid;grid-template-columns:1fr;gap:3px;justify-items:center}#zahlen .punkte div{display:flex;gap:3px;width:258px}#zahlen .punkte i{width:18px;height:18px;border-radius:50%;background:#e0a100}#zahlen .punkte i:nth-of-type(6){margin-left:7px}#zahlen .punkte .b{background:#2f7de1}#zahlen .punkte .fort{background:none;box-shadow:inset 0 0 0 2px #9dbfa1}#zahlen .punkte em{margin-left:8px;font:700 15px/18px Fredoka,"Trebuchet MS",sans-serif;opacity:0}#zahlen .hilfe em{opacity:1}#zahlen .bis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#zahlen .bis button{height:44px;font-size:16px;background:#f0e2c6}
 #zahlen .aus .cards{grid-template-columns:1fr}#zahlen .aus .cards button{font-size:26px}#zahlen .aus .dinge{margin-top:30px}#zahlen .aus .ding{background:none}
 @media(max-height:560px) and (min-width:600px){#zahlen{padding:6px}#zahlen .box{width:min(860px,100%);padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:0 12px}#zahlen .arten{grid-column:1/-1}#zahlen .arten button{height:44px;display:flex;align-items:center;justify-content:center;gap:6px}#zahlen .feld{margin:8px 0 0}#zahlen .cards button{height:66px;font-size:38px}#zahlen .stars{margin:6px 0}#zahlen .bis button{height:40px}#zahlen .frage{margin:6px 0 4px}}
-#strand{position:fixed;inset:0;z-index:84;overflow:hidden;user-select:none;-webkit-user-select:none;color:var(--ink)}#strand[hidden],#strand [hidden]{display:none!important}#strand canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer}#strand button{min-height:0;padding:0}#strand svg{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#strand{position:fixed;inset:0;z-index:84;overflow:hidden;overflow:clip;user-select:none;-webkit-user-select:none;color:var(--ink)}#strand[hidden],#strand [hidden]{display:none!important}#strand canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer}#strand button{min-height:0;padding:0}#strand svg{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 #strand .zur{position:absolute;left:12px;top:12px;width:52px;height:52px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 3px #fff8ea}#strand .zur svg{width:28px;height:28px}#strand p{position:absolute;left:76px;right:12px;top:12px;margin:0 auto;width:fit-content;max-width:430px;min-height:52px;padding:8px 18px;border-radius:26px;display:grid;place-items:center;text-align:center;background:#fff8ea;font-size:18px;line-height:1.2;font-weight:600}
 #strand .musik{position:absolute;right:12px;top:88px;display:flex;gap:8px;padding:6px;border-radius:31px;background:#fff8ea}#strand .musik button{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;box-shadow:none;background:#f0e2c6}#strand .musik svg{width:27px;height:27px}#strand .musik [aria-pressed=true]{background:var(--yel);box-shadow:inset 0 0 0 3px var(--ink)}#strand .musik [data-a=halt]{background:#2ba860}#strand .musik [data-a=halt].spielt{background:#e5382f}#strand .musik [data-a=halt] svg{fill:#fff;stroke:#fff;stroke-width:2}#strand .musik .aus,#strand .musik .spielt .an{display:none}#strand .musik .spielt .aus{display:block}@media(orientation:landscape){#strand .musik{top:8px}#strand p{max-width:min(430px,calc(100vw - 300px))}}#strand .ran{position:absolute;left:50%;bottom:max(26px,env(safe-area-inset-bottom));transform:translateX(-50%);height:64px;padding:0 26px 0 18px;border-radius:32px;background:var(--yel);display:flex;align-items:center;gap:10px;font-size:22px;white-space:nowrap}#strand .ran svg{width:34px;height:34px}#strand.da .ran{display:none}
 #strand .leiste{display:none;position:absolute;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));margin:auto;max-width:760px;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:8px;border-radius:22px;background:#fff8ea}#strand.da .leiste{display:grid}#strand .leiste button{display:grid;justify-items:center;align-content:center;gap:1px;height:64px;border-radius:14px;background:#f0e2c6;box-shadow:none;font-size:12.5px;line-height:1.1}#strand .leiste img{width:40px;height:40px;object-fit:contain}#strand .leiste [aria-pressed=true]{background:var(--yel);box-shadow:inset 0 0 0 3px var(--ink)}
@@ -116,7 +117,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 #abc .turns{display:grid;grid-template-columns:64px 1fr 64px;gap:10px;margin:12px 0}#abc .turns button{height:58px;display:grid;place-items:center;font-size:clamp(15px,4.4vw,19px);line-height:1.1}#abc .turns [data-a=spiel]{background:var(--yel)}#abc .all{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:6px}#abc .all button{height:44px;font-size:20px;background:#fff8ea;color:var(--c);border-radius:10px;box-shadow:none;filter:none}#abc .all .on{background:var(--ink);color:#fff}
 #abc .q .pages,#abc .q .turns,#abc .q .all{display:none}#abc .quiz{padding:26px 14px 18px;border-radius:14px;background:#fffdf6;text-align:center}#abc .quiz p{margin:0 0 16px;font-size:30px;font-weight:600}#abc .quiz p b{font-size:52px}#abc .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}#abc .cards button{height:clamp(110px,30vw,170px);font-size:clamp(64px,18vw,104px);font-weight:700;background:#ffe39a}#abc .cards .yes{background:#8fdc9a}#abc .cards .no{animation:nope .45s;background:#f0e2c6}@keyframes nope{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
 #abc .stars{margin:16px 0}#abc .stars svg{width:42px;height:42px;fill:#e6dcc6;stroke:var(--ink);stroke-width:2.5}#abc .stars .on{fill:var(--yel)}#abc [data-a=ende]{height:50px;padding:0 22px;background:#f0e2c6}@media(max-width:560px){#abc .all{grid-template-columns:repeat(7,minmax(0,1fr))}#abc .book{padding:12px}#abc canvas{height:min(250px,36vh)}}@media(max-height:480px){#abc canvas{height:150px}#abc .turns{margin:8px 0}#abc .turns button{height:44px}#abc .all button{height:34px;font-size:17px}#abc .right img{width:100px;height:100px}}
-#hop{position:fixed;inset:0;z-index:90;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#hop[hidden]{display:none}#hop canvas{position:absolute;inset:0;width:100%;height:100%}#hop .fly{position:absolute;pointer-events:none}
+#hop{position:fixed;inset:0;z-index:90;overflow:hidden;overflow:clip;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#hop[hidden]{display:none}#hop canvas{position:absolute;inset:0;width:100%;height:100%}#hop .fly{position:absolute;pointer-events:none}
 #hop .bar,#hop .pads{position:absolute;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));display:flex;align-items:center;transition:opacity .6s,transform .6s cubic-bezier(.2,.9,.3,1)}#hop .bar{top:max(12px,env(safe-area-inset-top));gap:12px}#hop .bar.weg{opacity:0;transform:translateY(-70px);pointer-events:none;visibility:hidden}#hop svg{fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
 #hop .bar button{width:50px;height:50px;min-height:0;padding:0;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;flex:none}#hop .bar button svg{width:30px;height:30px}#hop .way{flex:1;height:14px;border-radius:9px;background:#2a213099;position:relative}#hop .way i{display:block;height:100%;min-width:14px;border-radius:9px;background:var(--yel)}#hop .way b{position:absolute;right:-3px;top:-5px;width:24px;height:24px;border-radius:50%;background:#fff;border:5px solid var(--red)}
 #hop .gems{display:flex;align-items:center;gap:7px;min-width:74px;padding:7px 13px;border-radius:16px;background:var(--ink);color:#fff;font-size:21px}#hop .gems svg{width:19px;height:23px}
@@ -168,35 +169,35 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
   <div id="v-nap" hidden><svg viewBox="0 0 210 130" aria-hidden="true"><ellipse cx="105" cy="92" rx="88" ry="32" fill="#fff8ea" stroke="#2a2130" stroke-width="4"/><ellipse cx="105" cy="93" rx="78" ry="25" fill="#3b1c63"/><g stroke="#2a2130" stroke-width="4" stroke-linecap="round"><circle cx="80" cy="50" r="23" fill="#8a55cc"/><circle cx="130" cy="50" r="23" fill="#8a55cc"/><path d="M64 54q16 13 32 0M114 54q16 13 32 0" fill="none"/></g><path d="M166 34h14l-14 16h14M186 8h10l-10 12h10" fill="none" stroke="#2a2130" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><h1>Das Loch ist satt und schläft jetzt</h1><p>Zeit für eine Pause. Gute Nacht!</p><button id="wake"><span>Für Eltern: 3 Sekunden halten zum Aufwecken</span></button></div>
 </section></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="physics.js?v=139"></script>
-<script src="toys.js?v=139"></script>
-<script src="hopser.js?v=139"></script>
-<script src="lernen.js?v=139"></script>
-<script src="zahlen.js?v=139"></script>
-<script src="kochen.js?v=139"></script>
-<script src="stimmen.js?v=139"></script>
-<script src="puppen.js?v=139"></script>
-<script src="strand.js?v=139"></script>
-<script src="flieger.js?v=139"></script>
-<script src="spiegel.js?v=139"></script>
-<script src="wer.js?v=139"></script>
-<script src="miami.js?v=139"></script>
-<script src="flaggen.js?v=139"></script>
-<script src="laender.js?v=139"></script>
-<script src="landbilder.js?v=139"></script>
-<script src="maerchen.js?v=139"></script>
-<script src="fussball.js?v=139"></script>
-<script src="skate.js?v=139"></script>
-<script src="korbball.js?v=139"></script>
-<script src="domino.js?v=139"></script>
-<script src="karaoke.js?v=139"></script>
-<script src="platten.js?v=139"></script>
-<script src="arcade.js?v=139"></script>
-<script src="globus.js?v=139"></script>
-<script src="band.js?v=139"></script>
-<script src="mischpult.js?v=139"></script>
-<script src="teddy.js?v=139"></script>
-<script src="pause.js?v=139"></script>
-<script src="game.js?v=139"></script>
+<script src="physics.js?v=140"></script>
+<script src="toys.js?v=140"></script>
+<script src="hopser.js?v=140"></script>
+<script src="lernen.js?v=140"></script>
+<script src="zahlen.js?v=140"></script>
+<script src="kochen.js?v=140"></script>
+<script src="stimmen.js?v=140"></script>
+<script src="puppen.js?v=140"></script>
+<script src="strand.js?v=140"></script>
+<script src="flieger.js?v=140"></script>
+<script src="spiegel.js?v=140"></script>
+<script src="wer.js?v=140"></script>
+<script src="miami.js?v=140"></script>
+<script src="flaggen.js?v=140"></script>
+<script src="laender.js?v=140"></script>
+<script src="landbilder.js?v=140"></script>
+<script src="maerchen.js?v=140"></script>
+<script src="fussball.js?v=140"></script>
+<script src="skate.js?v=140"></script>
+<script src="korbball.js?v=140"></script>
+<script src="domino.js?v=140"></script>
+<script src="karaoke.js?v=140"></script>
+<script src="platten.js?v=140"></script>
+<script src="arcade.js?v=140"></script>
+<script src="globus.js?v=140"></script>
+<script src="band.js?v=140"></script>
+<script src="mischpult.js?v=140"></script>
+<script src="teddy.js?v=140"></script>
+<script src="pause.js?v=140"></script>
+<script src="game.js?v=140"></script>
 </body>
 </html>
