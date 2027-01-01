@@ -26,6 +26,8 @@ TEXTE.neu('xx', {
   "Modus": "",
   "Spiel": "",
   "Neu starten": "",
+  "Lochi installieren": "",
+  "Alles aufs Gerät laden": "",
   "Paul": "",
   "Levi": "",
   "Lochi und die große Weltreise": "",
@@ -1490,6 +1492,7 @@ TEXTE.neu('xx', {
   "Vorspulen": "",
   "Endlosschleife": "",
   "Platte wegnehmen": "",
+  "Dafür braucht es Internet.": "",
   "Der Abspieler lädt hier nicht.": "",
   "Bei Spotify öffnen": "",
 
@@ -2495,6 +2498,13 @@ TEXTE.neu('xx', {
   "{0}Ich spiel jetzt richtig": "",
   "{0}Ich will trotzdem noch kurz": "",
   "Zurück zum Spiel": "",
+
+  // app.js
+  "Auf „Teilen“ tippen, dann auf „Zum Home-Bildschirm“. Öffne Lochi danach von dort und tippe hier auf „Alles aufs Gerät laden“.": "",
+  "Lochi wird auf das Gerät geladen: {0} Prozent": "",
+  "Das hat nicht geklappt. Bitte mit Internet noch einmal versuchen.": "",
+  "Lochi startet jetzt auch ohne Internet.": "",
+  "Damit Lochi auch ohne Internet spricht. Am besten im WLAN, es sind etwa 30 Megabyte.": "",
 
   // game.js
   "Klang": "",

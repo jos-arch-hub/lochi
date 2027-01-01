@@ -6,11 +6,21 @@ Ein Browserspiel für ein oder zwei Kinder: Man steuert ein Loch, das Dinge schl
 
 ### So funktioniert die Seite
 
-- Das Spiel läuft im Browser, auf dem Handy, dem Tablet und dem Computer. Man muss nichts installieren.
+- Das Spiel läuft im Browser, auf dem Handy, dem Tablet und dem Computer. Man muss nichts installieren, kann es aber (siehe „Als App und ohne Internet“).
 - Die Dateien liegen hier auf GitHub im Branch `main`. Das Repo ist öffentlich, denn nur so ist die Seite bei GitHub kostenlos.
 - Die Seite kommt von GitHub Pages. Kommt hier eine neue Version an, baut GitHub sie von selbst neu. Das dauert ein paar Minuten. Danach die Seite im Browser einmal neu laden.
 - Einstellungen unter Settings → Pages: „Deploy from a branch“, Branch `main`, Ordner `/ (root)`.
 - Sammelalbum, Bestzeiten und Aufnahmen speichert der Browser auf dem Gerät, und zwar für jede Adresse einzeln.
+
+### Als App und ohne Internet
+
+- **Android (Chrome):** Im Spiel auf Pause tippen, dann auf „Lochi installieren“. Oder im Menü von Chrome „App installieren“ wählen.
+- **iPhone und iPad:** In Safari auf „Teilen“ tippen und dann auf „Zum Home-Bildschirm“.
+- Danach startet das Spiel über sein eigenes Bild und füllt gleich den ganzen Bildschirm. Der Vollbild-Knopf fällt dann weg.
+- Wer das Spiel einmal mit Internet geöffnet hat, kann es danach auch ohne Internet starten. Im WLAN laden die Stimmen von selbst nach. Mit „Alles aufs Gerät laden“ im Pause-Menü geht es sofort.
+- Spotify und YouTube brauchen weiter Internet.
+- Neue Versionen holt sich das Spiel von selbst, sobald es Internet hat.
+- Auf iPhone und iPad hat die App einen eigenen Speicher: Das Sammelalbum aus Safari ist dort nicht dabei.
 
 ### Andere Sprachen
 
@@ -371,6 +381,7 @@ Das Spiel braucht keinen Build. `index.html` lädt diese Dateien:
 | `raumspaziergang.js` | Weltraumspaziergang |
 | `iss_plan.js`, `iss_aussen.js` | Bauplan der Station und ihr Aussehen von außen |
 | `teddy.js` | Teddy |
+| `app.js`, `sw.js`, `manifest.webmanifest` | Spiel als App installieren und ohne Internet starten |
 | `game.js` | Lochspiel, Album und Töne |
 | `miamitext.js` | Texte, Töne, Knopfbilder und Seitengerüst von Miami |
 

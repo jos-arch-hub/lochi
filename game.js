@@ -518,11 +518,11 @@ const Mund = {
   async hol(l, i, leise) { // erst im Lager nachsehen, sonst aus dem Netz und gleich einlagern
     const u = this.adr(l, i), c = await this.lager(), da = c && await c.match(u).catch(() => null); if (da) return leise ? null : da.arrayBuffer(); const r = await fetch(u, leise ? { priority: 'low' } : {}); if (!r.ok) throw new Error('Stimme ' + r.status);
 const d = await r.arrayBuffer(); if (c) { const p = c.put(u, new Response(d.slice(0), { headers: { 'content-type': 'audio/mpeg' } })).catch(() => { this.voll = true; }); if (leise) await p; } return leise ? null : d; },
-  load(l, i) { const k = l + '_' + i; return this.files[k] || (this.files[k] = this.hol(l, i).catch(() => new Promise(ok => setTimeout(ok, 700)).then(() => this.hol(l, i))).catch(e => { MERK('Stimme ' + k, e); this.files[k] = null; return null; })); }, // nur das Stück, in dem der Satz steckt; klappt es nicht, ein zweites Mal
+  load(l, i) { const k = l + '_' + i; return this.files[k] || (this.files[k] = this.hol(l, i).catch(() => new Promise(ok => setTimeout(ok, 700)).then(() => this.hol(l, i))).catch(e => { if (navigator.onLine) MERK('Stimme ' + k, e); this.files[k] = null; return null; })); }, // nur das Stück, in dem der Satz steckt; klappt es nicht, ein zweites Mal
   wlan() { const n = navigator.connection; return !!n && !n.saveData && (n.type === 'wifi' || n.type === 'ethernet'); },
-  async vorrat() { // im WLAN nach und nach alle Stücke auf das Gerät holen, eins nach dem anderen; ohne WLAN hört es sofort auf
-    if (this.holt || !window.StimmTeile || !this.wlan()) return; this.holt = true; try { const c = await this.lager(); if (!c) return; const soll = new Set(); for (const l in StimmTeile) StimmTeile[l].forEach((_, i) => soll.add(new URL(this.adr(l, i), location.href).href)); for (const r of await c.keys()) if (!soll.has(r.url)) await c.delete(r); // alte Stücke weg
-      for (const l in StimmTeile) for (let i = 0; i < StimmTeile[l].length; i++) { while (document.hidden) await new Promise(ok => setTimeout(ok, 3000)); if (!this.wlan() || this.voll) return; await this.hol(l, i, true); await new Promise(ok => setTimeout(ok, 120)); } } catch (e) { /* Netz weg: beim nächsten Mal geht es hier weiter */ } finally { this.holt = false; } },
+  async vorrat(alles) { // im WLAN nach und nach alle Stücke auf das Gerät holen, eins nach dem anderen; ohne WLAN hört es sofort auf
+    if (this.holt || !window.StimmTeile || !alles && !this.wlan()) return; this.holt = true; try { const c = await this.lager(); if (!c) return; const soll = new Set(); for (const l in StimmTeile) StimmTeile[l].forEach((_, i) => soll.add(new URL(this.adr(l, i), location.href).href)); for (const r of await c.keys()) if (!soll.has(r.url)) await c.delete(r); // alte Stücke weg
+      for (const l in StimmTeile) for (let i = 0; i < StimmTeile[l].length; i++) { while (document.hidden) await new Promise(ok => setTimeout(ok, 3000)); if (!alles && !this.wlan() || this.voll) return; await this.hol(l, i, true); await new Promise(ok => setTimeout(ok, 120)); } } catch (e) { /* Netz weg: beim nächsten Mal geht es hier weiter */ } finally { this.holt = false; } },
   vor(l) { if (window.StimmTeile && StimmTeile[l]) this.load(l, 0); }, // schon mal das erste Stück holen
   parts(l, t) { // Satz aus den längsten bekannten Stücken zusammensetzen
     const all = (window.Stimmen || {})[l]; if (!all) return null; const w = norm(t).split(' '), out = []; for (let i = 0; i < w.length;) { let j = w.length; while (j > i && !(w.slice(i, j).join(' ') in all)) j--; if (j === i) return null; out.push(w.slice(i, j).join(' ')); i = j; } return out; },
@@ -538,6 +538,8 @@ const d = await r.arrayBuffer(); if (c) { const p = c.put(u, new Response(d.slic
     return true; }
 };
 const hush = () => Mund.hush();
+window.Stimmenvorrat = { zahl: Object.values(window.StimmTeile || {}).flat().length, fehlen: 1, get holt() { return !!Mund.holt; }, alles: () => { Mund.voll = false; return Mund.vorrat(true).then(() => Stimmenvorrat.zaehl()); }, // für app.js: was liegt schon auf dem Gerät?
+  async zaehl() { const c = await Mund.lager(); if (!c) return; const da = new Set((await c.keys()).map(r => r.url)); let n = 0; for (const l in StimmTeile) StimmTeile[l].forEach((_, i) => { if (!da.has(new URL(Mund.adr(l, i), location.href).href)) n++; }); this.fehlen = n; } }; Stimmenvorrat.zaehl();
 setTimeout(() => Mund.vorrat(), 8000); if (navigator.connection && navigator.connection.addEventListener) navigator.connection.addEventListener('change', () => setTimeout(() => Mund.vorrat(), 2000));
 const woke = audio;
 addEventListener('pointerdown', woke, true); addEventListener('keydown', woke, true);
@@ -1109,7 +1111,7 @@ const hell = st => `rgb(${[127, 208, 247].map(c => Math.round(255 - (255 - c) * 
 function tapSticker(k, when, id, st = 1) { klack = false; if (baer && baer.on && k !== 'teddy') baer.react(k, $('stickers').querySelector(`[data-k=${k}]`)); blink(k, false, st); hush(); if (k === 'stimme') roar(k, .9, 1); else if (id !== undefined && roars[k + '_lang'] && ringOn(id, k, st)); else if (HOW[k] === 'hit' || stir(k)) sounds[k](st); else tone(500, 900, .09, .12); clearTimeout(nameIn); if (loop) { if (loop.rec) attach(klack ? 'rim' : k, when, id, st); return; } if (k !== 'stimme' && !rings.has(id)) nameLater(k); }
 
 /* ---------- Eigene Stimme: sechste Taste, bleibt nur auf diesem Gerät (localStorage) ---------- */
-const FASSUNG = 185; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
+const FASSUNG = 186; $('fassung').textContent = 'Version ' + FASSUNG; // bei jeder Änderung um eins hochzählen
 const VKEY = 'schluckloch-stimme', RATE = 16000; let mic = null, noMic = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 function loadVoice() { // 16-Bit-Töne als Text gespeichert
   try { const t = atob(localStorage.getItem(VKEY) || ''), n = t.length >> 1; if (!n) return; const b = ac.createBuffer(1, n, RATE), d = b.getChannelData(0); for (let i = 0; i < n; i++) { const v = t.charCodeAt(2 * i) | t.charCodeAt(2 * i + 1) << 8; d[i] = (v > 32767 ? v - 65536 : v) / 32768; } roars.stimme = b; } catch (e) { MERK('Spiel laden', e); }
@@ -1255,7 +1257,7 @@ $('again').onclick = () => start(lv);
 $('snd').onclick = () => { mute = save.mute = !mute; store(); if (mute) hush(); $('snd').textContent = mute ? 'Ton an' : 'Ton aus'; };
 // Vollbild: nur zeigen, wo der Browser es kann (iPhone kann es nicht, eingebettet meist auch nicht)
 { const D = document, E = D.documentElement, an = () => D.fullscreenElement || D.webkitFullscreenElement, rein = E.requestFullscreen || E.webkitRequestFullscreen, raus = D.exitFullscreen || D.webkitExitFullscreen, zeig = () => { $('voll').textContent = an() ? 'Vollbild aus' : 'Vollbild an'; };
-  $('voll').hidden = !rein || !(D.fullscreenEnabled || D.webkitFullscreenEnabled); for (const n of ['fullscreenchange', 'webkitfullscreenchange']) D.addEventListener(n, zeig);
+  $('voll').hidden = window.ALSAPP || !rein || !(D.fullscreenEnabled || D.webkitFullscreenEnabled); for (const n of ['fullscreenchange', 'webkitfullscreenchange']) D.addEventListener(n, zeig);
   $('voll').onclick = () => { try { const r = an() ? raus.call(D) : rein.call(E, { navigationUI: 'hide' }); if (r && r.catch) r.catch(() => {}); } catch (e) { /* nicht überall erlaubt */ } }; }
 $('levels').onclick = e => { const b = e.target.closest('button'); if (b) start(+b.dataset.l); };
 
