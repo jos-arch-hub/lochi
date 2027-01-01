@@ -81,7 +81,8 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 @media(max-width:560px){#card #v-album h1{font-size:29px;line-height:36px}}@media(max-width:560px){#zwei{gap:8px}#zwei button{padding:8px 1px}#zwei b{font-size:13.5px}#zwei #glb small{font-size:12px}}@media(max-width:350px){#card #v-album h1{font-size:23px}#info{padding:6px 9px}#lvl{white-space:nowrap;font-size:14px}#zwei b{font-size:11.5px}#zwei #glb small{font-size:11px}#stickers #kit button[data-k]{font-size:10.5px;padding-left:0;padding-right:0}#stickers #kit #loop button{font-size:10.5px;gap:3px;padding:0}#stickers #loop [data-l=rec] i{width:11px;height:11px}}
 #stickers .held{background:var(--hell,var(--sky));animation:none}
 #mischan svg{display:block;width:66px;height:66px;margin:0 auto}#keys{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;touch-action:none}#stickers #kit #keys button{min-height:58px;padding:0;border-radius:14px;background:var(--c);color:#fff;font-size:20px;font-weight:700;box-shadow:0 4px 0 #0003;touch-action:none;text-shadow:0 1px 2px #0006}#stickers #kit #keys button:active{transform:translateY(3px);background:var(--c)}#keys .on{animation:key .3s ease-out}@keyframes key{0%{filter:brightness(1.35);transform:translateY(3px) scale(1.04)}100%{filter:none;transform:none}}#stickers .sel{box-shadow:0 0 0 4px var(--ink)}
-.voice{position:relative;display:grid}#stickers .cand{box-shadow:0 0 0 4px #8a55cc;animation:cand .5s ease-in-out infinite alternate}@keyframes cand{to{transform:scale(1.05)}}.guy.sing{background:50% 50%/contain no-repeat}
+.voice{position:relative;display:grid}.miktext{grid-column:1/-1;margin:6px 4px 0;text-align:center}#count:empty{display:none}#stickers .cand{box-shadow:0 0 0 4px #8a55cc;animation:cand .5s ease-in-out infinite alternate}@keyframes cand{to{transform:scale(1.05)}}.guy.sing{background:50% 50%/contain no-repeat}
+button.stock{position:relative!important}button.stock::after{content:'';position:absolute;left:8%;top:38%;width:84%;height:max(6px,7%);border-radius:99px;background:linear-gradient(#f3d9a4,#c48a44);box-shadow:0 2px 3px #0005;transform:rotate(-14deg);pointer-events:none}#misch .stock::after{left:calc(50% - 42px);width:84px;height:6px}
 #lang{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100vw - 20px));padding:10px 12px 12px;border-radius:24px;background:var(--ink);z-index:60;display:grid;gap:8px}#lang .top{display:grid;grid-template-columns:78px minmax(0,1fr) 44px;align-items:center;gap:12px}#lang .bird{width:92px;height:92px;margin:-26px -8px -4px -6px}#lang p{position:relative;margin:0;padding:9px 14px;border-radius:16px;background:var(--paper);color:var(--ink);font-size:21px;font-weight:600;line-height:1.15;text-align:left}#lang .tip{color:#d9cfe2;font-size:13.5px;line-height:1.3;text-align:center}#lang .tip button{min-height:36px;padding:0 14px;margin-left:8px;font-size:14px;background:var(--yel);box-shadow:none}#lang p.de{font-size:18px}#lang p::before{content:"";position:absolute;left:-9px;top:50%;margin-top:-8px;border:8px solid transparent;border-right:11px solid var(--paper);border-left:0}#lang p small{display:block;font-size:14px;font-weight:500;color:#6b5f74}
 #lang .x{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;background:#ffffff24;display:grid;place-items:center}#lang .x svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round}#lang .flags{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#lang .flags button{min-height:62px;padding:7px 0 6px;display:grid;justify-items:center;gap:4px;font-size:14px;background:#4a3f54;color:#fff;box-shadow:none}#lang .flags svg{width:42px;height:28px;border-radius:5px}#lang .flags .on{background:var(--yel);color:var(--ink)}
 #stickers:not([lang=de]) .name{overflow-wrap:anywhere;hyphens:auto}#stickers:not([lang=de]) small{color:#6b5f74}
@@ -204,54 +205,56 @@ html #hop .ask{margin-top:var(--so)}html #miami.eis p,html #miami .spg .fertig{m
   });
 }
 </script>
-<script src="drei.js?v=175"></script>
-<script src="physics.js?v=175"></script>
-<script src="toys.js?v=175"></script>
-<script src="hopser.js?v=175"></script>
-<script src="lernen.js?v=175"></script>
-<script src="zahlen.js?v=175"></script>
-<script src="kochen.js?v=175"></script>
-<script src="stimmen.js?v=175"></script>
-<script src="puppen.js?v=175"></script>
-<script src="strand.js?v=175"></script>
-<script src="flieger.js?v=175"></script>
-<script src="spiegel.js?v=175"></script>
-<script src="wer.js?v=175"></script>
-<script src="miamitext.js?v=175"></script>
-<script src="kuba.js?v=175"></script>
-<script src="wagen.js?v=175"></script>
-<script src="gebaeude.js?v=175"></script>
-<script src="miami.js?v=175"></script>
-<script src="flaggen.js?v=175"></script>
-<script src="laender.js?v=175"></script>
-<script src="landbilder.js?v=175"></script>
-<script src="maerchen.js?v=175"></script>
-<script src="fussball.js?v=175"></script>
-<script src="skate.js?v=175"></script>
-<script src="korbball.js?v=175"></script>
-<script src="baseball.js?v=175"></script>
-<script src="domino.js?v=175"></script>
-<script src="karaoke.js?v=175"></script>
-<script src="platten.js?v=175"></script>
-<script src="arcade.js?v=175"></script>
-<script src="rallye.js?v=175"></script>
-<script src="abenteuer.js?v=175"></script>
-<script src="surfen.js?v=175"></script>
-<script src="wikinger.js?v=175"></script>
-<script src="odyssee.js?v=175"></script>
-<script src="kanada.js?v=175"></script>
-<script src="trickfilm.js?v=175"></script>
-<script src="raumblick.js?v=175"></script>
-<script src="iss_plan.js"></script>
-<script src="iss_aussen.js"></script>
-<script src="raketenflug.js?v=175"></script>
-<script src="raumstation.js?v=175"></script>
-<script src="raumspaziergang.js?v=175"></script>
-<script src="globus.js?v=175"></script>
-<script src="band.js?v=175"></script>
-<script src="mischpult.js?v=175"></script>
-<script src="teddy.js?v=175"></script>
-<script src="pause.js?v=175"></script>
-<script src="game.js?v=175"></script>
+<script src="texte.js?v=176"></script>
+<script src="drei.js?v=176"></script>
+<script src="physics.js?v=176"></script>
+<script src="toys.js?v=176"></script>
+<script src="hopser.js?v=176"></script>
+<script src="lernen.js?v=176"></script>
+<script src="zahlen.js?v=176"></script>
+<script src="kochen.js?v=176"></script>
+<script src="stimmen.js?v=176"></script>
+<script src="puppen.js?v=176"></script>
+<script src="strand.js?v=176"></script>
+<script src="flieger.js?v=176"></script>
+<script src="spiegel.js?v=176"></script>
+<script src="wer.js?v=176"></script>
+<script src="miamitext.js?v=176"></script>
+<script src="kuba.js?v=176"></script>
+<script src="hafen.js?v=176"></script>
+<script src="wagen.js?v=176"></script>
+<script src="gebaeude.js?v=176"></script>
+<script src="miami.js?v=176"></script>
+<script src="flaggen.js?v=176"></script>
+<script src="laender.js?v=176"></script>
+<script src="landbilder.js?v=176"></script>
+<script src="maerchen.js?v=176"></script>
+<script src="fussball.js?v=176"></script>
+<script src="skate.js?v=176"></script>
+<script src="korbball.js?v=176"></script>
+<script src="baseball.js?v=176"></script>
+<script src="domino.js?v=176"></script>
+<script src="karaoke.js?v=176"></script>
+<script src="platten.js?v=176"></script>
+<script src="arcade.js?v=176"></script>
+<script src="rallye.js?v=176"></script>
+<script src="abenteuer.js?v=176"></script>
+<script src="surfen.js?v=176"></script>
+<script src="wikinger.js?v=176"></script>
+<script src="odyssee.js?v=176"></script>
+<script src="kanada.js?v=176"></script>
+<script src="trickfilm.js?v=176"></script>
+<script src="raumblick.js?v=176"></script>
+<script src="iss_plan.js?v=176"></script>
+<script src="iss_aussen.js?v=176"></script>
+<script src="raketenflug.js?v=176"></script>
+<script src="raumstation.js?v=176"></script>
+<script src="raumspaziergang.js?v=176"></script>
+<script src="globus.js?v=176"></script>
+<script src="band.js?v=176"></script>
+<script src="mischpult.js?v=176"></script>
+<script src="teddy.js?v=176"></script>
+<script src="pause.js?v=176"></script>
+<script src="game.js?v=176"></script>
 </body>
 </html>

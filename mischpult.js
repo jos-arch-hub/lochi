@@ -54,7 +54,7 @@ window.Mischpult = function (X) {
   /* ---------- Bild ---------- */
   const noten = (k, b) => SING(k) ? [] : typeof b === 'number' ? MUSTER[k][b] : b || [];
   const stimmeNr = i => X.stimme.alle().find(q => q.i === i), stimmBild = i => { const q = stimmeNr(i); return q ? `<svg viewBox="0 0 56 24" preserveAspectRatio="none" aria-hidden="true">${q.welle.map((v, j) => { const h = Math.max(2, v * 21); return `<rect x="${j * 4 + .8}" y="${12 - h / 2}" width="2.4" height="${h}" rx="1"/>`; }).join('')}</svg>` : ''; };
-  const bildVon = (k, b) => SING(k) ? stimmBild(b) : `<svg viewBox="0 0 64 24" preserveAspectRatio="none" aria-hidden="true">${noten(k, b).map(([s, t, l, z]) => TON[k] ? `<rect x="${s * 4 + .5}" y="${19 - t * 3.2}" width="${Math.min(64 - s * 4, Math.max(2, l) * 4) - 1}" height="3.4" rx="1"/>` : `<rect x="${s * 4 + .5}" y="${12 - 8 * z}" width="3.4" height="${16 * z}" rx="1"/>`).join('')}</svg>`;
+  const bildVon = (k, b) => SING(k) ? stimmBild(b) : `<svg viewBox="0 0 64 24" preserveAspectRatio="none" aria-hidden="true">${noten(k, b).map(([s, t, l, z]) => TON[k] ? `<rect x="${s * 4 + .5}" y="${19 - t * 3.2}" width="${Math.min(64 - s * 4, Math.max(2, l) * 4) - 1}" height="3.4" rx="1"/>` : t ? `<rect x="${s * 4}" y="2" width="4.4" height="${3 + 4 * z}" rx="1"/>` : `<rect x="${s * 4 + .5}" y="${12 - 8 * z}" width="3.4" height="${16 * z}" rx="1"/>`).join('')}</svg>`;
   const pinselVon = k => { if (SING(k)) return X.stimme.alle().map(q => [String(q.i + 1), q.i, 'Stimme ' + (q.i + 1)]); const st_ = X.studio(k), a = [0, 1, 2, 3].map(i => [String(i + 1), i]); st_.forEach((b, i) => a.push(['♪' + (st_.length > 1 ? i + 1 : ''), b, imLaden() ? 'Im Laden aufgenommen' : 'Aus dem Musikstudio'])); if (D.e[k]) a.push(['Ich', D.e[k], 'Selbst gespielt']); return a; }, gleich = (a, b) => JSON.stringify(a) === JSON.stringify(b), pinsel = {};
   function rahmen() {
     el.innerHTML = `<div class="oben"><h2>Mischpult</h2>${WER.map((n, i) => `<button class="lied" data-lied="${i}" style="--c:${['#8a55cc', '#e0661a'][i]}">${n}</button>`).join('')}<button class="zu" data-a="zu" aria-label="Mischpult schließen">${svg('<path d="M6 6l12 12M18 6L6 18"/>')}</button></div>
@@ -109,7 +109,7 @@ window.Mischpult = function (X) {
     while (L.t0 + L.n * L.h < ac.currentTime + .12) {
       if (L.rec && L.n >= GANZ) { fertig(); if (lauf !== L) return; }
       const n = L.n++, t = L.t0 + n * L.h, m = mod(n), i = Math.floor(m / FEIN), s = m % FEIN; if (t < ac.currentTime - .1) continue; const warte = Math.max(0, (t - ac.currentTime) * 1000);
-      if (n >= 0) for (const k of sp) { const b = spur(k)[i]; if (SING(k) && b !== null && !s && !(solo && !L.rec ? k !== wahl : lied().m[k])) { X.stimme.ton(k, b, t, laut(k), L.ring); setTimeout(blitz, warte, k, L); continue; } if (b === null || (solo && !L.rec ? k !== wahl : lied().m[k])) continue; let kl = false; for (const [q, ton, l, z, p] of noten(k, b)) if (q === s && L.frisch.get(k + ton) !== n) { X.ton(TON[k] ? k + ton : k, l, t, z, laut(k) * MIX, L.h, L.ring, false, p); kl = true; } if (kl) setTimeout(blitz, warte, k, L); }
+      if (n >= 0) for (const k of sp) { const b = spur(k)[i]; if (SING(k) && b !== null && !s && !(solo && !L.rec ? k !== wahl : lied().m[k])) { X.stimme.ton(k, b, t, laut(k), L.ring); setTimeout(blitz, warte, k, L); continue; } if (b === null || (solo && !L.rec ? k !== wahl : lied().m[k])) continue; let kl = false; for (const [q, ton, l, z, p] of noten(k, b)) if (q === s && L.frisch.get(k + ton) !== n) { X.ton(TON[k] ? k + ton : ton ? 'rim' : k, l, t, z, laut(k) * MIX, L.h, L.ring, false, p); kl = true; } if (kl) setTimeout(blitz, warte, k, L); }
       if (L.rec && s % 4 === 0) X.tick(!s, t); setTimeout(() => { if (lauf !== L) return; if (s % 4 === 0 && L.rec) { const z = Q('.zaehl'); z.hidden = n >= 0; z.textContent = String(4 - s / 4); Q('.rec span').textContent = 'Fertig'; } }, warte);
     }
   }
@@ -119,7 +119,7 @@ window.Mischpult = function (X) {
     if (lauf.i !== i) { lauf.i = i; el.querySelectorAll('.zahl').forEach((b, j) => b.classList.toggle('jetzt', j === i)); }
   }
   let vorhoer = null; function probe(k, b) { // einen Block kurz vorspielen, wenn gerade nichts läuft
-    if (lauf) return; const ac = X.ac(); if (!ac) return; if (vorhoer) X.aus(vorhoer); vorhoer = {}; if (SING(k)) return X.stimme.ton(k, b, ac.currentTime + .03, laut(k), vorhoer); for (const [s, ton, l, z, p] of noten(k, b)) X.ton(TON[k] ? k + ton : k, l, ac.currentTime + .03 + s * h(), z, laut(k) * MIX, h(), vorhoer, true, p);
+    if (lauf) return; const ac = X.ac(); if (!ac) return; if (vorhoer) X.aus(vorhoer); vorhoer = {}; if (SING(k)) return X.stimme.ton(k, b, ac.currentTime + .03, laut(k), vorhoer); for (const [s, ton, l, z, p] of noten(k, b)) X.ton(TON[k] ? k + ton : ton ? 'rim' : k, l, ac.currentTime + .03 + s * h(), z, laut(k) * MIX, h(), vorhoer, true, p);
   }
 
   /* ---------- Blöcke legen, wegnehmen, verschieben ---------- */
@@ -138,11 +138,14 @@ window.Mischpult = function (X) {
 
   /* ---------- Selbst spielen und aufnehmen: Der Schlag rückt auf den nächsten halben Schlag, der Block entsteht in dem Takt, der gerade läuft ---------- */
   function druck(id, b, e) {
-    los(id); const k = wahl, ton = +b.dataset.t, st_ = e ? X.staerke(b, e, k) : 1; b.style.setProperty('--hell', X.hell(st_)); b.classList.add('runter'); X.an('misch' + id, TON[k] ? k + ton : k, st_); const f = { b, k, ton, ab: performance.now() }; finger.set(id, f); const L = lauf; if (!L || !L.rec) return;
+    los(id); const k = wahl, st_ = e ? X.staerke(b, e, k) : 1; b.style.setProperty('--hell', X.hell(st_)); b.classList.add('runter'); const klack = X.an('misch-' + id, TON[k] ? k + b.dataset.t : k, st_), ton = klack ? 1 : +b.dataset.t; // Trommel: 1 = Klack mit dem flachen Stock
+    if (klack) for (const o of finger.values()) if (o.k === k && o.neu && !o.kurz) { ende(o); o.neu = null; } // der liegende Stock wirbelt nicht weiter
+    const f = { b, k, ton, kurz: klack, ab: performance.now() }; finger.set(id, f); const L = lauf; if (!L || !L.rec) return;
     const ac = X.ac(), spaet = e ? Math.min(.2, Math.max(0, (performance.now() - e.timeStamp) / 1000)) : 0, n = Math.round((ac.currentTime - spaet - (ac.outputLatency || 0) - L.t0) / L.h / 2) * 2; if (n < 0) return; const m = mod(n), i = Math.floor(m / FEIN); L.gespielt = true; if (!L.leer.has(k)) { L.leer.add(k); lied().s[k] = leer(); delete lied().m[k]; spurBild(k); } const S_ = spur(k);
     if (!Array.isArray(S_[i]) ) S_[i] = []; const N = S_[i].filter(q => !(q[0] === m % FEIN && q[1] === ton)), neu = [m % FEIN, ton, 0, Math.round(st_ * 10) / 10]; N.push(neu); S_[i] = N; f.neu = neu; f.i = i; f.lied = lied(); L.frisch.set(k + ton, n); D.e[k] = N; taktBild(k, i); leiste();
   }
-  function los(id) { const f = finger.get(id); if (!f) return; finger.delete(id); X.weg('misch' + id); f.b.classList.remove('runter'); if (!f.neu) return; const l = Math.round((performance.now() - f.ab) / 1000 / h()); f.neu[2] = (TON[f.k] || X.lang(f.k)) && l > 2 ? Math.min(l, 32) : 0; if (lied() === f.lied) taktBild(f.k, f.i); if (wahl === f.k) { pinselNeu(); } merke(); }
+  function ende(f) { const l = Math.round((performance.now() - f.ab) / 1000 / h()); f.neu[2] = !f.kurz && (TON[f.k] || X.lang(f.k)) && l > 2 ? Math.min(l, 32) : 0; if (lied() === f.lied) taktBild(f.k, f.i); }
+  function los(id) { const f = finger.get(id); if (!f) return; finger.delete(id); X.weg('misch-' + id); f.b.classList.remove('runter'); if (!f.neu) return; ende(f); if (wahl === f.k) { pinselNeu(); } merke(); }
   function pinselNeu() { if (finger.size) return; const alt = Q('.bloecke'); if (!alt) return; const k = wahl; pinsel[k] = D.e[k] || 0; const t = document.createElement('div'); const P = pinselVon(k); t.innerHTML = P.map(([n, b, q], i) => `<button class="pinsel" data-p="${i}" aria-pressed="${i === P.length - 1}" aria-label="${q || 'Block ' + n}"><b>${n}</b>${bildVon(k, b)}</button>`).join(''); alt.replaceChildren(...t.childNodes); }
 
   el.addEventListener('pointerdown', e => {

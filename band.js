@@ -31,14 +31,16 @@ window.Band = function (X) {
   // Das große Bild zeigt, was die Hand macht: Tasten am Piano, Ventile an der Trompete, zugehaltene Löcher an der Flöte
   function zeige(s, k) { const g = H[s].querySelector('.gross'); if (!g) return; clearTimeout(rueck.get(s)); const w = wahl[s], n = k ? +k.slice(-1) : -1; g.src = n >= 0 && (w === 'piano' ? X.icons['taste' + n] : w === 'floete' ? X.icons['griff' + n] : w === 'trompete' && GRIFF[n] && X.icons['ventil' + GRIFF[n]]) || X.icons[w]; }
   function druck(id, b, e) {
-    los(id); const k = b.dataset.t, s = H.indexOf(b.closest('.halb')); const st = e ? X.staerke(b, e, k) : 1; b.style.setProperty('--hell', X.hell(st)); b.style.setProperty('--gr', 1 + .13 * st); X.an('band' + id, k, st); finger.set(id, { b, s, k }); b.classList.add('an'); zeige(s, k);
+    los(id); const k = b.dataset.t, s = H.indexOf(b.closest('.halb')); const st = e ? X.staerke(b, e, k) : 1; b.style.setProperty('--hell', X.hell(st)); b.style.setProperty('--gr', 1 + .13 * st); X.an(`band${s}-${id}`, k, st); finger.set(id, { b, s, k, x: e && e.clientX, y: e && e.clientY, t: performance.now(), weg: 0 }); b.classList.add('an'); zeige(s, k);
   }
-  function los(id) { const f = finger.get(id); if (!f) return; finger.delete(id); X.aus('band' + id); if (![...finger.values()].some(o => o.b === f.b)) f.b.classList.remove('an'); const noch = [...finger.values()].find(o => o.s === f.s); if (noch) zeige(f.s, noch.k); else rueck.set(f.s, setTimeout(zeige, wahl[f.s] === 'floete' ? 1600 : 130, f.s, '')); }
+  function los(id) { const f = finger.get(id); if (!f) return; finger.delete(id); X.aus(`band${f.s}-${id}`); if (![...finger.values()].some(o => o.b === f.b)) f.b.classList.remove('an'); const noch = [...finger.values()].find(o => o.s === f.s); if (noch) zeige(f.s, noch.k); else rueck.set(f.s, setTimeout(zeige, wahl[f.s] === 'floete' ? 1600 : 130, f.s, '')); }
   el.addEventListener('pointerdown', e => {
     if (e.pointerType === 'mouse' && e.button) return; const b = e.target.closest('button'); if (!b || !b.dataset.t) return; e.preventDefault(); if (b.hasPointerCapture && b.hasPointerCapture(e.pointerId)) b.releasePointerCapture(e.pointerId); druck(e.pointerId, b, e);
   });
   el.addEventListener('pointermove', e => { // über die Tasten streichen; niemand rutscht dabei in die Hälfte des anderen
-    const f = finger.get(e.pointerId); if (!f || SATZ[wahl[f.s]]) return; const x = document.elementFromPoint(e.clientX, e.clientY), b = x && x.closest('#band [data-t]'); if (b && b !== f.b && H[f.s].contains(b)) druck(e.pointerId, b);
+    const f = finger.get(e.pointerId); if (f && f.k.startsWith('bongo')) { // Finger drauflassen und wischen: das Fell wird gerieben
+      const d = Math.hypot(e.clientX - f.x, e.clientY - f.y), n = performance.now(), dt = Math.max(8, n - f.t), q = f.b.getBoundingClientRect(); f.x = e.clientX; f.y = e.clientY; f.t = n; f.weg += d; if (f.weg > 9 && d > .5 && f.x > q.left && f.x < q.right && f.y > q.top && f.y < q.bottom) X.reib(`band${f.s}-${e.pointerId}`, f.k, d / dt * 1000 / q.width / 4, X.staerke(f.b, e, f.k)); return; }
+    if (!f || SATZ[wahl[f.s]]) return; const x = document.elementFromPoint(e.clientX, e.clientY), b = x && x.closest('#band [data-t]'); if (b && b !== f.b && H[f.s].contains(b)) druck(e.pointerId, b);
   });
   for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => los(e.pointerId), true);
   el.addEventListener('click', e => {
