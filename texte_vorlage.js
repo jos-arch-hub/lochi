@@ -638,6 +638,7 @@ TEXTE.neu('xx', {
   "Schau, eine Sandbank! Hier kann man mitten im Meer stehen.": "",
   "Oh, das Schiff sitzt auf der Sandbank fest! Zieh vom Sand weg, dann kommt es wieder frei.": "",
   "Juhu, das Schiff schwimmt wieder!": "",
+  "Hier sind die Häuser bunt bemalt! Findest du den Flamingo?": "",
   "Drück auf den Knopf, dann taucht der Delfin und springt hoch in die Luft!": "",
   "Halt dich am Delfin fest! Zieh mit dem Finger, dann schwimmt er los.": "",
   "Da kommt ein Delfin! Du kannst dich an ihm festhalten.": "",
@@ -1125,6 +1126,7 @@ TEXTE.neu('xx', {
   "EVERGLADES": "",
   "FLORIDA KEYS": "",
   "KUBA": "",
+  "ART DISTRICT": "",
   "BIENVENIDOS": "",
   "LITTLE HAVANA": "",
   "BOX": "",
@@ -1369,7 +1371,7 @@ TEXTE.neu('xx', {
   "Werfen, im grünen Bereich loslassen,": "",
 
   // strandlicht.js
-  "g N cam blick t hoch dicht sonne sof h0 h1 h2 w0 w1 w2 s0 s1 s2": "",
+  "g N cam blick t flut nassbis hoch dicht sonne sof h0 h1 h2 w0 w1 w2 s0 s1 s2": "",
 
   // volleyball.js
   "Beachvolleyball zwei gegen zwei": "",
