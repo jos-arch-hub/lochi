@@ -367,7 +367,7 @@ Hakt etwas, merkt sich das Spiel den Fehler auf dem Gerät. Verschickt wird nich
 
 - 3D: three.js r128 (`drei.js`, liegt im Spiel), Copyright (c) 2010-2021 three.js authors, MIT-Lizenz
 - Schrift: Fredoka (`fredoka-*.woff2`, liegt im Spiel), Copyright The Fredoka Project Authors, SIL Open Font License 1.1
-- Geräusche und Instrumente: CC0-Aufnahmen aus ESC-50/freesound.org, der Versilian Community Sample Library (auch die Bongos), VSCO 2 Community Edition und Kenney Casino Audio, einige selbst berechnet (einzeln aufgeführt in `game.js`)
+- Geräusche und Instrumente: CC0-Aufnahmen aus ESC-50/freesound.org (Bongo reiben: Ambient-X 670646 und potentjello 194043), der Versilian Community Sample Library (auch die Bongos und der flache Stock auf der Trommel), VSCO 2 Community Edition und Kenney Casino Audio, einige selbst berechnet (einzeln aufgeführt in `game.js`)
 - Seemannslied und Highlife (`lied_*.mp3`): eigene Stücke, gespielt mit den Instrumenten aus FluidR3 GM, Copyright (c) 2000-2002, 2008 Frank Wen, MIT-Lizenz
 - Ukulele: Mateusz Dąbrowski, FreePats (CC0)
 - Stimmen: erzeugt mit Supertonic 3 (Supertone Inc.), Tonlage leicht verändert; das chinesische Hallo und der amerikanische Countdown mit Kokoro (Apache 2.0); die Bodenstation mit Piper (Thorsten); einige Grüße ohne Teddy mit Piper-Stimmen: Thorsten, Cori, Talesyntese, Gosia, Pim, Kristin, Joe, NST und Cadu (CC0 oder gemeinfrei), SIWIS (CC BY 4.0), VCTK (Universität Edinburgh, CC BY 4.0, auch als Vorlage für Teddys Hallo in Großbritannien und Australien), Lada (Apache 2.0)

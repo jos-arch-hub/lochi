@@ -2403,7 +2403,7 @@ TEXTE.neu('xx', {
   "Hallo, da bin ich wieder! Soll ich euch etwas vorlesen?": "",
   "Juhu, ich komme mit! Ich lese euch alles vor.": "",
   "Hallo! Tippt auf das Buch, dann lese ich euch vor!": "",
-  "Tschüss, ihr beiden, bis bald!": "",
+  "Tschüss, ihr beiden! Bis zum nächsten Mal!": "",
   "Tschüss, ihr zwei! Das war schön.": "",
   "Bis später! Ich ruhe mich ein bisschen aus.": "",
   "Hihi, das kitzelt!": "",
