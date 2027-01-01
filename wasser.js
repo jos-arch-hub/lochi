@@ -29,14 +29,14 @@ vec3 T(vec2 u,vec4 m){vec3 n=texture2D(N,u).xyz*2.-1.;vec2 d=normalize(m.xy);ret
 void main(){vec2 k=texture2D(K,mk).ra;float w=k.x*f.x;if(w<.01){gl_FragColor=vec4(0.);return;}
 float ufer=smoothstep(.52,.98,k.y);float r=texture2D(R,uR).r*.6+texture2D(R,uS).r*.4;r=smoothstep(.25,.75,r);
 float rau=mix(.16,.34+.5*r,ufer)+.16*f.y;
-vec3 a=T(u1,m1),b=T(u2,m2),c=T(u3,m3);
+vec2 bieg=(texture2D(N,uS*1.7).xy-.5)*.27;vec3 a=T(u1+bieg,m1),b=T(u2-bieg.yx*1.2,m2),c=T(u3,m3);float gross=texture2D(N,uR*1.3+bieg*.1).z-.5;r=clamp(r+gross*.55*ufer,0.,1.);
 vec2 s=(a.xy*.62+b.xy*.62+c.xy*.3)*(.1+.62*rau);
 vec3 n=normalize(vec3(-s,1.));vec3 h=normalize(sonne+vec3(0.,0.,1.));
 float al=mix(.13,.27,rau);al*=al;float q=dot(n,h);float d=q*q*(al-1.)+1.;float gl=al/(d*d)*al;
 float glanz=smoothstep(.4,.92,gl)*mix(.25,1.,r);
 float hang=dot(-s,sonne.xy);float hell=smoothstep(.04,.34,hang),dunk=smoothstep(.03,.32,-hang);
 float netz=1.-smoothstep(.0,.16,abs(a.z-b.z+c.z*.35));netz*=netz*(1.-.9*ufer)*smoothstep(.3,.5,k.y);
-float A=glanz*kraft.x+hell*kraft.y+netz*kraft.y*1.3;A=min(A,.9);float B=(dunk*.8+r*.35*ufer)*kraft.z;
+float A=glanz*kraft.x+hell*kraft.y+netz*kraft.y*1.3;A=min(A,.9);float B=clamp(dunk*.8+r*.35*ufer+gross*.5*ufer,0.,1.)*kraft.z;
 gl_FragColor=vec4(licht*A+tief*B*(1.-A),A+B*(1.-A))*w;}`;
   /* ---------- Wogen und Brandung: jede Welle ist ein kleiner Wasserberg. Vorne steil und durchscheinend, hinten flach, oben reißt Schaum auf und bleibt als Schleier zurück ---------- */
   const VW = `attribute vec4 a,b;uniform vec2 g;uniform vec4 m1,m2;uniform vec2 o1,o2;varying vec2 u1,u2,k;varying vec4 e;
@@ -66,8 +66,8 @@ gl_FragColor=c*an;}`;
   const WOG = new Float32Array(900 * 48); let wn = 0, PW = null, OW = {}, pufW = null, gezeigt = -1, kraftW = 0;
   const ecke = (x, y, u, v, l, h, tx, ty) => { const o = wn * 8; WOG[o] = x - U.cam.x; WOG[o + 1] = y - U.cam.y; WOG[o + 2] = u; WOG[o + 3] = v; WOG[o + 4] = l; WOG[o + 5] = h; WOG[o + 6] = tx; WOG[o + 7] = ty; wn++; };
   const woge = (x, y, tx, ty, l, h) => { if (wn > 5380) return; for (const [a, b] of [[0, 0], [1, 0], [0, 1], [0, 1], [1, 0], [1, 1]]) { const u = -2.9 + a * 5.1, v = (b * 2 - 1) * l; ecke(x + tx * u - ty * v, y + ty * u + tx * v, u, v, l, h, tx, ty); } };
-  // ein Stück Brandung zwischen zwei Küstenpunkten. nx, ny zeigt aufs Meer, w ist der Abstand zur Küste, h die Kraft, p: 0 draußen, 1 am Strand
-  const brandung = (A, B, p) => { if (wn > 5380) return; for (const [a, P] of [[0, A], [1, A], [0, B], [0, B], [1, A], [1, B]]) { const u = -1.7 + a * 2.9, [x, y, nx, ny, w, h] = P, o = w - (u - .35) * .62; ecke(x + nx * o, y + ny * o, u, 0, 99 + p, h, -nx, -ny); } };
+  // ein Stück Brandung zwischen zwei Küstenpunkten. nx, ny zeigt aufs Meer, w ist der Abstand zur Küste, h die Kraft, br die Breite, p: 0 draußen, 1 am Strand
+  const brandung = (A, B, p) => { if (wn > 5380) return; for (const [a, P] of [[0, A], [1, A], [0, B], [0, B], [1, A], [1, B]]) { const u = -1.7 + a * 2.9, [x, y, nx, ny, w, h, br = .62] = P, o = w - (u - .35) * br; ecke(x + nx * o, y + ny * o, u, 0, 99 + p, h, -nx, -ny); } };
   function wogen(g, stark) {
     wn = 0; U.wogen(woge, brandung); if (!wn) return; g.useProgram(PW); g.bindBuffer(g.ARRAY_BUFFER, pufW); g.bufferSubData(g.ARRAY_BUFFER, 0, WOG.subarray(0, wn * 8)); g.vertexAttribPointer(0, 4, g.FLOAT, false, 32, 0); g.vertexAttribPointer(1, 4, g.FLOAT, false, 32, 16); g.uniform2f(OW.g, 2 * U.S / U.W, -2 * U.S / U.H); g.uniform1f(OW.an, stark); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.drawArrays(g.TRIANGLES, 0, wn); g.disable(g.BLEND);
   }

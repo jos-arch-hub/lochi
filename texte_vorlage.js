@@ -635,6 +635,9 @@ TEXTE.neu('xx', {
   "Das ist ein Propellerboot! Mit dem großen Propeller saust es über das flache Wasser.": "",
   "Vorsicht, ein Krokodil! Halte lieber etwas Abstand.": "",
   "Schau mal, so viele Flamingos! Sei ganz leise, sonst fliegen sie weg.": "",
+  "Schau, eine Sandbank! Hier kann man mitten im Meer stehen.": "",
+  "Oh, das Schiff sitzt auf der Sandbank fest! Zieh vom Sand weg, dann kommt es wieder frei.": "",
+  "Juhu, das Schiff schwimmt wieder!": "",
   "Drück auf den Knopf, dann taucht der Delfin und springt hoch in die Luft!": "",
   "Halt dich am Delfin fest! Zieh mit dem Finger, dann schwimmt er los.": "",
   "Da kommt ein Delfin! Du kannst dich an ihm festhalten.": "",
@@ -940,6 +943,11 @@ TEXTE.neu('xx', {
 
   // kuba.js
   "PUERTO": "",
+
+  // wasser.js
+  "Shader": "",
+  "g m1 m2 o1 o2 N sonne licht tief klarw weiss an": "",
+  "g m1 m2 m3 mr ms o1 o2 o3 oR oS N R K sonne licht tief kraft": "",
 
   // gebaeude.js
   "AIR CARGO": "",
