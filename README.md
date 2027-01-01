@@ -60,6 +60,7 @@ Alles zum Musikmachen liegt zusätzlich im **Musikstudio**: Instrumente, Aufnahm
 
 ### Auf dem Globus
 
+- **Der Globus geht auf:** Im Sammelalbum auf den Globus-Sticker tippen: Der Sticker selbst wächst zum großen Globus heran, beim Schließen schrumpft er auf seinen Platz zurück. Er dreht sich erst aus, dann wird Deutschland ausgewählt. Wer ihn vorher mit dem Finger anhält, sucht sich selbst ein Land aus. Er steht auf einem gedrechselten Holzfuß mit einem Halbring aus Messing.
 - **Globus-Kachel:** Auf der Startseite hat der Globus eine eigene Kachel neben Sammelalbum und Musikstudio. Sie ist grau mit Schloss, bis man den Globus im Zimmer in Level 8 geschluckt hat. Danach gibt es auch oben im Lochspiel einen Globus-Knopf; nach dem Schließen geht das Spiel weiter. Im Sammelalbum liegt er weiterhin.
 
 - **Land antippen:** Flagge und eine kleine Geschichte. Länder mit eigenem Bild sagen **Hallo in ihrer Sprache**. Noch einmal antippen, und das Hallo kommt wieder. Gleiche Sprache heißt nicht gleicher Gruß: Mexiko, Argentinien, Peru, Brasilien, die USA, Kanada und Australien haben ihren eigenen.
