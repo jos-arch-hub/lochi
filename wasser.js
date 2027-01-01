@@ -2,9 +2,7 @@
    macht Windstreifen und glatte Stellen. Ein kleiner WebGL-Shader rechnet daraus Glitzer und Himmelsschein, halb so fein wie das Bild.
    Gezeichnet wird nur über den Bodenkacheln, also unter Booten, Brücken und Figuren. Eine Maske je Kachel sagt, wo Wasser ist.
    Ohne WebGL, bei weniger Bewegung oder wenn es ruckelt, bleibt alles wie gemalt. */
-window.MiamiWasser = function (U) {
-  const FACH = 84, RAND = 3, REIHE = 8, KA = U.KA, TAU = Math.PI * 2, eng = t => Math.max(0, Math.min(1, t)), weich = (a, b, t) => { t = eng((t - a) / (b - a)); return t * t * (3 - 2 * t); };
-  let gl = null, cv = null, kaputt = U.klar, P = null, O = {}, puffer = null, D = new Float32Array(REIHE * REIHE * 6 * 6);
+window.WasserKarten = (() => { const TAU = Math.PI * 2;
   /* ---------- Die beiden Karten: 256 mal 256 Punkte, an allen Rändern nahtlos, weil jede Welle ganzzahlig oft hineinpasst ---------- */
   const zufall = s => () => (s = s * 16807 % 2147483647) / 2147483647;
   function welle(n, L) { // L: [kx, ky, Höhe, Versatz]. Summe aus Sinuswellen samt Steigung, mit Tabelle statt Math.sin
@@ -12,14 +10,24 @@ window.MiamiWasser = function (U) {
     for (const [kx, ky, a, f] of L) for (let y = 0, i = 0; y < n; y++) { let w = ky * y + f; for (let x = 0; x < n; x++, i++, w += kx) { const s = T[w & q], c = T[w + n / 4 & q] * a; h[i] += s * a; u[i] += c * kx; v[i] += c * ky; } }
     return { h, u, v };
   }
-  function normalMap() {
+  let N_ = null, R_ = null; const normalMap = () => N_ || (N_ = normalBau()), roughMap = () => R_ || (R_ = roughBau());
+  function normalBau() {
     const n = 256, r = zufall(77), L = []; for (let i = 0; i < 46; i++) { const k = 2 + 15 * r() ** 1.3, w = 1.5708 + (r() - .5) * 1.5 + (i % 6 ? 0 : 1.3), kx = Math.round(Math.cos(w) * k), ky = Math.round(Math.sin(w) * k); if (kx || ky) L.push([kx, ky, 1 / Math.hypot(kx, ky) ** 1.3, r() * n | 0]); }
     const { h, u, v } = welle(n, L), b = new Uint8Array(n * n * 4); let hm = 0, um = 0; for (let i = 0; i < h.length; i++) { hm += h[i] * h[i]; um += u[i] * u[i] + v[i] * v[i]; } hm = Math.sqrt(hm / h.length) * 2.6; um = Math.sqrt(um / h.length) * 2.4;
     for (let i = 0; i < h.length; i++) { b[i * 4] = 127.5 + 127.5 * Math.max(-1, Math.min(1, u[i] / um)); b[i * 4 + 1] = 127.5 + 127.5 * Math.max(-1, Math.min(1, v[i] / um)); b[i * 4 + 2] = 127.5 + 127.5 * Math.max(-1, Math.min(1, h[i] / hm)); b[i * 4 + 3] = 255; } return [n, b];
   }
-  function roughMap() { // lange Windstreifen in einer Richtung, dazwischen glatte Flecken
+  function roughBau() { // lange Windstreifen in einer Richtung, dazwischen glatte Flecken
     const n = 128, r = zufall(4711), L = []; for (let i = 0; i < 26; i++) { const kx = Math.round((r() - .5) * 5), ky = Math.round((r() - .5) * 15); if (kx || ky) L.push([kx, ky, 1 / Math.hypot(kx * 2, ky) ** .9, r() * n | 0]); } const { h } = welle(n, L); let m = 0; for (const x of h) m += x * x; m = Math.sqrt(m / h.length) * 2; const b = new Uint8Array(n * n); for (let i = 0; i < b.length; i++) b[i] = 127.5 + 127.5 * Math.max(-1, Math.min(1, h[i] / m)); return [n, b];
   }
+  // Sand von oben: 512 mal 512 Punkte, nahtlos. Flache Mulden, Windrippeln dazwischen und Körner, beleuchtet aus derselben Richtung wie das Wasser
+  let S_ = null; const sand = () => { if (S_) return S_; const n = 512, [m, N] = normalMap(), h = new Float32Array(n * n), r = zufall(1231), k = document.createElement('canvas'); k.width = k.height = n; const g = k.getContext('2d'), I = g.createImageData(n, n), d = I.data, H = (x, y) => N[((y & 255) * m + (x & 255)) * 4 + 2] / 127.5 - 1, W = (x, y) => { const a = x / 2, i = Math.floor(a), b = y / 2, j = Math.floor(b), u = a - i, v = b - j; return (H(i, j) * (1 - u) + H(i + 1, j) * u) * (1 - v) + (H(i, j + 1) * (1 - u) + H(i + 1, j + 1) * u) * v; }; for (let y = 0, i = 0; y < n; y++) for (let x = 0; x < n; x++, i++) { const gr = W(x, y), kl = H(y + 40, x), rip = Math.max(0, Math.min(1, .25 - gr * 1.3)); h[i] = gr * 5 + kl * 1.1 * (1 - rip) + Math.sin((y * 17 + x * 5) / n * TAU + gr * 4.5) * .85 * rip; }
+    const q = n - 1; for (let y = 0, i = 0; y < n; y++) for (let x = 0; x < n; x++, i++) { const u = h[y * n + (x + 1 & q)] - h[y * n + (x - 1 & q)], v = h[(y + 1 & q) * n + x] - h[(y - 1 & q) * n + x], l = Math.max(-1, Math.min(1, (u * .34 + v * .62) * 1.15)), z = r(), e = l * (l > 0 ? 1 : 1) + (z - .5) * .22 + (z > .988 ? -.7 : 0), o = i * 4; for (let j = 0; j < 3; j++) { const a = [251, 230, 180][j], b = e > 0 ? [255, 247, 218][j] : [214, 172, 112][j]; d[o + j] = a + (b - a) * Math.min(1, Math.abs(e) * (e > 0 ? .8 : .62)); } d[o + 3] = 255; } g.putImageData(I, 0, 0); return S_ = k; };
+  return { normalMap, roughMap, sand };
+})();
+window.MiamiWasser = function (U) {
+  const FACH = 84, RAND = 3, REIHE = 8, KA = U.KA, TAU = Math.PI * 2, eng = t => Math.max(0, Math.min(1, t)), weich = (a, b, t) => { t = eng((t - a) / (b - a)); return t * t * (3 - 2 * t); };
+  let gl = null, cv = null, kaputt = U.klar, P = null, O = {}, puffer = null, D = new Float32Array(REIHE * REIHE * 6 * 6);
+  const { normalMap, roughMap } = window.WasserKarten;
   /* ---------- Shader ---------- */
   const VS = `attribute vec4 a;attribute vec2 b;uniform vec2 g;uniform vec4 m1,m2,m3,mr,ms;uniform vec2 o1,o2,o3,oR,oS;varying vec2 u1,u2,u3,uR,uS,mk;varying vec2 f;
 vec2 M(vec4 m,vec2 p){return vec2(m.x*p.x+m.y*p.y,m.z*p.x+m.w*p.y);}

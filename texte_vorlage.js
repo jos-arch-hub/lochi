@@ -1368,6 +1368,9 @@ TEXTE.neu('xx', {
   "Hochspringen und blocken,": "",
   "Werfen, im grünen Bereich loslassen,": "",
 
+  // strandlicht.js
+  "g N cam blick t hoch dicht sonne sof h0 h1 h2 w0 w1 w2 s0 s1 s2": "",
+
   // volleyball.js
   "Beachvolleyball zwei gegen zwei": "",
   "Volleyballfeld am Strand. Finger auflegen und in eine Richtung ziehen, dann läuft dein Spieler.": "",
