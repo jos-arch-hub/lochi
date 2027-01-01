@@ -3,6 +3,8 @@
   const $ = id => document.getElementById(id), N = navigator, mm = a => matchMedia(`(display-mode: ${a})`).matches, apple = /iP(hone|ad|od)/.test(N.userAgent) || /Macintosh/.test(N.userAgent) && N.maxTouchPoints > 1;
   const alsApp = window.ALSAPP = N.standalone === true || !document.fullscreenElement && (mm('standalone') || mm('fullscreen')); // beim Start gefragt: später ist „fullscreen“ auch beim Vollbild im Browser wahr
   const geht = 'serviceWorker' in N && window.isSecureContext && !/claude/.test(location.hostname); let frage = null, zeigApple = false, bereit = false, prozent = -1, fehler = false, beruehrt = false;
+  // Android lässt oben neben der Kamera sonst einen leeren Streifen frei: Erst echtes Vollbild (nach einem Tipp) nutzt auch diese Fläche
+  if (alsApp && /Android/.test(N.userAgent) && document.documentElement.requestFullscreen) addEventListener('pointerup', () => { if (document.fullscreenElement) return; try { const r = document.documentElement.requestFullscreen({ navigationUI: 'hide' }); if (r && r.catch) r.catch(() => {}); } catch (e) { /* dann bleibt der Streifen */ } }, { capture: true });
   addEventListener('pointerdown', () => { beruehrt = true; }, { once: true, capture: true });
   if (geht) {
     // Liegt eine neue Version fertig bereit, gleich am Anfang wechseln, solange noch niemand spielt. Sonst beim nächsten Start
