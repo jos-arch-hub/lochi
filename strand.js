@@ -18,7 +18,7 @@ window.Strand = function (X) {
   // Regenbogen, solange „Over the Rainbow“ spielt: erst über den Inseln, beim Näherkommen fliegt man mitten durch die Farben, am Strand steht er am Himmel
   let regen = 0; const REGEN = ['240,69,58', '255,154,46', '255,216,61', '67,184,92', '63,143,240', '141,91,214'];
   function bogen(x, y, r, a, b = r * .068) {
-    if (a <= .01) return; if (window.StrandLicht) return StrandLicht.bogen(c, x, y, r, b * 6.6, Math.min(1, a * 1.25), sanft(regen)); const w = Math.PI * (1 + sanft(regen)); c.save(); c.globalAlpha = a; c.lineCap = 'butt'; c.lineWidth = b + .6;
+    if (a <= .01) return; if (window.StrandLicht) return StrandLicht.bogen(c, x, y, r, b * 6.6, Math.min(.55, a * .75), sanft(regen), true); const w = Math.PI * (1 + sanft(regen)); c.save(); c.globalAlpha = a; c.lineCap = 'butt'; c.lineWidth = b + .6;
     REGEN.forEach((f, i) => { const g = c.createLinearGradient(0, y - r * .5, 0, y); g.addColorStop(0, `rgb(${f})`); g.addColorStop(1, `rgba(${f},.12)`); c.strokeStyle = g; c.beginPath(); c.arc(x, y, r - b * (i + .5), Math.PI, w); c.stroke(); }); c.restore();
   }
   function regenflug(mx, my, l) { const R = Math.min(W * .4, H * .55), n = Math.max(0, l), r = R * 2 ** (n * 1.15), k = sanft((l - .4) / 1.5); bogen(mx, my + zw(R * .12, r * .8, k), r, zw(.85, .5, k) * eng((3.6 - l) / 1.4) * eng(regen * 2)); }
