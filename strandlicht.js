@@ -107,3 +107,17 @@ StrandLicht.palme = (() => {
     for (const b of W) if (!b.hinten && b.i % 2) male(b); for (const [a, b] of nuesse || []) { const r = g * .031, G = c.createRadialGradient(tx + a + r * .35, ty + b - r * .4, r * .1, tx + a, ty + b, r); G.addColorStop(0, '#d79a62'); G.addColorStop(.4, '#8a5430'); G.addColorStop(1, '#3d2214'); c.fillStyle = G; c.beginPath(); c.arc(tx + a, ty + b, r, 0, 7); c.fill(); } for (const b of W) if (!b.hinten && !(b.i % 2)) male(b); c.restore();
   };
 })();
+// Der Zeppelin von der Seite, wie man ihn vom Strand aus sieht. k = Größe, r = 1 fliegt nach rechts, -1 nach links, dazwischen dreht er um. Der Spruch steht nie in Spiegelschrift
+StrandLicht.zeppelin = (c, x, y, k, r, t, [text, f]) => {
+  const b = Math.max(.24, Math.abs(r)), d = r < 0 ? -1 : 1, F = '#ff5fa8'; c.save(); c.translate(x, y); c.scale(k, k); c.rotate(-.03 * d); c.save(); c.scale(b * d, 1);
+  c.fillStyle = '#d8417f'; c.beginPath(); c.roundRect(4, 23, 34, 10, [2, 7, 7, 5]); c.fill(); c.fillStyle = '#bfe8ff'; for (let i = 0; i < 5; i++) c.fillRect(9 + i * 5.4, 25.5, 3.4, 3.2);
+  c.fillStyle = F; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(-62, 13 * s); c.lineTo(-92, 34 * s); c.lineTo(-106, 33 * s); c.lineTo(-96, 4 * s); c.fill(); }
+  const g = c.createLinearGradient(0, -25, 0, 25); g.addColorStop(0, '#ffffff'); g.addColorStop(.5, '#eef1fa'); g.addColorStop(1, '#a9b0cf'); const rumpf = () => { c.beginPath(); c.moveTo(-100, 0); c.bezierCurveTo(-72, -21, -36, -25, 8, -25); c.bezierCurveTo(56, -25, 92, -17, 100, 0); c.bezierCurveTo(92, 17, 56, 25, 8, 25); c.bezierCurveTo(-36, 25, -72, 21, -100, 0); }; c.fillStyle = g; rumpf(); c.fill();
+  c.save(); rumpf(); c.clip(); c.fillStyle = F; c.fillRect(76, -30, 30, 60); c.fillRect(-104, -30, 26, 60); c.fillStyle = '#ffffff50'; c.fillRect(-104, -17, 208, 5); c.fillStyle = '#2b1a4f22'; c.fillRect(-104, 15, 208, 12); c.restore(); c.fillStyle = '#ff8fc0'; c.beginPath(); c.moveTo(-70, -2); c.lineTo(-108, -3); c.lineTo(-108, 3); c.lineTo(-70, 2); c.fill();
+  c.fillStyle = '#8a3a68'; c.beginPath(); c.roundRect(-34, 19, 17, 7, 3.5); c.fill(); c.fillStyle = '#ffffffb0'; c.beginPath(); c.ellipse(-36, 22.5, 1.4, 8 * (.7 + .3 * Math.abs(Math.sin(t * 9))), 0, 0, 7); c.fill(); c.restore();
+  c.scale(b, 1); c.fillStyle = f; c.beginPath(); c.roundRect(-52, -14, 112, 27, 4); c.fill(); c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '700 20px Fredoka,"Trebuchet MS",sans-serif'; const w = c.measureText(text).width; c.translate(4, 1); c.scale(Math.min(1.1, 102 / w), 1); c.fillText(text, 0, 0); c.restore();
+};
+// wo er gerade ist: -1 bis 1 hin und her, mit einer ruhigen Kehre an den Enden
+StrandLicht.zeppelinWeg = t => { const T = 46, u = ((t % (2 * T)) + 2 * T) % (2 * T), hin = u < T, v = hin ? u : u - T, K = 5, w = Math.min(1, Math.max(0, (v - (T - K)) / K)), d = hin ? 1 : -1; return [d * (Math.min(1, v / (T - K)) * 2 - 1), d * Math.cos(w * Math.PI)]; };
+StrandLicht.spruch = t => StrandLicht.SPRUCH[Math.abs(Math.floor((t || 0) / 92)) % StrandLicht.SPRUCH.length]; // alle anderthalb Minuten ein anderer
+StrandLicht.SPRUCH = [['HELLO MIAMI!', '#e5387f'], ['ICE CREAM!', '#0f9fb0'], ['PAUL + LEVI', '#8d5bd6'], ['MANGO TIME!', '#e5662f'], ['SUN + FUN', '#3a6be0'], ['FLAMINGO DAY', '#d8417f']];
