@@ -43,6 +43,7 @@ Alles zum Musikmachen liegt zusätzlich im **Musikstudio**: Instrumente, Aufnahm
 | Buch | Zimmer 3 | **ABC-Buch** |
 | Teddy | Zimmer 5 | **Teddy** kommt heraus und liest vor |
 | T-Rex | Zimmer 6 | **Sprachen** lernen |
+| Alter Fernseher | Zimmer 6 | **Fernsehen**: vier Sender, zwei Sendungen am Tag |
 | Puppenhaus | Zimmer 7 | **Anziehspiel** |
 | Globus | Zimmer 8 | **Weltkarte** |
 | Astronaut und Mondauto | Weltraum 1 und 3 | **Krater-Hopser** |
@@ -53,6 +54,9 @@ Alles zum Musikmachen liegt zusätzlich im **Musikstudio**: Instrumente, Aufnahm
 
 - **Kochen:** Kochmütze antippen, Gericht wählen. Ist der Teddy draußen, kocht er mit und trägt eine Kochmütze. Es gibt gekochtes Ei, Spiegelei, Gemüsebraten, Fleischbraten, Pizza und Kartoffeln mit Quark und Schnittlauch. Herausholen geht jederzeit: Zu früh ist das Ei noch flüssig und läuft aus, das Fleisch innen rot, der Teig roh (der Knopf „Weiter garen!“ schiebt es zurück, außer beim gekochten Ei). Im grünen Bereich gelingt ein weiches Frühstücksei. Bleibt das Ei länger drin, ist es hart gekocht, und das ist kein Fehler. Auch Kartoffeln dürfen länger kochen, zu früh sind sie noch hart.
 - **Rechnen:** Zahlenwürfel antippen. Zählen, plus, minus, mal und geteilt, von 5 bis 100.
+- **Alter Fernseher:** Ab Zimmer 6 schlucken, dann im Album antippen. Am Gerät sind drei Drehknöpfe: an und aus, Sender, Lautstärke. Drehen geht mit dem Finger, Tippen auch (bei der Lautstärke rechts lauter, links leiser). Sender 1 zeigt Bluey, Sender 2 „In einem Land vor unserer Zeit“, Sender 3 Checker Tobi, Sender 4 Lego Ninjago. Die Folgen kommen als eingebaute YouTube-Videos von den offiziellen Kanälen. „Andere Folge“ springt weiter, angefangene Folgen laufen dort weiter, wo sie aufgehört haben.
+- **Fernseher, zwei Sendungen am Tag:** Zwei Lämpchen zeigen, wie viele Sendungen noch gehen. Eine Sendung zählt nach einer Minute, kurzes Umschalten zählt nicht. Danach ist der Fernseher bis zum nächsten Tag müde. Unter „Für Große“ erlaubt eine Rechenaufgabe eine weitere Sendung. Gezählt wird auf jedem Gerät einzeln. Die Listen stehen oben in `fernseher.js`.
+- **Fernseher, auf den großen Fernseher (Chromecast):** Den Knopf mit dem Cast-Zeichen antippen und die Rechenaufgabe lösen. Dann geht dieselbe Folge an derselben Stelle bei YouTube auf. Dort oben auf das gleiche Zeichen tippen und den großen Fernseher auswählen. In YouTube selbst gilt die Begrenzung nicht.
 - **ABC-Buch:** Buch antippen. Buchstaben anhören, suchen und nachmalen.
 - **Auswahl beim Start:** Beim Öffnen oder Neuladen erscheint zuerst die Auswahl: Loch-Spiel, Sammelalbum oder Musikstudio. Nur beim allerersten Mal kommt vorher die Frage, ob man zu zweit oder allein spielt.
 - **Vollbild:** Im Menü (Startauswahl oder Pause-Knopf) unter „Spielen“ auf „Vollbild an“ tippen. Das Spiel füllt dann den ganzen Bildschirm, auch oben neben der Kamera. Zurück geht es mit „Vollbild aus“ oder mit der Zurück-Geste des Handys. Auf Geräten, deren Browser kein Vollbild kann (iPhone), erscheint der Knopf nicht. Noch schneller geht es über den runden Knopf mit dem Kopf („Wer spielt?“): Dort ist Vollbild die vierte Wahl.

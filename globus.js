@@ -633,7 +633,7 @@
     // Musik aus Puerto Rico und New York: der kleine Abspieler von Spotify (Hörprobe, mit Anmeldung das ganze Lied). Er wird erst beim Antippen geladen, liegt oben am Rand und spielt weiter, während man den Globus dreht
     let funk = null, funkOrt = '', funkAn = false, funkEnde = false, funkUhr = 0, api = null;
     const funkApi = () => api || (api = new Promise((ok, nein) => { window.onSpotifyIframeApiReady = ok; const s = document.createElement('script'); s.src = 'https://open.spotify.com/embed/iframe-api/v1'; s.onerror = nein; document.head.append(s); setTimeout(nein, 9000); }).catch(e => { api = null; delete window.SpotifyIframeConfig; throw e; }));
-    let vApi = null; const videoApi = () => vApi || (vApi = new Promise((ok, nein) => { const da = () => ok(window.YT); if (window.YT && YT.Player) return da(); window.onYouTubeIframeAPIReady = da; const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = nein; document.head.append(s); setTimeout(nein, 9000); }).catch(e => { vApi = null; throw e; }));
+    const videoApi = () => window.VIDEOAPI(); // lädt YouTube erst bei Bedarf (fernseher.js)
     // Der Knopf zeigt, was man wollte (funkWill), nicht jeden Zwischenstand von Spotify: Er springt beim Tippen sofort um und bleibt ruhig
     let laeuft_ = null; const gleich = () => !!funkOrt && laeuft_ === SPIELER[ort_], zweites = () => !!funkOrt && laeuft_ === ZWEIT[ort_];
     let funkImmer = false, funkDa = 0, funkWill = false, funkAb = 0, funkRuhe = 0;
