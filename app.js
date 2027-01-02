@@ -4,7 +4,12 @@
   const alsApp = window.ALSAPP = N.standalone === true || !document.fullscreenElement && (mm('standalone') || mm('fullscreen')); // beim Start gefragt: später ist „fullscreen“ auch beim Vollbild im Browser wahr
   const geht = 'serviceWorker' in N && window.isSecureContext && !/claude/.test(location.hostname); let frage = null, zeigApple = false, bereit = false, prozent = -1, fehler = false, beruehrt = false;
   // Android lässt oben neben der Kamera sonst einen leeren Streifen frei: Erst echtes Vollbild (nach einem Tipp) nutzt auch diese Fläche
-  if (alsApp && /Android/.test(N.userAgent) && document.documentElement.requestFullscreen) addEventListener('pointerup', () => { if (document.fullscreenElement) return; try { const r = document.documentElement.requestFullscreen({ navigationUI: 'hide' }); if (r && r.catch) r.catch(() => {}); } catch (e) { /* dann bleibt der Streifen */ } }, { capture: true });
+  if (alsApp && /Android/.test(N.userAgent) && document.documentElement.requestFullscreen) {
+    let neu = false, laeuft = false; const D = document, raus = () => { try { return Promise.resolve(D.fullscreenElement ? D.exitFullscreen() : 0).catch(() => {}); } catch (e) { return Promise.resolve(); } };
+    // War die App im Hintergrund, vergisst Android die Fläche neben der Kamera, obwohl das Vollbild noch an ist. Darum ganz neu einschalten
+    const zurueck = () => { if (D.hidden) neu = true; else if (neu) raus(); }; D.addEventListener('visibilitychange', zurueck); addEventListener('pageshow', zurueck);
+    addEventListener('pointerup', () => { if (laeuft || D.fullscreenElement && !neu) return; laeuft = true; raus().then(() => D.documentElement.requestFullscreen({ navigationUI: 'hide' })).then(() => { neu = false; }).catch(() => {}).then(() => { laeuft = false; }); }, { capture: true });
+  }
   addEventListener('pointerdown', () => { beruehrt = true; }, { once: true, capture: true });
   if (geht) {
     // Liegt eine neue Version fertig bereit, gleich am Anfang wechseln, solange noch niemand spielt. Sonst beim nächsten Start
