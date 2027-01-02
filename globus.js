@@ -646,6 +646,7 @@
     function abspieler(id, halter, los) { const d = { v: id.video, da: false, tot: false, p: null, bereit() {}, stand() {}, fehler() {} };
       d.geholt = videoApi().then(Y => { if (d.tot) return; d.p = new Y.Player(halter, { host: 'https://www.youtube-nocookie.com', videoId: id.video, width: '100%', height: '100%', playerVars: { autoplay: los ? 1 : 0, start: id.ab, playsinline: 1, rel: 0, iv_load_policy: 3, origin: location.origin }, events: { onReady: () => { d.da = true; d.bereit(); }, onStateChange: e => d.stand(e), onError: () => { d.tot = true; d.fehler(); } } }); });
       d.zu = () => { d.tot = true; if (d.p) try { d.p.destroy(); } catch (e) { /* Abspieler schon weg */ } }; return d; }
+    window.VIDEOSPIELER = abspieler; // auch im Musikladen in Miami
     function kalt() { if (!warm) return; const d = warm; warm = null; d.zu(); if (!funkOrt) $('.funk p').replaceChildren(); }
     function vorwaermen() { const s = [SPIELER[ort_], ZWEIT[ort_]].find(s => s && s[3].video), id = s && s[3]; if (warm && (!id || warm.v !== id.video)) kalt(); if (!id || warm || funkOrt) return;
       const halter = document.createElement('div'); $('.funk p').replaceChildren(halter); const d = warm = abspieler(id, halter, false); d.fehler = () => { if (warm === d) kalt(); }; d.geholt.catch(() => { if (warm === d) kalt(); }); }
