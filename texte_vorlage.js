@@ -1175,6 +1175,7 @@ TEXTE.neu('xx', {
   "Flea": "",
   "Video schließen": "",
   "Bei YouTube öffnen": "",
+  "Foto aus der Küche": "",
   "Das Video lädt hier nicht.": "",
   "Dafür braucht es Internet.": "",
   "Aufnehmen": "",
